@@ -227,8 +227,7 @@
   .fD::after{content:'';position:absolute;inset:3px;background:#fbf7ea;border-radius:8px;z-index:0}
   .fD{background-color:#eadfb8}
   @keyframes tourne{to{transform:rotate(360deg)}}
-  .fE{background-color:#9a7536}
-  .fE::after{inset:3px}
+  .fE{background:#fbf7ea;border:2px solid #9a7536;color:#3d3216;padding:13px 18px}
   .bdE{isolation:isolate}
   .decoB{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:12px;z-index:-1}
   @media(prefers-reduced-motion:reduce){.flo{animation-duration:14s!important}}
@@ -1015,7 +1014,7 @@
     if(st==='C'){html='<div class="fb fC"><i class="ligne"></i>'+txt+'</div>';}
     if(st==='D'){html='<div class="fb fD">'+txt+'</div>';st='C';}
     var bd=document.querySelector('.bandeau'),vieux=bd&&bd.querySelector('.decoB');if(vieux)vieux.remove();
-    if(st==='E'){html='<div class="fb fD fE">'+txt+'</div>';st='C';
+    if(st==='E'){html='<div class="fb fE">'+txt+'</div>';st='C';
       if(bd){var eb='';[[30,14],[42,62],[55,20],[66,70],[74,12],[84,58]].forEach(function(p,n){eb+='<span class="et" style="left:'+p[0]+'%;top:'+p[1]+'%;font-size:'+(10+(n%3)*5)+'px;animation-delay:'+(n*0.4)+'s">✦</span>';});var dv=document.createElement('div');dv.className='decoB';dv.innerHTML=eb;bd.insertBefore(dv,bd.firstChild);bd.classList.add('bdE');}}
     $('fetes').innerHTML=html;
     // Tuile Social : animation + mention de la fermeture
