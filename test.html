@@ -874,7 +874,7 @@
   var CLE_CADRE='aure_cadre_'+(C||'');
   function cadreImmediat(){
     var cad=null;try{cad=JSON.parse(localStorage.getItem(CLE_CADRE)||'null');}catch(e){}
-    if(!cad||!cad.societe||!(lit(CLE_JT)||lit('aure_cabinet')))return false;
+    if(!cad||!cad.societe)return false;
     document.querySelector('.tete').style.display='';
     $('societe').textContent=cad.societe;if($('sirenT'))$('sirenT').textContent=cad.siren?'SIREN '+sirenLisible(cad.siren):'';
     if(VUE===''||VUE==='accueil'){
