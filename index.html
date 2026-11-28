@@ -901,7 +901,7 @@
       var mdl=String(d.dateLimite||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
       if(mdl&&aFaire){$('bclim').textContent=d.dateLimite;$('bcm').textContent=['JANV.','FÉVR.','MARS','AVR.','MAI','JUIN','JUIL.','AOÛT','SEPT.','OCT.','NOV.','DÉC.'][+mdl[2]-1];$('bcj').textContent=+mdl[1];}
       else if(d.dateLimite&&aFaire){$('dateLimite').textContent=d.dateLimite;$('limite').style.display='';}
-      $('rien').innerHTML='✔ Tout est à jour.<span class="pd calL" style="display:flex;align-items:center;margin-top:8px">'+calendrier(46)+'<span>Prochaine demande le <b>'+prochaineDemande()+'</b>, par e-mail.</span></span>';
+      $('rien').innerHTML='✔ Tout est à jour.<span class="pd calL" style="display:flex;align-items:center;margin-top:8px">'+calProchaine()+'<span>Prochaine demande le <b>'+prochaineDemande()+'</b>, par e-mail.</span></span>';
       if(!SOCIAL_OUVERT&&/^(social|cdd|reprise|embauche|paie|arret|depart|autre)$/.test(VUE))VUE='';
       [].forEach.call(document.querySelectorAll('.retour'),function(a){a.href=lienVue(C?'':'accueil');a.style.display=(VUE&&VUE!=='accueil'&&!/^(paie|cdd|reprise|actus|outils|embauche|arret|depart|autre)$/.test(VUE))?'inline-block':'none';});
       try{fetes();fermetureSocial();}catch(e){}
@@ -933,6 +933,10 @@
       '<text x="23" y="35.6" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="9.5" fill="#fff">1</text></svg>';
   }
   // Date de la prochaine demande bancaire : le 1er du mois suivant (décision de Mario du 28/11/2026)
+  function calProchaine(){
+    var a=new Date(),pr=new Date(a.getFullYear(),a.getMonth()+1,1),MC=['JANV.','FÉVR.','MARS','AVR.','MAI','JUIN','JUIL.','AOÛT','SEPT.','OCT.','NOV.','DÉC.'];
+    return '<span class="scal ok" aria-hidden="true" style="margin-right:14px"><span class="cm" style="display:block">'+MC[pr.getMonth()]+'</span><span class="cj" style="display:block">'+pr.getDate()+'</span></span>';
+  }
   function prochaineDemande(){
     var a=new Date(),pr=new Date(a.getFullYear(),a.getMonth()+1,1);
     var MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
