@@ -190,6 +190,33 @@
   .merci a{color:var(--vert);font-weight:bold}
   .retour{display:inline-block;font-size:14px;color:var(--vert);font-weight:bold;text-decoration:none;border:1px solid #cfe3cf;background:#f4faf4;border-radius:20px;padding:5px 12px;margin-bottom:12px}
   .intro{padding:6px 30px 4px}
+  /* ===== FÊTES DE FIN D'ANNÉE (page de test) ===== */
+  #fetes{padding:0 30px}
+  .fb{position:relative;overflow:hidden;border-radius:10px;margin:12px 0 0;padding:12px 16px;display:flex;align-items:center;gap:12px;font-size:14.5px;line-height:1.45}
+  .fb .fi{font-size:26px;flex:none}
+  .fb b{white-space:nowrap}
+  .tS{position:relative;overflow:hidden}
+  .tS .deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .tS .ferm{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:bold;border-radius:12px;padding:2px 9px}
+  /* A – Flocons */
+  .fA{background:linear-gradient(90deg,#eaf3fb,#f8f4e8);border:1px solid #d6e4f0;color:#1d3b55}
+  .flo{position:absolute;top:-14px;color:#9cc3e4;font-size:13px;animation:tombe linear infinite;opacity:.85}
+  @keyframes tombe{to{transform:translateY(240px) rotate(200deg)}}
+  .fA .ferm,.tS.A .ferm{background:#e3eef8;color:#1d3b55}
+  /* B – Guirlande */
+  .fB{background:#fff;border:1px solid #eadfb8;color:#3d3216;padding-top:20px}
+  .gl{position:absolute;left:0;right:0;top:0;height:14px;display:flex;justify-content:space-around;align-items:flex-start;border-top:2px solid #6d7b6a}
+  .gl i{width:7px;height:10px;border-radius:50% 50% 45% 45%;margin-top:1px;animation:brille 1.6s ease-in-out infinite}
+  .gl i:nth-child(4n+1){background:#e53935}.gl i:nth-child(4n+2){background:#fbc02d;animation-delay:.4s}.gl i:nth-child(4n+3){background:#43a047;animation-delay:.8s}.gl i:nth-child(4n){background:#1e88e5;animation-delay:1.2s}
+  @keyframes brille{0%,100%{opacity:1;box-shadow:0 0 6px currentColor}50%{opacity:.25;box-shadow:none}}
+  .tS.B{padding-top:12px}
+  .tS.B .ferm{background:#fff3e0;color:#b45309}
+  /* C – Étoiles dorées (sobre, couleurs du cabinet) */
+  .fC{background:#fbf7ea;border:1px solid #eadfb8;color:#3d3216}
+  .et{position:absolute;color:#c9a227;animation:scint 2.4s ease-in-out infinite}
+  @keyframes scint{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+  .tS.C .ferm{background:#f3ead0;color:#8a6d1c}
+  @media(prefers-reduced-motion:reduce){.flo,.gl i,.et{animation:none}}
   .tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding:14px 30px 22px}
   .t{display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.10);overflow:hidden;text-decoration:none;color:#222}
   a.t:hover{background:#f8f4e8}
@@ -536,7 +563,7 @@
     </div></div></div>
   <div id="cx" style="display:none"></div>
   <div class="chargement" id="chargement"><span class="rond"></span>Chargement de votre espace…</div>
-  <div id="accueil" style="display:none"><div id="abandeau"></div><div class="tuiles" id="tuiles"></div></div>
+  <div id="accueil" style="display:none"><div id="fetes"></div><div id="abandeau"></div><div class="tuiles" id="tuiles"></div></div>
   <div id="outils" style="display:none"><div class="corps soc">
     <a class="retourS" id="retourOutils" href="#">← Retour à l’accueil</a>
     <div class="rub sl"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M8 7h8"/><path d="M8 11h.01"/><path d="M12 11h.01"/><path d="M16 11h.01"/><path d="M8 15h.01"/><path d="M12 15h.01"/><path d="M16 15h.01"/></svg>Simulateurs</h2></div>
@@ -917,7 +944,7 @@
       else if(VUE==='actus'){$('retourActu').href=lienVue(C?'':'accueil');afficherActus(d.actus||[]);$('actus').style.display='';}
       else if(VUE==='reprise'){$('retourSocRep').href=lienVue('social');afficherReprise(d.arrets||[]);$('reprise').style.display='';}
       else if(VUE==='embauche'){$('retourSoc').href=lienVue('social');window._siren=String(d.siren||'').replace(/\D/g,'');if(window.initConv)window.initConv(d.convention);lireBrouillon();majEmb();$('embauche').style.display='';}
-      else{tuiles(d);tuileOutils();bandeauActus(d.actus||[]);document.body.classList.add('vacc');$('accueil').style.display='';}
+      else{tuiles(d);tuileOutils();bandeauActus(d.actus||[]);fetes();document.body.classList.add('vacc');$('accueil').style.display='';}
       $('chargement').style.display='none';
       chrono(t0,'espace chargé');
     }).catch(function(){erreurLien('La page n’a pas pu être chargée. Merci de réessayer dans quelques instants.');});
@@ -959,6 +986,29 @@
     $('tuiles').innerHTML=tuile('#2e6b3a','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l18 0"/><path d="M3 10l18 0"/><path d="M5 6l7 -3l7 3"/><path d="M4 10l0 11"/><path d="M20 10l0 11"/><path d="M8 14l0 3"/><path d="M12 14l0 3"/><path d="M16 14l0 3"/></svg>','Banque',corpsB,n?'✓ Déposer':'Consulter',lienVue('banque'))+
       (SOCIAL_OUVERT?tuile('#d84315','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>','Social',corpsS,'✓ Déposer',lienVue('social'))
       :inactive('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>','Social','Paie, embauches,<br>arrêts de travail, départs','#d84315'))+tuileBilan(d.bilan);
+  }
+  // ===== FÊTES DE FIN D'ANNÉE (page de test) =====
+  // Affiché du 1er décembre au 3 janvier ; dans la page de test, &noel=A, B ou C pour voir chaque style à tout moment.
+  function fetes(){
+    var a=new Date(),m=a.getMonth(),j=a.getDate(),st=(new URLSearchParams(location.search).get('noel')||'').toUpperCase();
+    var periode=(m===11)||(m===0&&j<=3);
+    if(!/^[ABC]$/.test(st)){if(!periode){$('fetes').innerHTML='';return;}st='C';}
+    var txt='<span><b>Fermeture du cabinet du 24 au 31 décembre.</b> Pour une paie de décembre établie avant la fermeture, merci d’envoyer vos éléments <b>avant le 21 décembre</b>. Toute l’équipe du Cabinet AURE vous souhaite de belles fêtes de fin d’année.</span>';
+    var html='';
+    if(st==='A'){html='<div class="fb fA"><span class="fi">❄️</span>'+txt+'</div>';}
+    if(st==='B'){var g='';for(var i=0;i<22;i++)g+='<i></i>';html='<div class="fb fB"><div class="gl">'+g+'</div><span class="fi">🎄</span>'+txt+'</div>';}
+    if(st==='C'){html='<div class="fb fC"><span class="fi">✨</span>'+txt+'</div>';}
+    $('fetes').innerHTML=html;
+    // Tuile Social : animation + mention de la fermeture
+    var tS=[].filter.call(document.querySelectorAll('#tuiles .t'),function(x){return /Social/.test(x.textContent);})[0];
+    if(!tS)return;
+    tS.classList.add('tS',st);
+    var deco='';
+    if(st==='A'){for(var k=0;k<12;k++)deco+='<span class="flo" style="left:'+(4+k*8)+'%;animation-duration:'+(5+(k%4)*1.7)+'s;animation-delay:'+(-k*0.9)+'s;font-size:'+(10+(k%3)*4)+'px">❄</span>';}
+    if(st==='B'){var g2='';for(var q=0;q<12;q++)g2+='<i></i>';deco='<div class="gl">'+g2+'</div>';}
+    if(st==='C'){var pos=[[8,12],[86,10],[14,70],[90,64],[50,6],[78,40],[22,40]];pos.forEach(function(p,n){deco+='<span class="et" style="left:'+p[0]+'%;top:'+p[1]+'%;font-size:'+(10+(n%3)*5)+'px;animation-delay:'+(n*0.35)+'s">✦</span>';});}
+    var d=document.createElement('div');d.className='deco';d.innerHTML=deco;tS.insertBefore(d,tS.firstChild);
+    var tb=tS.querySelector('.tb');if(tb&&!tb.querySelector('.ferm'))tb.insertAdjacentHTML('beforeend','<br><span class="ferm">Fermé du 24 au 31 déc.</span>');
   }
   function tuile(c,ic,t,corps,go,lien){
     return '<a class="t" style="--c:'+c+'" href="'+lien+'"><div class="tin"><span class="tic">'+ic+'</span><div class="tti">'+t+'</div><div class="tb">'+corps+'</div></div><div class="go">'+go+'</div></a>';
