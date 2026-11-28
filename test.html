@@ -222,6 +222,11 @@
   @keyframes aurore{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
   .ligne{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#c9a227,#b71c1c,#2e7d32,#c9a227,transparent);background-size:200% 100%;animation:ligne 4s linear infinite;pointer-events:none}
   @keyframes ligne{from{background-position:200% 0}to{background-position:0 0}}
+  .fD{background:#fbf7ea;border:1px solid #eadfb8;color:#3d3216}
+  .brille{background:linear-gradient(90deg,#3d3216 0%,#3d3216 40%,#d4a017 50%,#3d3216 60%,#3d3216 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilleT 3.5s linear infinite}
+  @keyframes brilleT{from{background-position:100% 0}to{background-position:-150% 0}}
+  .vague i{font-style:normal;display:inline-block;animation:vague 2.8s ease-in-out infinite}
+  @keyframes vague{0%,60%,100%{transform:translateY(0);color:#3d3216}20%{transform:translateY(-4px);color:#b71c1c}40%{transform:translateY(0);color:#2e7d32}}
   @media(prefers-reduced-motion:reduce){.flo{animation-duration:14s!important}}
   .tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding:14px 30px 22px}
   .t{display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.10);overflow:hidden;text-decoration:none;color:#222}
@@ -998,12 +1003,13 @@
   function fetes(){
     var a=new Date(),m=a.getMonth(),j=a.getDate(),st=(new URLSearchParams(location.search).get('noel')||'').toUpperCase();
     var periode=(m===11)||(m===0&&j<=3);
-    if(!/^[ABC]$/.test(st)){if(!periode){$('fetes').innerHTML='';return;}st='C';}
+    if(!/^[ABCD]$/.test(st)){if(!periode){$('fetes').innerHTML='';return;}st='C';}
     var txt='<span><b>Fermeture du cabinet du 24 au 31 décembre.</b> Pour une paie de décembre établie avant la fermeture, merci d’envoyer vos éléments <b>avant le 21 décembre</b>. Toute l’équipe du Cabinet AURE vous souhaite de belles fêtes de fin d’année.</span>';
     var html='';
     if(st==='A'){html='<div class="fb fA">'+txt+'</div>';}
     if(st==='B'){var g='';for(var i=0;i<22;i++)g+='<i></i>';html='<div class="fb fB"><div class="gl">'+g+'</div>'+txt+'</div>';}
     if(st==='C'){html='<div class="fb fC"><i class="ligne"></i>'+txt+'</div>';}
+    if(st==='D'){var vague=function(t){return t.split('').map(function(c,i){return c===' '?' ':'<i style="animation-delay:'+(i*0.07).toFixed(2)+'s">'+c+'</i>';}).join('');};html='<div class="fb fD"><i class="ligne"></i><span><b class="brille">Fermeture du cabinet du 24 au 31 décembre.</b> Pour une paie de décembre établie avant la fermeture, merci d’envoyer vos éléments <b>avant le 21 décembre</b>. Toute l’équipe du Cabinet AURE vous souhaite de <b class="vague">'+vague('belles fêtes de fin d’année')+'</b>.</span></div>';st='C';}
     $('fetes').innerHTML=html;
     // Tuile Social : animation + mention de la fermeture
     var tS=[].filter.call(document.querySelectorAll('#tuiles .t'),function(x){return /Social/.test(x.textContent);})[0];
