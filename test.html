@@ -1007,7 +1007,7 @@
     var a=new Date(),m=a.getMonth(),j=a.getDate(),st=(new URLSearchParams(location.search).get('noel')||'').toUpperCase();
     var periode=(m===11)||(m===0&&j<=3);
     if(!/^[ABCDE]$/.test(st)){if(!periode){$('fetes').innerHTML='';return;}st='C';}
-    var txt='<span><b>Fermeture du cabinet du 24 au 31 décembre.</b> Pour une paie de décembre établie avant la fermeture, merci d’envoyer vos éléments <b>avant le 21 décembre</b>. Toute l’équipe du Cabinet AURE vous souhaite de belles fêtes de fin d’année.</span>';
+    var txt='<span><b>Fermeture du cabinet du 24 au 31 décembre.</b> Pour une paie de décembre établie avant la fermeture, merci d’envoyer vos éléments <b>au plus tard le 22 décembre</b>. Toute l’équipe du Cabinet AURE vous souhaite de belles fêtes de fin d’année.</span>';
     var html='';
     if(st==='A'){html='<div class="fb fA">'+txt+'</div>';}
     if(st==='B'){var g='';for(var i=0;i<22;i++)g+='<i></i>';html='<div class="fb fB"><div class="gl">'+g+'</div>'+txt+'</div>';}
