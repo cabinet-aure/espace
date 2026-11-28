@@ -276,6 +276,12 @@
   @keyframes scint{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
   .bdE{isolation:isolate}
   .decoB{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:12px;z-index:-1}
+  .fS{margin:16px 0 22px;gap:16px}
+  .fS b{white-space:normal}
+  .calF{flex:none;width:64px;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.18);text-align:center;background:#fff}
+  .calF div:first-child{background:#9a7536;color:#fff;font-size:11px;font-weight:bold;letter-spacing:1px;padding:3px 0}
+  .calF div:last-child{font-size:19px;font-weight:bold;color:#3d3216;padding:5px 0 6px}
+  .tF{font-size:16px;color:#7a5a24}
   @media(max-width:600px){#fetes{padding:0 16px}.decoB .et:nth-child(-n+3){display:none}}
   .rub.sl{background:#455a64}
   .sg h4{margin:18px 0 8px;font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:#455a64}.sg h4:first-child{margin-top:6px}
@@ -883,6 +889,7 @@
     lireDonnees().then(function(d){
       if(!d.ok&&d.connexion){ecranConnexion(d);return;}
       if(!d.ok){erreurLien(d.erreur||'Ce lien n’est pas valide.');return;}
+      if(/décembre 2026/i.test(d.paieMois||moisPaie()))d.paieLimite='22/12/2026'; // fermeture du cabinet du 28 au 31/12/2026
       $('cx').style.display='none';document.querySelector('.tete').style.display='';
       $('rd').style.display='';if($('sirenT'))$('sirenT').textContent=d.siren?'SIREN '+sirenLisible(d.siren):'';
       $('societe').textContent=d.societe;$('pSoc').textContent=d.societe;
@@ -896,7 +903,7 @@
       $('rien').innerHTML='✔ Tout est à jour.<span class="pd calL" style="display:flex;align-items:center;margin-top:8px">'+calendrier(46)+'<span>Prochaine demande le <b>'+prochaineDemande()+'</b>, par e-mail.</span></span>';
       if(!SOCIAL_OUVERT&&/^(social|cdd|reprise|embauche|paie|arret|depart|autre)$/.test(VUE))VUE='';
       [].forEach.call(document.querySelectorAll('.retour'),function(a){a.href=lienVue(C?'':'accueil');a.style.display=(VUE&&VUE!=='accueil'&&!/^(paie|cdd|reprise|actus|outils|embauche|arret|depart|autre)$/.test(VUE))?'inline-block':'none';});
-      try{fetes();}catch(e){}
+      try{fetes();fermetureSocial();}catch(e){}
       if(VUE==='banque'){afficher(d.documents||[],d.attente||[]);$('formulaire').style.display='';}
       else if(VUE==='social'){afficherSocial(d);$('social').style.display='';}
       else if(VUE==='bilan'&&d.bilan){afficherBilan(d.bilan);$('bilan').style.display='';}
@@ -929,6 +936,15 @@
     var a=new Date(),pr=new Date(a.getFullYear(),a.getMonth()+1,1);
     var MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
     return '<span style="white-space:nowrap">'+(pr.getDate()===1?'1er':pr.getDate())+' '+MO[pr.getMonth()]+' '+pr.getFullYear()+'</span>';
+  }
+  function fermetureSocial(){
+    var a=new Date(),apercu=new URLSearchParams(location.search).has('noel');
+    var v=document.getElementById('fermS');if(v)v.remove();
+    if(!apercu&&(a<new Date(2026,11,28)||a>=new Date(2027,0,1)))return;
+    var h=document.querySelector('#social .rub.or');if(!h)return;
+    var d=document.createElement('div');d.id='fermS';d.className='fb fE fS';
+    d.innerHTML='<div class="calF"><div>DÉC.</div><div>28-31</div></div><span><b class="tF">Cabinet fermé du 28 au 31 décembre 2026 inclus</b><br>Vous pouvez déposer vos documents : ils seront traités à partir du <b>lundi 4 janvier 2027</b>.</span>';
+    h.insertAdjacentElement('afterend',d);
   }
   function fetes(){
     var a=new Date(),debut=new Date(2026,11,7),fin=new Date(2027,0,2);
