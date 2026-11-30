@@ -2124,7 +2124,7 @@
       var n=parseInt($('e_enfantsCouverts').value,10)||0;
       for(var i=1;i<=n;i++){l.push(piece('enfant'+i+'_identite','Pièce d’identité de l’enfant '+i));l.push(piece('enfant'+i+'_vitale','Attestation de carte Vitale de l’enfant '+i));}
     }
-    if(mut==='Non')l.push(piece('dispense','Justificatif de dispense de mutuelle'));
+    if(mut==='Non')l.push(piece('dispense','Justificatif de dispense de mutuelle',true));
     if($('e_nationalite')&&$('e_nationalite').value==='Autre')l.splice(1,0,piece('sejour','Titre de séjour autorisant à travailler (recto verso)'));
     var box=$('pieces');box.innerHTML='';l.forEach(function(e){box.appendChild(e);});
     piecesVues=l;
