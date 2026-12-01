@@ -526,6 +526,7 @@
   .pedit input{padding:7px 8px;border:1px solid #ccc;border-radius:6px;font-size:15px;width:110px}.pedit input[type=date]{width:150px}.pedit input.txt{width:260px}
   .pedit button{background:#d84315;color:#fff;border:0;border-radius:6px;padding:7px 14px;font-weight:bold;cursor:pointer}
   .pedit .nb{display:inline-flex;gap:6px}.pedit .nb label{padding:5px 14px;cursor:pointer;border:1.5px solid #d84315;color:#d84315;border-radius:16px;font-weight:bold;font-size:13px;background:#fff}.pedit .nb input{display:none}.pedit .nb label.on{background:#d84315;color:#fff}.pedit .nb label.manq{border-color:#c62828}
+  .pedit .ppvm{width:100%;background:#fdecea;border-left:5px solid #c62828;color:#8e1c1c;padding:8px 10px;font-size:13px;line-height:1.45;box-sizing:border-box}.pedit .ppvm a{color:#8e1c1c;font-weight:bold}.pedit .ppvi{width:100%;font-size:13px;color:#555}.pedit .ppvd{width:100%;display:flex;flex-direction:column;gap:6px;font-size:14px}.pedit .ppvd label{display:flex;gap:6px;align-items:center;cursor:pointer}.pedit .ppvd input[type=radio]{width:auto}.pedit .ppvd input[type=file]{width:auto;font-size:13px;border:0;padding:2px 0 0 24px}.pedit .ppvb{width:100%;color:#c62828;font-weight:bold}
   .pedit .cal{width:100%}.pedit .cal .ct,.pedit .cal .cg,.pedit .cal .csum{max-width:360px}.pedit .cal .ct{display:flex;justify-content:space-between;align-items:center;font-weight:bold;margin:2px 0 8px;text-transform:capitalize}.pedit .cal .ct button{background:#fff;color:#d84315;border:1px solid #d84315;padding:3px 12px}.pedit .cal .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.pedit .cal .cg span{text-align:center;font-size:12px;color:#777}.pedit .cal .cj{background:#fff;color:#222;border:1px solid #ddd;padding:8px 0;font-weight:normal;border-radius:6px;font-size:14px}.pedit .cal .cj.we{background:#f3f3f3;color:#999}.pedit .cal .cj.fe{color:#c62828}.pedit .cal .cj.on{background:#d84315;color:#fff;border-color:#d84315;font-weight:bold}.pedit .cal .cinfo{font-size:13px;color:#777;margin:0 0 6px}.pedit .cal .csum{margin-top:8px;font-size:13px;color:#333}.pedit .cal .csum:empty{display:none}
   .pedit .perr{width:100%;color:#c62828;font-weight:bold;font-size:13px}.pedit .perr:empty{display:none}
   .pedit .emul{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}.pedit .emul label{display:flex;flex-direction:column;align-items:center;font-size:12px;color:#555;gap:3px}.pedit .emul input{width:100%;text-align:center;box-sizing:border-box}
@@ -1617,7 +1618,7 @@
   var PG=[['Absences',[{k:'absnp',l:'Absence non payée',t:'periodes'},{k:'at',l:'Accident du travail',t:'dates'},{k:'mat',l:'Maternité / paternité',t:'dates'},{k:'cfa',l:'Jours CFA',t:'periodes'}]],
     ['Congés',[{k:'evt',l:'Événement familial',t:'periodes'},{k:'css',l:'Congé sans solde',t:'periodes'}]],
     ['Temps de travail',[{k:'hc',l:'Heures complémentaires',t:'h'},{k:'ndf',l:'Nuit / dimanche / férié',t:'multi',u:'h',f:[['nuit','Nuit'],['dim','Dimanche'],['fer','Jour férié']]},{k:'intemp',l:'Intempéries',t:'j'},{k:'chp',l:'Chômage partiel',t:'h'}]],
-    ['Rémunération',[{k:'chsal',l:'Changement de salaire',t:'txt'},{k:'avance',l:'Avance / prêt',t:'eur'}]],
+    ['Rémunération',[{k:'chsal',l:'Changement de salaire',t:'txt'},{k:'avance',l:'Avance / prêt',t:'eur'},{k:'ppv',l:'Prime de partage de la valeur (ex-prime pouvoir d’achat)',t:'ppv'}]],
     ['Frais et indemnités',[{k:'gd',l:'Grands déplacements',t:'j'},{k:'navigo',l:'Transport (Navigo)',t:'eur'},{k:'frais',l:'Frais professionnels',t:'eur'},{k:'tr',l:'Titres-restaurant',t:'nb'},{k:'avn',l:'Avantage en nature',t:'txt'}]],
     ['Divers',[{k:'saisie',l:'Saisie sur salaire',t:'txt'},{k:'mut',l:'Changement de mutuelle',t:'txt'},{k:'autre',l:'Autre',t:'txt'}]]];
   var PDEF={};PP.concat([].concat.apply([],PG.map(function(g){return g[1];}))).forEach(function(x){PDEF[x.k]=x;});
@@ -1635,6 +1636,7 @@
     if(t==='eur')return frc(v.n)+' EUR';if(t==='prime')return frc(v.n)+' EUR '+(v.base||'net');
     if(t==='dates')return 'du '+jm(v.du)+' au '+jm(v.au)+' inclus';
     if(t==='periodes'){var l=listeP(v);return l.map(function(q){return q.du===q.au?'le '+jm(q.du):'du '+jm(q.du)+' au '+jm(q.au);}).join(' et ')+(l.some(function(q){return q.du!==q.au;})?' inclus':'');}
+    if(t==='ppv')return frc(v.n)+' EUR'+(v.due==='jointe'?' – décision unilatérale jointe':v.due==='transmise'?' – décision déjà transmise':'');
     if(t==='multi')return PDEF[k].f.filter(function(c){return v[c[0]];}).map(function(c){return c[1].toLowerCase()+' : '+frc(v[c[0]])+' '+PDEF[k].u;}).join(', ');
     return v.txt;
   }
@@ -1653,6 +1655,24 @@
     var g=a%19,b=Math.floor(a/100),c=a%100,h=(19*g+b-Math.floor(b/4)-Math.floor((8*b+13)/25)+15)%30,i=Math.floor(c/4),l=(32+2*(b%4)+2*i-h-(c%4))%7,m=Math.floor((g+11*h+22*l)/451);
     var pq=new Date(a,Math.floor((h+l-7*m+114)/31)-1,((h+l-7*m+114)%31)+1,12);return [1,39,50].some(function(x){var f=new Date(pq);f.setDate(f.getDate()+x);return isoJ(f)===isoJ(d);});}
   function resumeCal(o){var n=Object.keys(o).length,p=periodesDe(o);return n?n+' jour'+(n>1?'s':'')+' coché'+(n>1?'s':'')+' : '+p.map(function(q){return q.du===q.au?'le '+jm(q.du):'du '+jm(q.du)+' au '+jm(q.au);}).join(', '):'';}
+  // Prime de partage de la valeur : un versement par trimestre et par salarié, plafond annuel, décision unilatérale au premier versement de l'année
+  function eurFr(n){return String((Math.round(n*100)/100).toFixed(n%1?2:0)).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');}
+  function ppvEtat(f){var P=(PDATA&&PDATA.ppv)||{plafond:3000,historique:[],dueRecue:false},c=cleSal(f.p,f.n),pm=String((PDATA&&PDATA.paieMois)||moisPaie()).toLowerCase(),t=Math.floor(MOIS_FR.indexOf(pm.split(' ')[0])/3);
+    var deja=(P.historique||[]).filter(function(y){return cleSal(y.prenom,y.nom)===c;}),tot=deja.reduce(function(a,y){return a+(+y.n||0);},0);
+    var trim=deja.filter(function(y){return Math.floor(MOIS_FR.indexOf(String(y.mois).toLowerCase().split(' ')[0])/3)===t;})[0];
+    var autre=FICHES.some(function(z){return z!==f&&z.v.ppv&&(z.v.ppv.due==='jointe'||z.v.ppv.due==='transmise');});
+    return {plafond:+P.plafond||3000,deja:tot,reste:Math.max(0,(+P.plafond||3000)-tot),trim:trim,annee:P.annee||pm.split(' ')[1],demanderDue:!P.dueRecue&&!autre};}
+  function ppvHtml(f,v){var e=ppvEtat(f),h='<div class="ppvm"><b>Obligatoire avant tout versement :</b> une décision unilatérale de l’employeur (ou un accord) fixant le montant et les critères de répartition. Le montant ne peut pas être choisi librement pour chaque salarié, ni remplacer un élément de salaire. Un seul versement par trimestre, '+eurFr(e.plafond)+'&nbsp;EUR au plus par salarié sur l’année. <a href="modele-decision-unilaterale-ppv.docx" download>Télécharger le modèle de décision unilatérale</a> (à compléter et signer). Une question ? Contactez le cabinet avant de verser la prime.</div>';
+    if(!f.p&&!f.n)return h+'<div class="ppvb">Indiquez d’abord le NOM et le prénom du salarié.</div>';
+    if(e.trim)return h+'<div class="ppvb">Ce salarié a déjà reçu une prime ce trimestre ('+esc(e.trim.mois)+' : '+eurFr(+e.trim.n)+'&nbsp;EUR). Prochain versement possible au trimestre suivant.</div>';
+    if(e.reste<=0)return h+'<div class="ppvb">Ce salarié a déjà reçu '+eurFr(e.deja)+'&nbsp;EUR en '+esc(e.annee)+' : plafond atteint.</div>';
+    h+='<div class="ppvi">'+(e.deja?'Déjà versé en '+esc(e.annee)+' : '+eurFr(e.deja)+'&nbsp;EUR. ':'')+'Montant possible : '+eurFr(e.reste)+'&nbsp;EUR au plus.</div>';
+    h+='Montant <input class="e1" inputmode="decimal" maxlength="10" value="'+esc(v.n?frc(v.n):'')+'"> EUR';
+    if(e.demanderDue||v.due){var d=v.due||'';h+='<div class="ppvd"><b>Décision unilatérale de l’employeur</b>'+
+      '<label><input type="radio" name="due'+f.id+'" value="jointe"'+(d==='jointe'?' checked':'')+'>Je joins la décision signée</label>'+
+      (d==='jointe'?'<input type="file" class="ppvf" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">'+(f.ppvF?'<span style="padding-left:24px;color:#2e6b3a">✓ '+esc(f.ppvF.name)+'</span>':''):'')+
+      '<label><input type="radio" name="due'+f.id+'" value="transmise"'+(d==='transmise'?' checked':'')+'>Le cabinet a déjà reçu la décision signée</label></div>';}
+    return h;}
   function calHtml(c){var m=c.m,prem=new Date(m.getFullYear(),m.getMonth(),1,12),dec=(prem.getDay()+6)%7,nb=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),h='';
     for(var i=0;i<dec;i++)h+='<span></span>';
     for(var d=1;d<=nb;d++){var x=new Date(m.getFullYear(),m.getMonth(),d,12),j=isoJ(x),we=x.getDay()===0||x.getDay()===6,fe=ferieCal(x);
@@ -1686,7 +1706,8 @@
   }
   function editHtml(f){
     var k=f.ouvert;if(!k)return '';var x=PDEF[k],v=f.v[k]||{},h='<div class="pedit"><b>'+esc(x.l)+'</b> ';
-    if(x.t==='periodes'){if(!f.cal)f.cal={j:joursDe(v),m:moisCal(v)};h+=calHtml(f.cal);}
+    if(x.t==='ppv'){h+=ppvHtml(f,f.ppvTmp||v);}
+    else if(x.t==='periodes'){if(!f.cal)f.cal={j:joursDe(v),m:moisCal(v)};h+=calHtml(f.cal);}
     else if(x.t==='dates')h+='du <input type="date" class="e1" value="'+esc(v.du||'')+'"> au <input type="date" class="e2" value="'+esc(v.au||'')+'"> <span style="color:#777">dates incluses</span>';
     else if(x.t==='multi')h+=': nombre '+(x.u==='h'?'d’heures':'de jours')+'<div class="emul">'+x.f.map(function(c){return '<label><span>'+esc(c[1])+'</span><input class="em" data-c="'+c[0]+'" inputmode="decimal" maxlength="6" value="'+esc(v[c[0]]?frc(v[c[0]]):'')+'"></label>';}).join('')+'</div>';
     else if(x.t==='txt')h+='<input class="e1 txt" maxlength="200" value="'+esc(v.txt||'')+'" placeholder="Précisez">';
@@ -1738,7 +1759,14 @@
   function lireNoms(f,el){var c=el.closest('.fiche');if(!c)return;f.p=preMaj(c.querySelector('.fp').value);f.n=nomMaj(c.querySelector('.fn').value);}
   function fermerEdit(f,el){
     var k=f.ouvert,x=PDEF[k],c=el.closest('.pedit'),e1=c.querySelector('.e1'),e2=c.querySelector('.e2'),v=null;
-    if(x.t==='periodes'){var ok=periodesDe(f.cal?f.cal.j:{});if(ok.length){v={du:ok[0].du,au:ok[0].au,j:Object.keys(f.cal.j).sort()};if(ok.length>1)v.p=ok;}delete f.cal;}
+    if(x.t==='ppv'){var e=ppvEtat(f),perr=c.querySelector('.perr'),fail=function(m){perr.textContent='⚠ '+m;return 'err';};
+      if(!e1)return false;var n=Number(String(e1.value).replace(/\s/g,'').replace(',','.'));if(!e1.value.trim())return false;
+      if(!isFinite(n)||n<=0)return fail('Indiquez un montant valide.');if(n>e.reste+0.001)return fail('Montant trop élevé : '+eurFr(e.reste)+' EUR au plus pour ce salarié cette année.');
+      var r=c.querySelector('input[name="due'+f.id+'"]:checked'),due=r?r.value:'';
+      if(e.demanderDue&&!due)return fail('Indiquez si vous joignez la décision unilatérale ou si le cabinet l’a déjà reçue.');
+      if(due==='jointe'&&!f.ppvF)return fail('Joignez la décision unilatérale signée.');
+      v={n:Math.round(n*100)/100};if(due)v.due=due;delete f.ppvTmp;}
+    else if(x.t==='periodes'){var ok=periodesDe(f.cal?f.cal.j:{});if(ok.length){v={du:ok[0].du,au:ok[0].au,j:Object.keys(f.cal.j).sort()};if(ok.length>1)v.p=ok;}delete f.cal;delete f.ppvTmp;}
     else if(x.t==='dates'){if(e1.value&&e2.value){if(e2.value<e1.value){f.err='La date de fin est avant la date de début.';return false;}v={du:e1.value,au:e2.value};}}
     else if(x.t==='multi'){var mv={},nb=0;[].forEach.call(c.querySelectorAll('.em'),function(i){var n=Number(String(i.value).replace(/\s/g,'').replace(',','.'));if(i.value.trim()&&isFinite(n)&&n>0){mv[i.getAttribute('data-c')]=Math.round(n*100)/100;nb++;}});if(nb)v=mv;}
     else if(x.t==='txt'){if(e1.value.trim())v={txt:e1.value.trim()};}
@@ -1751,7 +1779,7 @@
     [].forEach.call(R.querySelectorAll('.fiche'),function(c){
       var f=ficheDe(c);
       c.querySelector('.fann').onclick=function(){
-        delete f.cal;if(f.sauve){f.v=JSON.parse(f.sauve);f.valide=true;f.ouvert='';f.err='';f.info='';delete f.sauve;}
+        delete f.cal;delete f.ppvTmp;if(f.sauve){f.v=JSON.parse(f.sauve);f.valide=true;f.ouvert='';f.err='';f.info='';delete f.sauve;}
         else FICHES=FICHES.filter(function(z){return z!==f;});
         var sel=$('p_sals').querySelector('.psel');if(sel)sel.value='';rendreFiches();};
       ['fp','fn'].forEach(function(cl){var i=c.querySelector('.'+cl);
@@ -1759,10 +1787,12 @@
         i.onblur=function(){setTimeout(function(){c.querySelector('.sugg').style.display='none';},200);lireNoms(f,i);};});
       [].forEach.call(c.querySelectorAll('.pill'),function(b){b.onclick=function(ev){
         lireNoms(f,b);var k=b.getAttribute('data-k');
-        if(ev.target.getAttribute('data-x')){delete f.cal;delete f.v[k];if(f.ouvert===k)f.ouvert='';rendreFiches();return;}
-        delete f.cal;f.ouvert=f.ouvert===k?'':k;f.err='';rendreFiches();};});
+        if(ev.target.getAttribute('data-x')){delete f.cal;delete f.ppvTmp;delete f.v[k];if(f.ouvert===k)f.ouvert='';rendreFiches();return;}
+        delete f.cal;delete f.ppvTmp;f.ouvert=f.ouvert===k?'':k;f.err='';rendreFiches();};});
       var ed=c.querySelector('.pedit');
       if(ed){
+        [].forEach.call(ed.querySelectorAll('input[name="due'+f.id+'"]'),function(r){r.onchange=function(){var i=ed.querySelector('.e1');f.ppvTmp={n:i?Number(String(i.value).replace(',','.'))||'':'',due:r.value};rendreFiches();};});
+        var pf=ed.querySelector('.ppvf');if(pf)pf.onchange=function(){if(pf.files[0]){if(pf.files[0].size>MAX){ed.querySelector('.perr').textContent='⚠ Fichier trop volumineux (10 Mo au maximum).';return;}f.ppvF=pf.files[0];var i=ed.querySelector('.e1');f.ppvTmp={n:i?Number(String(i.value).replace(',','.'))||'':'',due:'jointe'};rendreFiches();}};
         [].forEach.call(ed.querySelectorAll('.cj'),function(b){b.onclick=function(){var j=b.getAttribute('data-j');if(f.cal.j[j])delete f.cal.j[j];else f.cal.j[j]=1;b.classList.toggle('on',!!f.cal.j[j]);ed.querySelector('.csum').textContent=resumeCal(f.cal.j);};});
         [['.cprev',-1],['.cnext',1]].forEach(function(z){var b=ed.querySelector(z[0]);if(b)b.onclick=function(){lireNoms(f,ed);f.cal.m=new Date(f.cal.m.getFullYear(),f.cal.m.getMonth()+z[1],1);rendreFiches();};});
         ed.querySelector('.eok').onclick=function(){lireNoms(f,ed);var rf=fermerEdit(f,ed);if(rf==='err')return;if(rf)rendreFiches();else{if(f.err)rendreFiches();}};
@@ -1812,7 +1842,9 @@
     var recap=rien?['Éléments de paie : rien à signaler']:fiches.map(function(f){return f.nom+' '+f.prenom+' : '+(f.rien?'rien à signaler':Object.keys(f.v).map(function(k){return libVal(k,f.v[k]);}).join(', '));});
     if(DEMO){merci('Démonstration : rien n’a été envoyé.',recap);return;}
     b.disabled=true;etat(b,0,0,'','Envoi en cours…');
-    var lot='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),fichiers=rien?[]:($('paie').querySelector('.banque').files||[]);o.lot=lot;
+    var lot='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),fichiers=rien?[]:[].slice.call($('paie').querySelector('.banque').files||[]);o.lot=lot;
+    // Décision unilatérale de la prime de partage de la valeur : envoyée avec le lot, nom commençant par « Décision unilatérale PPV »
+    if(!rien)FICHES.forEach(function(f){if(f.valide&&f.v.ppv&&f.v.ppv.due==='jointe'&&f.ppvF)fichiers.push(new File([f.ppvF],'Décision unilatérale PPV - '+f.ppvF.name,{type:f.ppvF.type}));});
     var i=0;
     (function suivant(){
       if(i<fichiers.length){var f=fichiers[i];return lire(f).then(function(b64){return poster(avecId({rubrique:'social',lot:lot,categorie:'paie',nom:f.name,type:f.type,base64:b64,precision:''}));}).then(function(){i++;suivant();}).catch(fin);}
