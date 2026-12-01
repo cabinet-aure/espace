@@ -23,6 +23,7 @@
   header{padding:22px 20px 18px;text-align:center;border-bottom:1px solid #d6d6d6}
   header img{max-width:420px;width:85%;height:auto}
   .tete{padding:20px 30px 6px}
+  #grp{margin:6px 30px 14px;border:1px solid #e6dcc0;background:#faf7ef;border-radius:10px;padding:10px 12px}#grp .gl{font-size:12.5px;color:#8a6d1c;font-weight:bold;letter-spacing:.3px;margin-bottom:8px}#grp .gs{display:flex;flex-wrap:wrap;gap:8px}#grp a.gc{display:flex;flex-direction:column;gap:4px;text-decoration:none;border:1.5px solid #d9cfb3;background:#fff;color:#333;border-radius:8px;padding:8px 12px;min-width:150px;font-size:14px}#grp a.gc b{font-size:14px}#grp a.gc.act{border:2.5px solid #b8961e;box-shadow:0 2px 6px rgba(184,150,30,.25)}#grp a.gc.act b::before{content:'● ';color:#b8961e}#grp .pa{font-size:12px;font-weight:bold;border-radius:10px;padding:2px 8px;align-self:flex-start}#grp .pa.r{background:#fdecea;color:#c62828}#grp .pa.v{background:#e8f5e9;color:#2e7d32}#grp .gplus{background:none;border:1.5px dashed #d9cfb3;color:#8a6d1c;border-radius:8px;padding:8px 12px;font-weight:bold;cursor:pointer;font-size:13px}@media(max-width:600px){#grp{margin:4px 16px 14px}#grp a.gc{flex:1 1 100%;min-width:0;flex-direction:row;justify-content:space-between;align-items:center;padding:9px 10px}#grp a.gc b{font-size:13.5px}#grp .pa{align-self:center;white-space:nowrap}#grp .gplus{flex:1 1 100%}}
   .tete .lib{font-size:15px;font-weight:bold;color:#4a4a4a;letter-spacing:.3px}
   .moi{display:none!important}
   .tete{position:relative}
@@ -556,7 +557,7 @@
       <div class="pt">Aide</div>
       <div class="pl">Documents au format PDF de préférence.<br>Taille maximale : 10 Mo par fichier.</div>
     </div></div></div>
-  <div id="cx" style="display:none"></div>
+  <div id="grp" style="display:none"></div><div id="cx" style="display:none"></div>
   <div class="chargement" id="chargement"><span class="rond"></span>Chargement de votre espace…</div>
   <div id="accueil" style="display:none"><div id="fetes"></div><div id="abandeau"></div><div class="tuiles" id="tuiles"></div></div>
   <div id="outils" style="display:none"><div class="corps soc">
@@ -886,12 +887,31 @@
     function tente(){return essaiFetch().catch(function(e){n++;if(n<3)return new Promise(function(r){setTimeout(r,1500);}).then(tente);throw e;});}
     return tente().catch(function(){return essaiJsonp();});
   }
+  // ===== Groupe : plusieurs sociétés pour un même dirigeant (colonne « Groupe » de CLIENTS) =====
+  var GRP=[];
+  // Connexion valable pour tout le groupe : le jeton est recopié pour chaque société, qui s'ouvre alors sans nouveau code
+  function jetonGroupe(d){GRP=(d.groupe||[]).map(function(g){return g.code;});
+    if(!d.jetonGroupe||!ID.jeton)return;var st=localStorage.getItem(CLE_JT)===ID.jeton?localStorage:sessionStorage;
+    GRP.forEach(function(k){if(k&&k!==C)st.setItem('aure_jeton_'+k,ID.jeton);});}
+  var GOUV=false;
+  function groupe(d){var l=d.groupe,box=$('grp');if(!l||l.length<2){box.style.display='none';return;}
+    function etat(x){var t=[];if(x.documents)t.push(x.documents+' document'+(x.documents>1?'s':'')+' à déposer');if(x.paie)t.push('paie à envoyer');if(x.bilan)t.push(x.bilan+' pour le bilan');
+      return t.length?{t:t.join(' · '),c:'r',n:1}:{t:'✓ À jour',c:'v',n:0};}
+    var cn=String(C||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    var L=l.map(function(x){return {k:x.code,act:x.code.toUpperCase().replace(/[^A-Z0-9]/g,'')===cn,nom:x.societe,e:etat(x)};})
+      .sort(function(a,b){return (b.e.n-a.e.n)||(a.nom<b.nom?-1:1);});
+    var plus=L.length>5&&!GOUV?L.filter(function(x){return !x.act&&x.e.c==='v';}):[];
+    box.innerHTML='<div class="gl">VOS SOCIÉTÉS</div><div class="gs">'+L.filter(function(x){return plus.indexOf(x)<0;}).map(function(x){
+      return '<a class="gc'+(x.act?' act':'')+'" href="?'+new URLSearchParams({c:x.k}).toString()+'"><b>'+esc(x.nom)+'</b><span class="pa '+x.e.c+'">'+esc(x.e.t)+'</span></a>';}).join('')+
+      (plus.length?'<button type="button" class="gplus">+ '+plus.length+' autre'+(plus.length>1?'s sociétés à jour':' société à jour')+'</button>':'')+'</div>';
+    var b=box.querySelector('.gplus');if(b)b.onclick=function(){GOUV=true;groupe(d);};box.style.display='';}
   function charger(){
-    $('chargement').style.display='';$('chargement').innerHTML='<span class="rond"></span>Chargement de votre espace…';
+    $('chargement').style.display='';$('chargement').innerHTML='<span class="rond"></span>Chargement de votre espace…';if($('grp'))$('grp').style.display='none';
     $('formulaire').style.display='none';$('merci').style.display='none';$('accueil').style.display='none';$('social').style.display='none';$('embauche').style.display='none';$('bilan').style.display='none';$('cdd').style.display='none';$('paie').style.display='none';$('reprise').style.display='none';$('actus').style.display='none';$('outils').style.display='none';
     lireDonnees().then(function(d){
       if(!d.ok&&d.connexion){ecranConnexion(d);return;}
       if(!d.ok){erreurLien(d.erreur||'Ce lien n’est pas valide.');return;}
+      try{jetonGroupe(d);}catch(e){}
       if(/décembre 2026/i.test(d.paieMois||moisPaie()))d.paieLimite='22/12/2026'; // fermeture du cabinet du 28 au 31/12/2026
       $('cx').style.display='none';document.querySelector('.tete').style.display='';
       $('rd').style.display='';if($('sirenT'))$('sirenT').textContent=d.siren?'SIREN '+sirenLisible(d.siren):'';
@@ -917,7 +937,7 @@
       else if(VUE==='actus'){$('retourActu').href=lienVue(C?'':'accueil');afficherActus(d.actus||[]);$('actus').style.display='';}
       else if(VUE==='reprise'){$('retourSocRep').href=lienVue('social');afficherReprise(d.arrets||[]);$('reprise').style.display='';}
       else if(VUE==='embauche'){$('retourSoc').href=lienVue('social');window._siren=String(d.siren||'').replace(/\D/g,'');if(window.initConv)window.initConv(d.convention);lireBrouillon();majEmb();$('embauche').style.display='';}
-      else{tuiles(d);tuileOutils();bandeauActus(d.actus||[]);try{fetes();}catch(e){}document.body.classList.add('vacc');$('accueil').style.display='';}
+      else{tuiles(d);try{groupe(d);}catch(e){}tuileOutils();bandeauActus(d.actus||[]);try{fetes();}catch(e){}document.body.classList.add('vacc');$('accueil').style.display='';}
       $('chargement').style.display='none';
     }).catch(function(){erreurLien('La page n’a pas pu être chargée. Merci de réessayer dans quelques instants.');});
   }
@@ -1293,7 +1313,8 @@
     if(window.matchMedia&&matchMedia('(hover: none)').matches&&!rd.classList.contains('vu')){rd.classList.add('vu');return;}
     rd.classList.remove('vu');
     var fin=function(){
-      try{localStorage.removeItem(CLE_JT);sessionStorage.removeItem(CLE_JT);localStorage.removeItem('aure_cabinet');sessionStorage.removeItem('aure_cabinet');}catch(e){}
+      try{localStorage.removeItem(CLE_JT);sessionStorage.removeItem(CLE_JT);localStorage.removeItem('aure_cabinet');sessionStorage.removeItem('aure_cabinet');GRP.forEach(function(k){localStorage.removeItem('aure_jeton_'+k);sessionStorage.removeItem('aure_jeton_'+k);});}catch(e){}
+      if($('grp'))$('grp').style.display='none';
       delete ID.jeton;delete ID.jc;
       ['chargement','formulaire','merci','accueil','social','embauche','bilan','cdd','reprise','actus','outils'].forEach(function(k){if($(k))$(k).style.display='none';});
       document.body.classList.add('encx');window.scrollTo(0,0);
