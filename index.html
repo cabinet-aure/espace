@@ -521,7 +521,7 @@
   .sugg div{padding:8px 12px;cursor:pointer;font-size:14px}.sugg div:hover{background:#fff3ee}.sugg i{color:#999;font-style:normal;font-size:12px}
   .pills{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
   .pill{background:#fff;border:1px solid #d84315;color:#d84315;border-radius:16px;padding:6px 12px;font:14px Arial,Helvetica,sans-serif;cursor:pointer}
-  .pill.ok{background:#d84315;color:#fff}.pill .x{margin-left:6px;opacity:.85}
+  .pill.ok{background:#d84315;color:#fff}.pill.ouv{background:#ffe3d6;border:2.5px solid #d84315;padding:5px 11px;font-weight:bold}.pill.ok.ouv{background:#d84315;box-shadow:0 0 0 3px #ffc4ad}.pill .x{margin-left:6px;opacity:.85}
   .pedit{border:2px solid #d84315;border-radius:8px;padding:10px 12px;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;background:#fffaf8}
   .pedit input{padding:7px 8px;border:1px solid #ccc;border-radius:6px;font-size:15px;width:110px}.pedit input[type=date]{width:150px}.pedit input.txt{width:260px}
   .pedit button{background:#d84315;color:#fff;border:0;border-radius:6px;padding:7px 14px;font-weight:bold;cursor:pointer}
@@ -1733,7 +1733,7 @@
   function trouver(p,n,sauf){var c=cleSal(p,n);if(!c)return null;return FICHES.filter(function(f){return f!==sauf&&cleSal(f.p,f.n)===c;})[0]||null;}
   function pillHtml(f,x){
     var v=f.v[x.k];
-    return '<button type="button" class="pill'+(v?' ok':'')+'" data-k="'+x.k+'">'+esc(x.l)+(v?' · '+esc(annot(x.k,v))+'<span class="x" data-x="'+x.k+'">✕</span>':'')+'</button>';
+    return '<button type="button" class="pill'+(v?' ok':'')+(f.ouvert===x.k?' ouv':'')+'" data-k="'+x.k+'">'+esc(x.l)+(v?' · '+esc(annot(x.k,v))+'<span class="x" data-x="'+x.k+'">✕</span>':'')+'</button>';
   }
   function editHtml(f){
     var k=f.ouvert;if(!k)return '';var x=PDEF[k],v=f.v[k]||{},h='<div class="pedit"><b>'+esc(x.l)+'</b> ';
