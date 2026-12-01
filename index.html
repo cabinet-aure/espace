@@ -978,10 +978,10 @@
     }
     var pe=d.paieEnvoi,corpsS;
     if(d.paie==='X')corpsS='Paie, embauches,<br>arrêts de travail, départs';
-    else if(pe)corpsS='<span class="past vert">Paie envoyée</span><br>Reçue par le cabinet<br>le <b>'+esc(longue(pe.date))+'</b>';
+    else if(pe){var pp=prochainePaie(d.paieMois||moisPaie());corpsS='<span class="past vert">À jour</span>'+(pp?'<br>Prochaine demande&nbsp;:<br><b>'+pp+'</b>':'');}
     else corpsS='<span class="past rouge">Paie de '+esc((d.paieMois||moisPaie()).replace(/\s*\d{4}$/,''))+'</span><br>À envoyer avant le<br><b>'+esc(longue(d.paieLimite||finMois()))+'</b>';
     $('tuiles').innerHTML=tuile('#2e6b3a','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l18 0"/><path d="M3 10l18 0"/><path d="M5 6l7 -3l7 3"/><path d="M4 10l0 11"/><path d="M20 10l0 11"/><path d="M8 14l0 3"/><path d="M12 14l0 3"/><path d="M16 14l0 3"/></svg>','Banque',corpsB,n?'✓ Déposer':'Consulter',lienVue('banque'))+
-      (SOCIAL_OUVERT?tuile('#d84315','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>','Social',corpsS,'✓ Déposer',lienVue('social'))
+      (SOCIAL_OUVERT?tuile('#d84315','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>','Social',corpsS,pe&&d.paie!=='X'?'Consulter':'✓ Déposer',lienVue('social'))
       :inactive('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>','Social','Paie, embauches,<br>arrêts de travail, départs','#d84315'))+tuileBilan(d.bilan);
   }
   function tuile(c,ic,t,corps,go,lien){
@@ -1606,8 +1606,11 @@
 
   // ===================== ÉLÉMENTS DE PAIE DU MOIS =====================
   var MOIS_FR=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-  function finMois(){var a=new Date(),f=new Date(a.getFullYear(),a.getMonth()+1,0);return fr(f);}
-  function moisPaie(){var a=new Date();return MOIS_FR[a.getMonth()]+' '+a.getFullYear();}
+  function finMois(){var a=new Date(),r=a.getDate()<=6?new Date(a.getFullYear(),a.getMonth()-1,1):a;return fr(new Date(r.getFullYear(),r.getMonth()+1,0));}
+  // Prochaine demande de paie : le 26 du mois qui suit la paie envoyée (le 20/12/2026 par exception, fermeture du cabinet)
+  function prochainePaie(pm){var m=String(pm||'').toLowerCase().match(/^(\S+)\s+(\d{4})$/),i=m?MOIS_FR.indexOf(m[1]):-1;if(i<0)return '';var d=new Date(+m[2],i+1,26);if(d.getFullYear()===2026&&d.getMonth()===11)d.setDate(20);return '<span style="white-space:nowrap">'+longue(fr(d))+'</span>';}
+  // Paie : du 1er au 6, la paie ouverte reste celle du mois précédent (tolérance non affichée, date limite affichée = dernier jour du mois) ; à partir du 7, celle du mois en cours (décision de Mario du 01/12/2026)
+  function moisPaie(){var a=new Date(),r=a.getDate()<=6?new Date(a.getFullYear(),a.getMonth()-1,1):a;return MOIS_FR[r.getMonth()]+' '+r.getFullYear();}
   // t : h (heures), j (jours), nb (nombre), eur (montant), prime (montant net/brut), dates (du… au… inclus), txt (texte libre)
   var PP=[{k:'hs',l:'Heures sup.',t:'h'},{k:'prime',l:'Prime',t:'prime'},{k:'maladie',l:'Maladie',t:'dates'},{k:'conges',l:'Congés',t:'dates'},{k:'acompte',l:'Acompte',t:'eur'},{k:'paniers',l:'Paniers',t:'nb'},{k:'trajet',l:'Indemnités de trajet',t:'multi',u:'j',f:[['z1','Zone 1'],['z2','Zone 2'],['z3','Zone 3'],['z4','Zone 4'],['z5','Zone 5'],['z6','Zone 6'],['z7','Zone 7']]}];
   var PG=[['Absences',[{k:'absnp',l:'Absence non payée',t:'dates'},{k:'at',l:'Accident du travail',t:'dates'},{k:'mat',l:'Maternité / paternité',t:'dates'},{k:'cfa',l:'Jours CFA',t:'dates'}]],
