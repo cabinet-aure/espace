@@ -1662,7 +1662,7 @@
     var trim=deja.filter(function(y){return Math.floor(MOIS_FR.indexOf(String(y.mois).toLowerCase().split(' ')[0])/3)===t;})[0];
     var autre=FICHES.some(function(z){return z!==f&&z.v.ppv&&(z.v.ppv.due==='jointe'||z.v.ppv.due==='transmise');});
     return {plafond:+P.plafond||3000,deja:tot,reste:Math.max(0,(+P.plafond||3000)-tot),trim:trim,annee:P.annee||pm.split(' ')[1],demanderDue:!P.dueRecue&&!autre};}
-  function ppvHtml(f,v){var e=ppvEtat(f),h='<div class="ppvm"><b>Obligatoire avant tout versement :</b> une décision unilatérale de l’employeur (ou un accord) fixant le montant et les critères de répartition. Le montant ne peut pas être choisi librement pour chaque salarié, ni remplacer un élément de salaire. Un seul versement par trimestre, '+eurFr(e.plafond)+'&nbsp;EUR au plus par salarié sur l’année. <a href="modele-decision-unilaterale-ppv.docx" download>Télécharger le modèle de décision unilatérale</a> (à compléter et signer). Une question ? Contactez le cabinet avant de verser la prime.</div>';
+  function ppvHtml(f,v){var e=ppvEtat(f),h='<div class="ppvm"><b>Obligatoire avant tout versement :</b> une décision unilatérale de l’employeur (ou un accord) fixant le montant et les critères de répartition. Le montant ne peut pas être choisi librement pour chaque salarié, ni remplacer un élément de salaire. Un seul versement par trimestre, '+eurFr(e.plafond)+'&nbsp;EUR au plus par salarié sur l’année. <a href="modele-decision-unilaterale-ppv.docx" class="ppvmod" download>Télécharger le modèle de décision unilatérale</a> (à compléter et signer). Une question ? Contactez le cabinet avant de verser la prime.</div>';
     if(!f.p&&!f.n)return h+'<div class="ppvb">Indiquez d’abord le NOM et le prénom du salarié.</div>';
     if(e.trim)return h+'<div class="ppvb">Ce salarié a déjà reçu une prime ce trimestre ('+esc(e.trim.mois)+' : '+eurFr(+e.trim.n)+'&nbsp;EUR). Prochain versement possible au trimestre suivant.</div>';
     if(e.reste<=0)return h+'<div class="ppvb">Ce salarié a déjà reçu '+eurFr(e.deja)+'&nbsp;EUR en '+esc(e.annee)+' : plafond atteint.</div>';
@@ -1673,6 +1673,37 @@
       (d==='jointe'?'<input type="file" class="ppvf" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">'+(f.ppvF?'<span style="padding-left:24px;color:#2e6b3a">✓ '+esc(f.ppvF.name)+'</span>':''):'')+
       '<label><input type="radio" name="due'+f.id+'" value="transmise"'+(d==='transmise'?' checked':'')+'>Le cabinet a déjà reçu la décision signée</label></div>';}
     return h;}
+  // Modèle de décision unilatérale pré-rempli (nom de la société, SIREN, année) : le .docx du site est enregistré
+  // sans compression ; la page remplace les textes entre crochets et refait le fichier (aucun appel au script).
+  var CRC=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+  function crc32(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+  function zipLire(u8){var dv=new DataView(u8.buffer),o=0,l=[];while(o+30<=u8.length&&dv.getUint32(o,true)===0x04034b50){
+      var meth=dv.getUint16(o+8,true),taille=dv.getUint32(o+18,true),nl=dv.getUint16(o+26,true),xl=dv.getUint16(o+28,true);
+      if(meth!==0)throw new Error('fichier compressé');var nom=u8.slice(o+30,o+30+nl),deb=o+30+nl+xl;l.push({nom:nom,data:u8.slice(deb,deb+taille)});o=deb+taille;}
+    return l;}
+  function zipEcrire(l){var parts=[],centre=[],o=0;
+    l.forEach(function(e){var h=new Uint8Array(30),d=new DataView(h.buffer),crc=crc32(e.data);
+      d.setUint32(0,0x04034b50,true);d.setUint16(4,10,true);d.setUint16(6,0x0800,true);d.setUint32(14,crc,true);d.setUint32(18,e.data.length,true);d.setUint32(22,e.data.length,true);d.setUint16(26,e.nom.length,true);
+      parts.push(h,e.nom,e.data);
+      var c=new Uint8Array(46),cd=new DataView(c.buffer);cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,10,true);cd.setUint16(8,0x0800,true);
+      cd.setUint32(16,crc,true);cd.setUint32(20,e.data.length,true);cd.setUint32(24,e.data.length,true);cd.setUint16(28,e.nom.length,true);cd.setUint32(42,o,true);
+      centre.push(c,e.nom);o+=30+e.nom.length+e.data.length;});
+    var tc=centre.reduce(function(a,x){return a+x.length;},0),f=new Uint8Array(22),fd=new DataView(f.buffer);
+    fd.setUint32(0,0x06054b50,true);fd.setUint16(8,l.length,true);fd.setUint16(10,l.length,true);fd.setUint32(12,tc,true);fd.setUint32(16,o,true);
+    return new Blob(parts.concat(centre,[f]),{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});}
+  function xmlEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function modelePpv(a){var soc=(PDATA&&PDATA.societe)||'',sir=String((PDATA&&PDATA.siren)||'').replace(/\D/g,''),an=String((PDATA&&PDATA.paieMois)||moisPaie()).split(' ')[1]||'';
+    if(!soc)return;
+    fetch(a.getAttribute('href')).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(function(buf){
+      var l=zipLire(new Uint8Array(buf)),dec=new TextDecoder(),enc=new TextEncoder();
+      l.forEach(function(e){var n=dec.decode(e.nom);if(!/^word\/(document|footer\d*)\.xml$/.test(n))return;
+        var x=dec.decode(e.data).split('[DÉNOMINATION SOCIALE]').join(xmlEsc(soc.toUpperCase())).split('[dénomination sociale]').join(xmlEsc(soc)).split('[année]').join(an);
+        if(sir.length===9)x=x.split('[numéro SIREN]').join(sir.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3'));
+        e.data=enc.encode(x);});
+      var u=URL.createObjectURL(zipEcrire(l)),t=document.createElement('a');t.href=u;t.download='Décision unilatérale PPV - '+soc.replace(/[\\/:*?"<>|]/g,' ')+' - '+an+'.docx';
+      document.body.appendChild(t);t.click();setTimeout(function(){URL.revokeObjectURL(u);t.remove();},1000);
+    }).catch(function(){location.href=a.getAttribute('href');});}
+  document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a.ppvmod');if(!a||!(PDATA&&PDATA.societe))return;ev.preventDefault();modelePpv(a);});
   function calHtml(c){var m=c.m,prem=new Date(m.getFullYear(),m.getMonth(),1,12),dec=(prem.getDay()+6)%7,nb=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),h='';
     for(var i=0;i<dec;i++)h+='<span></span>';
     for(var d=1;d<=nb;d++){var x=new Date(m.getFullYear(),m.getMonth(),d,12),j=isoJ(x),we=x.getDay()===0||x.getDay()===6,fe=ferieCal(x);
