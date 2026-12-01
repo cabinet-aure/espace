@@ -1614,8 +1614,8 @@
   function moisPaie(){var a=new Date(),r=a.getDate()<=6?new Date(a.getFullYear(),a.getMonth()-1,1):a;return MOIS_FR[r.getMonth()]+' '+r.getFullYear();}
   // t : h (heures), j (jours), nb (nombre), eur (montant), prime (montant net/brut), dates (du… au… inclus), periodes (plusieurs périodes du… au… : congés fractionnés ; du/au = 1re période, p = toutes les périodes), txt (texte libre)
   var PP=[{k:'hs',l:'Heures sup.',t:'h'},{k:'prime',l:'Prime',t:'prime'},{k:'maladie',l:'Maladie',t:'dates'},{k:'conges',l:'Congés',t:'periodes'},{k:'acompte',l:'Acompte',t:'eur'},{k:'paniers',l:'Paniers',t:'nb'},{k:'trajet',l:'Indemnités de trajet',t:'multi',u:'j',f:[['z1','Zone 1'],['z2','Zone 2'],['z3','Zone 3'],['z4','Zone 4'],['z5','Zone 5'],['z6','Zone 6'],['z7','Zone 7']]}];
-  var PG=[['Absences',[{k:'absnp',l:'Absence non payée',t:'dates'},{k:'at',l:'Accident du travail',t:'dates'},{k:'mat',l:'Maternité / paternité',t:'dates'},{k:'cfa',l:'Jours CFA',t:'dates'}]],
-    ['Congés',[{k:'evt',l:'Événement familial',t:'dates'},{k:'css',l:'Congé sans solde',t:'dates'}]],
+  var PG=[['Absences',[{k:'absnp',l:'Absence non payée',t:'periodes'},{k:'at',l:'Accident du travail',t:'dates'},{k:'mat',l:'Maternité / paternité',t:'dates'},{k:'cfa',l:'Jours CFA',t:'periodes'}]],
+    ['Congés',[{k:'evt',l:'Événement familial',t:'periodes'},{k:'css',l:'Congé sans solde',t:'periodes'}]],
     ['Temps de travail',[{k:'hc',l:'Heures complémentaires',t:'h'},{k:'ndf',l:'Nuit / dimanche / férié',t:'multi',u:'h',f:[['nuit','Nuit'],['dim','Dimanche'],['fer','Jour férié']]},{k:'intemp',l:'Intempéries',t:'j'},{k:'chp',l:'Chômage partiel',t:'h'}]],
     ['Rémunération',[{k:'chsal',l:'Changement de salaire',t:'txt'},{k:'avance',l:'Avance / prêt',t:'eur'}]],
     ['Frais et indemnités',[{k:'gd',l:'Grands déplacements',t:'j'},{k:'navigo',l:'Transport (Navigo)',t:'eur'},{k:'frais',l:'Frais professionnels',t:'eur'},{k:'tr',l:'Titres-restaurant',t:'nb'},{k:'avn',l:'Avantage en nature',t:'txt'}]],
@@ -1634,7 +1634,7 @@
     if(t==='h')return frc(v.n)+' h';if(t==='j')return frc(v.n)+' j';if(t==='nb')return frc(v.n);
     if(t==='eur')return frc(v.n)+' EUR';if(t==='prime')return frc(v.n)+' EUR '+(v.base||'net');
     if(t==='dates')return 'du '+jm(v.du)+' au '+jm(v.au)+' inclus';
-    if(t==='periodes')return listeP(v).map(function(q){return q.du===q.au?'le '+jm(q.du):'du '+jm(q.du)+' au '+jm(q.au);}).join(' et ')+' inclus';
+    if(t==='periodes')var l=listeP(v);return l.map(function(q){return q.du===q.au?'le '+jm(q.du):'du '+jm(q.du)+' au '+jm(q.au);}).join(' et ')+(l.some(function(q){return q.du!==q.au;})?' inclus':'');
     if(t==='multi')return PDEF[k].f.filter(function(c){return v[c[0]];}).map(function(c){return c[1].toLowerCase()+' : '+frc(v[c[0]])+' '+PDEF[k].u;}).join(', ');
     return v.txt;
   }
