@@ -872,6 +872,18 @@
       s.src=X+'?'+q.toString();document.head.appendChild(s);
     });
   }
+  // Mémoire pendant la visite (décision de Mario du 02/12/2026) : les données du client sont gardées
+  // 10 minutes dans l'onglet ; passage instantané entre les rubriques. Effacée à chaque envoi au cabinet.
+  var CLE_MEM='aure_memoire_'+(C||S||''), DUREE_MEM=10*60*1000;
+  function lireMemoire(){
+    try{var m=JSON.parse(sessionStorage.getItem(CLE_MEM)||'null');
+      if(m&&m.d&&m.d.ok&&(Date.now()-m.t)<DUREE_MEM)return m.d;}catch(e){}
+    return null;
+  }
+  function garderMemoire(d){try{if(d&&d.ok)sessionStorage.setItem(CLE_MEM,JSON.stringify({t:Date.now(),d:d}));}catch(e){}return d;}
+  function viderMemoire(){try{Object.keys(sessionStorage).forEach(function(k){if(k.indexOf('aure_memoire_')===0)sessionStorage.removeItem(k);});}catch(e){}}
+  // Tout envoi au cabinet (dépôt, paie, embauche, déconnexion...) efface la mémoire avant de partir
+  (function(){var f0=window.fetch;window.fetch=function(u,o){if(o&&String(o.method).toUpperCase()==='POST')viderMemoire();return f0.apply(this,arguments);};})();
   function lireDonnees(){
     if(DEMO)return Promise.resolve(DEMO);
     if(ESSAI)return lireReel().then(function(d){
@@ -880,7 +892,9 @@
       var ex=d&&d.ok&&EX[String(d.siren).replace(/\D/g,'')];
       if(ex&&!(d.documents||[]).length){d.documents=ex.map(function(x,k){return {ref:'E'+(k+1),banque:x[0],compte:x[1],document:x[2],statut:'À déposer'};});d.periode='Relevés de novembre 2026';d.dateLimite='05/12/2026';}
       return d;});
-    return lireReel();
+    var m=lireMemoire();
+    if(m)return Promise.resolve(m);
+    return lireReel().then(garderMemoire);
   }
   function lireReel(){
     var n=0;
