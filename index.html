@@ -910,19 +910,20 @@
   // Groupes de sociétés (décision de Mario du 02/12/2026) : une fois la page affichée, les données des autres
   // sociétés du groupe sont chargées en arrière-plan, une par une, et gardées en mémoire : changement de société instantané.
   function prechargerGroupe(){
-    var liste=GRP.filter(function(k){return k&&k!==C;}),i=0;
-    function suivant(){
-      if(i>=liste.length)return;
-      var k=liste[i++],cle='aure_memoire_'+k;
-      try{var m=JSON.parse(sessionStorage.getItem(cle)||'null');if(m&&m.d&&m.d.ok&&(Date.now()-m.t)<DUREE_MEM){suivant();return;}}catch(e){}
+    var liste=GRP.filter(function(k){return k&&k!==C;});
+    function charge(k){
+      var cle='aure_memoire_'+k;
+      try{var m=JSON.parse(sessionStorage.getItem(cle)||'null');if(m&&m.d&&m.d.ok&&(Date.now()-m.t)<DUREE_MEM)return;}catch(e){}
       var id={code:k},jt=lit('aure_jeton_'+k),jc=lit('aure_cabinet');if(jt)id.jeton=jt;if(jc)id.jc=jc;
       fetch(X+'?'+new URLSearchParams(id).toString()+'&t='+Date.now(),{credentials:'omit',cache:'no-store',redirect:'follow'})
         .then(function(r){return r.json();})
         .then(function(d){try{if(d&&d.ok)sessionStorage.setItem(cle,JSON.stringify({t:Date.now(),d:d}));}catch(e){}})
-        .catch(function(){}).then(suivant);
+        .catch(function(){});
     }
-    setTimeout(suivant,1500);
+    // Toutes les sociétés du groupe en même temps (version 2 du 02/12/2026)
+    setTimeout(function(){liste.forEach(charge);},300);
   }
+
 
   var GOUV=false;
   function groupe(d){var l=d.groupe,box=$('grp');if(!l||l.length<2){box.style.display='none';return;}
