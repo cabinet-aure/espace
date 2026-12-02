@@ -907,6 +907,23 @@
   function jetonGroupe(d){GRP=(d.groupe||[]).map(function(g){return g.code;});
     if(!d.jetonGroupe||!ID.jeton)return;var st=localStorage.getItem(CLE_JT)===ID.jeton?localStorage:sessionStorage;
     GRP.forEach(function(k){if(k&&k!==C)st.setItem('aure_jeton_'+k,ID.jeton);});}
+  // Groupes de sociétés (décision de Mario du 02/12/2026) : une fois la page affichée, les données des autres
+  // sociétés du groupe sont chargées en arrière-plan, une par une, et gardées en mémoire : changement de société instantané.
+  function prechargerGroupe(){
+    var liste=GRP.filter(function(k){return k&&k!==C;}),i=0;
+    function suivant(){
+      if(i>=liste.length)return;
+      var k=liste[i++],cle='aure_memoire_'+k;
+      try{var m=JSON.parse(sessionStorage.getItem(cle)||'null');if(m&&m.d&&m.d.ok&&(Date.now()-m.t)<DUREE_MEM){suivant();return;}}catch(e){}
+      var id={code:k},jt=lit('aure_jeton_'+k),jc=lit('aure_cabinet');if(jt)id.jeton=jt;if(jc)id.jc=jc;
+      fetch(X+'?'+new URLSearchParams(id).toString()+'&t='+Date.now(),{credentials:'omit',cache:'no-store',redirect:'follow'})
+        .then(function(r){return r.json();})
+        .then(function(d){try{if(d&&d.ok)sessionStorage.setItem(cle,JSON.stringify({t:Date.now(),d:d}));}catch(e){}})
+        .catch(function(){}).then(suivant);
+    }
+    setTimeout(suivant,1500);
+  }
+
   var GOUV=false;
   function groupe(d){var l=d.groupe,box=$('grp');if(!l||l.length<2){box.style.display='none';return;}
     function etat(x){var t=[];if(x.documents)t.push(x.documents+' document'+(x.documents>1?'s':'')+' à déposer');if(x.paie)t.push('paie à envoyer');if(x.bilan)t.push(x.bilan+' pour le bilan');
@@ -926,6 +943,7 @@
       if(!d.ok&&d.connexion){ecranConnexion(d);return;}
       if(!d.ok){erreurLien(d.erreur||'Ce lien n’est pas valide.');return;}
       try{jetonGroupe(d);}catch(e){}
+      try{prechargerGroupe();}catch(e){}
       if(/décembre 2026/i.test(d.paieMois||moisPaie()))d.paieLimite='22/12/2026'; // fermeture du cabinet du 28 au 31/12/2026
       $('cx').style.display='none';document.querySelector('.tete').style.display='';
       $('rd').style.display='';if($('sirenT'))$('sirenT').textContent=d.siren?'SIREN '+sirenLisible(d.siren):'';
