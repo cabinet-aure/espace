@@ -536,6 +536,10 @@
   .fpied{display:flex;justify-content:flex-end;gap:10px;margin:12px 0 0}.fpied .fann{background:#fff!important;color:#555!important;border:1px solid #bdbdbd!important}.fpied .fann:hover{background:#f3f3f3!important}.fpied button{background:#2e6b3a;color:#fff;border:0;border-radius:6px;padding:8px 16px;font-weight:bold;cursor:pointer}
   .ferr{color:#c0392b;font-size:13px;margin:8px 0 0}
   .finfo{color:#8a3b12;font-size:13px;margin:8px 0 0}
+  .fcom{margin:12px 0 12px}.fcom b{display:block;color:#d84315;font-size:14px;margin-bottom:5px}
+  .fcom textarea{width:100%;box-sizing:border-box;min-height:44px;padding:9px 10px;border:1.5px solid #d84315;border-radius:6px;font:inherit;font-size:14px;background:#fffdfb;resize:vertical}
+  .fcom .fcl{font-size:12px;color:#888;margin-top:3px}.fcom .frep{font-size:12px;color:#8a6d1f;background:#fff9c4;border-radius:4px;padding:5px 8px;margin-top:5px}
+  .fresume .com{display:block;color:#555;font-size:13px;font-weight:normal;font-style:italic}
   .fresume{border:1px solid #cfe3cf;background:#eef6ef;border-radius:8px;padding:10px 14px;margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;align-items:center;color:#2e6b3a;font-size:14px}
   .fresume a{color:#2e6b3a;white-space:nowrap}.fresume .dep{display:block;color:#777;font-size:12px;font-weight:normal}
   .ajsal{background:#fff;border:2px dashed #d84315;color:#d84315;border-radius:8px;padding:12px;width:100%;font:bold 15px Arial,Helvetica,sans-serif;cursor:pointer;margin:0 0 14px}
@@ -679,7 +683,7 @@
     <div id="p_sals"></div>
     <div id="p_fiches"></div>
     <button type="button" class="ajsal" id="p_ajout">+ Signaler un salarié</button>
-    <label class="f large"><span>Autre information (facultatif)</span><textarea id="p_info" maxlength="2000" placeholder="ex. : M. MARTIN quitte l’entreprise le 20, prévoir le solde de tout compte"></textarea></label>
+    <label class="f large"><span>Information générale sur l’entreprise (facultatif)</span><textarea id="p_info" maxlength="2000" placeholder="ex. : fermeture de l’entreprise du 24 au 31 décembre"></textarea></label>
     <div class="banque" data-cat="paie" style="--c:#d84315;margin-top:10px"><div class="bq-corps" style="padding:12px"></div></div>
    </div>
    <div class="actions"><button class="btn or" id="envoyerPaie">✓ Envoyer au cabinet</button><div class="erreur" id="erreurPaie"></div></div>
@@ -1676,7 +1680,7 @@
     ['Frais et indemnités',[{k:'gd',l:'Grands déplacements',t:'j'},{k:'navigo',l:'Transport (Navigo)',t:'eur'},{k:'frais',l:'Frais professionnels',t:'eur'},{k:'tr',l:'Titres-restaurant',t:'nb'},{k:'avn',l:'Avantage en nature',t:'txt'}]],
     ['Divers',[{k:'saisie',l:'Saisie sur salaire',t:'txt'},{k:'mut',l:'Changement de mutuelle',t:'txt'},{k:'autre',l:'Autre',t:'txt'}]]];
   var PDEF={};PP.concat([].concat.apply([],PG.map(function(g){return g[1];}))).forEach(function(x){PDEF[x.k]=x;});
-  var FICHES=[],PSAL=[],PDATA=null,nFiche=0;
+  var FICHES=[],PSAL=[],PDATA=null,nFiche=0,PINFOS=[];
   function nomMaj(t){return String(t||'').replace(/\s+/g,' ').trim().toUpperCase();}
   function preMaj(t){return String(t||'').replace(/\s+/g,' ').trim().toLowerCase().replace(/(^|[\s'’-])(\S)/g,function(m,a,b){return a+b.toUpperCase();});}
   function cleSal(p,n){return cle(p+' '+n).replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean).sort().join(' ');}
@@ -1767,7 +1771,7 @@
   function libVal(k,v){return PDEF[k].l+(PDEF[k].t==='multi'?' : ':' ')+annot(k,v);}
   function resumeFiche(f){return Object.keys(f.v).map(function(k){return libVal(k,f.v[k]);}).join(' · ');}
   function afficherPaie(d){
-    PDATA=d;PSAL=(d.salaries||[]).slice().sort(function(a,b){return cle(a.nom+' '+a.prenom)<cle(b.nom+' '+b.prenom)?-1:1;});FICHES=[];
+    PDATA=d;PINFOS=d.infosSal||[];PSAL=(d.salaries||[]).slice().sort(function(a,b){return cle(a.nom+' '+a.prenom)<cle(b.nom+' '+b.prenom)?-1:1;});FICHES=[];
     $('p_titre').textContent='Éléments de paie de '+(d.paieMois||moisPaie())+' – '+d.societe;
     var z=$('paie').querySelector('.banque .bq-corps');
     z.innerHTML='<div class="pou" style="margin-top:0">Vous préférez envoyer votre propre fichier ou une photo ?</div>'+zoneSoc('Faites glisser ici votre fichier',true);
@@ -1778,12 +1782,43 @@
       f.v[k]={du:isoDe(a.du),au:isoDe(a.au)};f.depose=a.depose;f.valide=true;
     });
     var pe=d.paieEnvoi;
-    if(pe&&pe.fiches)pe.fiches.forEach(function(x){var f=trouver(x.prenom,x.nom)||nouvelleFiche(x.prenom,x.nom);for(var k in x.v)f.v[k]=x.v[k];f.rien=!!x.rien;f.valide=true;});
+    if(pe&&pe.fiches)pe.fiches.forEach(function(x){var f=trouver(x.prenom,x.nom)||nouvelleFiche(x.prenom,x.nom);for(var k in x.v)f.v[k]=x.v[k];f.com=x.com||'';f.repris='';f.comModif=!!f.com;f.rien=!!x.rien;f.valide=true;});
     if(pe&&pe.info)$('p_info').value=String(pe.info).split('\n').filter(function(l){return l.indexOf('Congés fractionnés – ')!==0;}).join('\n').trim();
     if(!FICHES.length&&!PSAL.length)nouvelleFiche('','');
     rendreFiches();
   }
-  function nouvelleFiche(p,n){var f={id:++nFiche,p:preMaj(p),n:nomMaj(n),v:{},valide:false,ouvert:'',plus:false,err:'',info:''};FICHES.push(f);return f;}
+  function nouvelleFiche(p,n){var f={id:++nFiche,p:preMaj(p),n:nomMaj(n),v:{},valide:false,ouvert:'',plus:false,err:'',info:'',com:'',repris:'',comModif:false};reprendreInfo(f);FICHES.push(f);return f;}
+  // Information du salarié reprise d'un mois précédent (03/12/2026) : affichée à l'ouverture, modifiable ou effaçable
+  function reprendreInfo(f){if(f.com)return;var c=cleSal(f.p,f.n);if(!c)return;var r=PINFOS.filter(function(x){return cleSal(x.prenom,x.nom)===c;})[0];if(r&&r.com){f.com=r.com;f.repris=r.mois||'mois précédent';}}
+  function sauver(f){f.sauve=JSON.stringify({v:f.v,com:f.com,repris:f.repris,comModif:f.comModif});}
+  function restaurer(f){var o=JSON.parse(f.sauve);f.v=o.v;f.com=o.com||'';f.repris=o.repris||'';f.comModif=!!o.comModif;delete f.sauve;}
+  function lireCom(f,c){var t=c&&c.closest('.fiche')&&c.closest('.fiche').querySelector('.fc');if(t)f.com=t.value;}
+  // Validation d'une fiche (bouton « Valider » ou repli automatique) → true, 'fusion', 'err' (message dans la saisie) ou false
+  function validerFiche(f,c){
+    lireNoms(f,c);lireCom(f,c);
+    var ed=c.querySelector('.pedit');if(ed){var r=fermerEdit(f,ed);if(r==='err')return 'err';}
+    if(!f.p||!f.n){f.err='Indiquez le NOM et le prénom du salarié.';return false;}
+    var autre=trouver(f.p,f.n,f);
+    if(autre){for(var k in f.v)autre.v[k]=f.v[k];if(f.com.trim())autre.com=f.com;FICHES=FICHES.filter(function(z){return z!==f;});autre.valide=false;autre.info='Ce salarié est déjà signalé : complétez sa fiche.';return 'fusion';}
+    f.com=f.com.trim();f.rien=!Object.keys(f.v).length&&!f.com;
+    f.valide=true;f.err='';f.info='';f.ouvert='';delete f.sauve;return true;
+  }
+  // Une seule fiche ouverte à la fois (03/12/2026) : avant d'en ouvrir une autre, la fiche ouverte est validée si elle
+  // contient quelque chose, sinon refermée. → false si elle ne peut pas être validée (message affiché dans la fiche).
+  function replierFiches(sauf){
+    var ok=true;
+    [].forEach.call($('p_fiches').querySelectorAll('.fiche'),function(c){
+      var f=ficheDe(c);if(!ok||!f||f===sauf||f.valide)return;
+      lireNoms(f,c);lireCom(f,c);
+      var ed=c.querySelector('.pedit');if(ed){var r=fermerEdit(f,ed);if(r==='err'){ok=false;c.scrollIntoView({block:'center'});return;}}
+      var contenu=Object.keys(f.v).length||f.com.trim();
+      if(!contenu&&!f.sauve){FICHES=FICHES.filter(function(z){return z!==f;});return;}
+      if(!contenu&&f.sauve){restaurer(f);f.valide=true;f.ouvert='';f.err='';f.info='';return;}
+      var v=validerFiche(f,c);
+      if(v==='err'||v===false){ok=false;if(v===false){rendreFiches();var c2=$('p_fiches').querySelector('[data-f="'+f.id+'"]');if(c2)c2.scrollIntoView({block:'center'});}}
+    });
+    return ok;
+  }
   function trouver(p,n,sauf){var c=cleSal(p,n);if(!c)return null;return FICHES.filter(function(f){return f!==sauf&&cleSal(f.p,f.n)===c;})[0]||null;}
   function pillHtml(f,x){
     var v=f.v[x.k];
@@ -1805,16 +1840,18 @@
   function rendreFiches(){
     var h='';
     FICHES.forEach(function(f){
-      if(f.valide){h+='<div class="fresume" data-f="'+f.id+'"><span><b>✓ '+esc(f.n+' '+f.p)+'</b> – '+esc(Object.keys(f.v).length?resumeFiche(f):'Rien à signaler')+(f.depose?'<span class="dep">arrêt déposé le '+esc(f.depose)+'</span>':'')+'</span><a href="#" class="fmod">Modifier</a></div>';return;}
+      if(f.valide){var rs=Object.keys(f.v).length?resumeFiche(f):(f.com?'':'Rien à signaler');h+='<div class="fresume" data-f="'+f.id+'"><span><b>✓ '+esc(f.n+' '+f.p)+'</b>'+(rs?' – '+esc(rs):'')+(f.com?'<span class="com">Information : '+esc(f.com)+'</span>':'')+(f.depose?'<span class="dep">arrêt déposé le '+esc(f.depose)+'</span>':'')+'</span><a href="#" class="fmod">Modifier</a></div>';return;}
       var dansPP=PP.some(function(x){return x.k===f.ouvert;});
       h+='<div class="fiche" data-f="'+f.id+'">'+
         '<div class="noms"><label><span>NOM</span><input class="fn" value="'+esc(f.n)+'" autocomplete="off" maxlength="40"></label><label><span>Prénom</span><input class="fp" value="'+esc(f.p)+'" autocomplete="off" maxlength="40"></label><div class="sugg"></div></div>'+
         (f.info?'<div class="finfo">'+esc(f.info)+'</div>':'')+
+        '<div class="fcom"><b>Information sur ce salarié</b><textarea class="fc" maxlength="500" placeholder="ex. : salaire net à garantir, départ le 20, changement d’adresse…">'+esc(f.com)+'</textarea>'+
+        (f.repris&&f.com?'<div class="frep">Information reprise du mois de '+esc(f.repris)+' : modifiez-la ou effacez-la si elle n’est plus valable.</div>':'<div class="fcl">Facultatif.</div>')+'</div>'+
         '<div class="pills">'+PP.map(function(x){return pillHtml(f,x);}).join('')+'</div>'+(dansPP?editHtml(f):'')+
         '<button type="button" class="plus">'+(f.plus?'− Moins de choix':'+ Plus de choix')+'</button>';
       if(f.plus)h+=PG.map(function(g){var ici=g[1].some(function(x){return x.k===f.ouvert;});
         return '<div class="pgr"><div class="gt">'+esc(g[0])+'</div><div class="pills" style="margin:0">'+g[1].map(function(x){return pillHtml(f,x);}).join('')+'</div>'+(ici?editHtml(f):'')+'</div>';}).join('');
-      h+=(f.err?'<div class="ferr">'+esc(f.err)+'</div>':'')+'<div class="fpied"><button type="button" class="fann">Annuler</button><button type="button" class="fval">✓ '+(Object.keys(f.v).length||f.ouvert?'Valider':'Rien à signaler')+'</button></div></div>';
+      h+=(f.err?'<div class="ferr">'+esc(f.err)+'</div>':'')+'<div class="fpied"><button type="button" class="fann">Annuler</button><button type="button" class="fval">✓ '+(Object.keys(f.v).length||f.ouvert||String(f.com).trim()?'Valider':'Rien à signaler')+'</button></div></div>';
     });
     $('p_fiches').innerHTML=h;
     var hs='';
@@ -1831,9 +1868,10 @@
     var sel=$('p_sals').querySelector('.psel');
     if(sel)sel.onchange=function(){if(sel.value==='')return;var o=document.createElement('button');o.setAttribute('data-i',sel.value);ouvrirSal(o);};
     function ouvrirSal(b){
-      [].forEach.call($('p_fiches').querySelectorAll('.fiche'),function(c){lireNoms(ficheDe(c),c);});
       var x=PSAL[+b.getAttribute('data-i')],f=trouver(x.prenom,x.nom);
-      if(f){if(f.valide)f.sauve=JSON.stringify(f.v);f.valide=false;}else{f=nouvelleFiche(x.prenom,x.nom);}
+      if(!replierFiches(f)){var s0=$('p_sals').querySelector('.psel');if(s0)s0.value='';return;}
+      f=trouver(x.prenom,x.nom);
+      if(f){if(f.valide){sauver(f);f.valide=false;}}else{f=nouvelleFiche(x.prenom,x.nom);}
       rendreFiches();var c=$('p_fiches').querySelector('[data-f="'+f.id+'"]');if(c)c.scrollIntoView({block:'center'});
     }
     [].forEach.call($('p_sals').querySelectorAll('.psal'),function(b){b.onclick=function(){ouvrirSal(b);};});
@@ -1864,7 +1902,7 @@
     [].forEach.call(R.querySelectorAll('.fiche'),function(c){
       var f=ficheDe(c);
       c.querySelector('.fann').onclick=function(){
-        delete f.cal;delete f.ppvTmp;if(f.sauve){f.v=JSON.parse(f.sauve);f.valide=true;f.ouvert='';f.err='';f.info='';delete f.sauve;}
+        delete f.cal;delete f.ppvTmp;if(f.sauve){restaurer(f);f.valide=true;f.ouvert='';f.err='';f.info='';}
         else FICHES=FICHES.filter(function(z){return z!==f;});
         var sel=$('p_sals').querySelector('.psel');if(sel)sel.value='';rendreFiches();};
       ['fp','fn'].forEach(function(cl){var i=c.querySelector('.'+cl);
@@ -1884,18 +1922,15 @@
         [].forEach.call(ed.querySelectorAll('input'),function(i){i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();ed.querySelector('.eok').click();}};});
         [].forEach.call(ed.querySelectorAll('.nb input'),function(r){r.onchange=function(){ed.querySelector('.perr').textContent='';[].forEach.call(ed.querySelectorAll('.nb label'),function(l){l.classList.remove('manq');l.classList.toggle('on',l.querySelector('input').checked);});};});
       }
+      var tc=c.querySelector('.fc');if(tc)tc.oninput=function(){f.com=tc.value;f.comModif=true;var bv=c.querySelector('.fval');if(bv&&!Object.keys(f.v).length&&!f.ouvert)bv.textContent=tc.value.trim()?'✓ Valider':'✓ Rien à signaler';};
       c.querySelector('.plus').onclick=function(){lireNoms(f,c);f.plus=!f.plus;rendreFiches();};
       c.querySelector('.fval').onclick=function(){
-        lireNoms(f,c);
-        var ed2=c.querySelector('.pedit');if(ed2&&fermerEdit(f,ed2)==='err')return;
-        if(!f.p||!f.n){f.err='Indiquez le NOM et le prénom du salarié.';rendreFiches();return;}
-        var autre=trouver(f.p,f.n,f);
-        if(autre){for(var k in f.v)autre.v[k]=f.v[k];FICHES=FICHES.filter(function(z){return z!==f;});autre.valide=false;autre.info='Ce salarié est déjà signalé : complétez sa fiche.';rendreFiches();return;}
-        f.rien=!Object.keys(f.v).length;
-        f.valide=true;f.err='';f.info='';f.ouvert='';delete f.sauve;var sl=$('p_sals').querySelector('.psel');if(sl)sl.value='';rendreFiches();
+        var r=validerFiche(f,c);if(r==='err')return;
+        if(r===true){var sl=$('p_sals').querySelector('.psel');if(sl)sl.value='';}
+        rendreFiches();
       };
     });
-    [].forEach.call(R.querySelectorAll('.fresume .fmod'),function(a){a.onclick=function(e){e.preventDefault();var f=ficheDe(a);f.sauve=JSON.stringify(f.v);f.valide=false;rendreFiches();};});
+    [].forEach.call(R.querySelectorAll('.fresume .fmod'),function(a){a.onclick=function(e){e.preventDefault();var f=ficheDe(a);if(!replierFiches(f))return;sauver(f);f.valide=false;rendreFiches();};});
   }
   function suggerer(f,c){
     var p=c.querySelector('.fp').value,n=c.querySelector('.fn').value,t=cle(p+' '+n).trim(),box=c.querySelector('.sugg');
@@ -1905,26 +1940,26 @@
     box.innerHTML=l.map(function(s,i){var deja=trouver(s.prenom,s.nom,f);return '<div data-i="'+i+'">'+esc(nomMaj(s.nom)+' '+preMaj(s.prenom))+(deja?' <i>(déjà signalé – compléter)</i>':'')+'</div>';}).join('');
     box.style.display='block';
     [].forEach.call(box.children,function(dv){dv.onmousedown=function(e){e.preventDefault();var s=l[+dv.getAttribute('data-i')],deja=trouver(s.prenom,s.nom,f);
-      if(deja){for(var k in f.v)deja.v[k]=f.v[k];FICHES=FICHES.filter(function(z){return z!==f;});deja.valide=false;deja.info='Ce salarié est déjà signalé : complétez sa fiche.';rendreFiches();return;}
-      f.p=preMaj(s.prenom);f.n=nomMaj(s.nom);rendreFiches();};});
+      if(deja){for(var k in f.v)deja.v[k]=f.v[k];lireCom(f,c.querySelector('.fc'));if(f.com.trim())deja.com=f.com;FICHES=FICHES.filter(function(z){return z!==f;});deja.valide=false;deja.info='Ce salarié est déjà signalé : complétez sa fiche.';rendreFiches();return;}
+      lireCom(f,c.querySelector('.fc'));f.p=preMaj(s.prenom);f.n=nomMaj(s.nom);reprendreInfo(f);rendreFiches();};});
   }
   $('p_ajout').onclick=function(){
-    [].forEach.call($('p_fiches').querySelectorAll('.fiche'),function(c){lireNoms(ficheDe(c),c);});
+    if(!replierFiches(null))return;
     nouvelleFiche('','');rendreFiches();var c=$('p_fiches').querySelectorAll('.fiche');c[c.length-1].querySelector('.fn').focus();
   };
   // Envoi : rien=true pour « Rien à signaler » (depuis la rubrique Social)
   function envoyerPaie(rien,b){
     var err=rien?$('erreurSoc'):$('erreurPaie'),fiches=[];err.textContent='';
     if(!rien){
-      [].forEach.call($('p_fiches').querySelectorAll('.fiche'),function(c){lireNoms(ficheDe(c),c);});
-      var ouvertes=FICHES.filter(function(f){return !f.valide&&(f.p||f.n||Object.keys(f.v).length);});
+      [].forEach.call($('p_fiches').querySelectorAll('.fiche'),function(c){var f=ficheDe(c);lireNoms(f,c);lireCom(f,c);});
+      var ouvertes=FICHES.filter(function(f){return !f.valide&&(f.p||f.n||Object.keys(f.v).length||f.com.trim());});
       if(ouvertes.length){err.textContent='Cliquez sur « ✓ Valider » dans chaque fiche avant l’envoi (ou retirez-la avec ✕).';return;}
-      fiches=FICHES.filter(function(f){return f.valide;}).map(function(f){return {prenom:f.p,nom:f.n,v:f.v,depose:f.depose||'',rien:!Object.keys(f.v).length};});
+      fiches=FICHES.filter(function(f){return f.valide;}).map(function(f){var cm=String(f.com||'').trim();return {prenom:f.p,nom:f.n,v:f.v,com:cm,depose:f.depose||'',rien:!Object.keys(f.v).length&&!cm};});
       var info=$('p_info').value.trim(),zb=$('paie').querySelector('.banque'),nf=(zb.files||[]).length;
       if(!fiches.length&&!info&&!nf){err.textContent='Signalez au moins un salarié, une information ou un fichier.';return;}
     }
     var o={rubrique:'paie',mois:(PDATA&&PDATA.paieMois)||moisPaie(),rien:!!rien,fiches:fiches,info:rien?'':$('p_info').value.trim()};
-    var recap=rien?['Éléments de paie : rien à signaler']:fiches.map(function(f){return f.nom+' '+f.prenom+' : '+(f.rien?'rien à signaler':Object.keys(f.v).map(function(k){return libVal(k,f.v[k]);}).join(', '));});
+    var recap=rien?['Éléments de paie : rien à signaler']:fiches.map(function(f){var l=Object.keys(f.v).map(function(k){return libVal(k,f.v[k]);});if(f.com)l.push('information : '+f.com);return f.nom+' '+f.prenom+' : '+(l.length?l.join(', '):'rien à signaler');});
     if(DEMO){merci('Démonstration : rien n’a été envoyé.',recap);return;}
     b.disabled=true;etat(b,0,0,'','Envoi en cours…');
     var lot='L'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),fichiers=rien?[]:[].slice.call($('paie').querySelector('.banque').files||[]);o.lot=lot;
