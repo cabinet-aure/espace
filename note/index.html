@@ -81,12 +81,12 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1f24;color:#fff;padding:10px 16px;border-radius:10px;z-index:40;max-width:90vw}
 /* étagère (paysage) */
 #bac{position:fixed;inset:0;z-index:25;background:linear-gradient(#3b2a1d,#24180f);color:#fff;display:flex;flex-direction:column;overflow:hidden}
-#flow{flex:1;display:flex;align-items:flex-end;gap:2px;overflow-x:auto;overflow-y:hidden;padding:56px 0 0;touch-action:pan-x;scrollbar-width:none;background:linear-gradient(90deg,#00000055,transparent 6%,transparent 94%,#00000055)}
+#flow{flex:1;display:flex;align-items:flex-end;gap:2px;overflow-x:auto;overflow-y:hidden;padding:46px 0 0;touch-action:pan-x;scrollbar-width:none;background:linear-gradient(90deg,#00000055,transparent 6%,transparent 94%,#00000055)}
 #flow::-webkit-scrollbar{display:none}
 #flow::before,#flow::after{content:'';flex:none;width:calc(100vw - 40px);align-self:stretch}
 .sp{flex:none;border:0;padding:6px 0;border-radius:2px 2px 0 0;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;transform-origin:50% 100%;transform:translateY(var(--up,0)) rotate(calc(var(--tilt,0deg) + var(--lean,0deg)));transition:transform .3s cubic-bezier(.3,1.6,.5,1);animation:in .5s cubic-bezier(.3,1.4,.5,1) backwards;animation-delay:calc(var(--k,0)*25ms);box-shadow:inset 2px 0 0 #ffffff30,inset -2px 0 0 #0000004d}
-.sp.c{width:30px;height:62%;background:var(--sp)}
-.sp.v{width:20px;height:92%;background:var(--sp)}
+.sp.c{width:26px;height:84%;background:var(--sp)}
+.sp.v{width:16px;height:99%;background:var(--sp)}
 .sp span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;font-size:13px;font-weight:600;line-height:1;text-shadow:0 1px 1px #0008}
 .sp.v span{font-size:11px}
 .sp.on{--up:-22px}
@@ -96,7 +96,16 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 #bacX{position:absolute;top:8px;right:12px;z-index:3;background:#fff2;color:#fff;border:0;border-radius:22px;min-height:44px;padding:0 16px;font-weight:600}
 #pull{position:absolute;inset:0;z-index:4;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
 #pullC{background:var(--bg);color:var(--ink);border-radius:14px;padding:14px;display:flex;gap:16px;align-items:center;max-width:620px;width:100%;max-height:100%}
-#pullC .cov{width:min(44vh,40vw);flex:none}
+#pullC .flip{width:min(44vh,40vw);flex:none;aspect-ratio:1;perspective:900px;cursor:pointer}
+.fin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+.fin.turn{animation:turn .7s cubic-bezier(.25,1.2,.5,1) backwards}
+@keyframes turn{from{transform:rotateY(-90deg) scale(.6)}}
+.fin.back{transform:rotateY(180deg)}
+.fin>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px;overflow:hidden}
+.fin .cov{width:100%;height:100%}
+.verso{transform:rotateY(180deg);background:#1d1f24;color:#e8e8e4;padding:12px;font-size:13px;line-height:1.4;display:flex;flex-direction:column;gap:3px}
+.verso b{color:#fff;font-size:15px}
+.verso small{margin-top:auto;color:#9a9da4}
 #pullC h3{margin:0 0 4px;font-size:22px;line-height:1.15}
 #pullC p{margin:0 0 12px;color:var(--soft)}
 #feuil{background:#2c2f36;border-color:#3a3d45;color:#fff}
@@ -189,7 +198,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <button id="bacX">Fermer</button>
   <div id="flow"></div>
   <div id="plank"></div>
-  <div id="pull" class="hide"><div id="pullC"><div class="cov" id="pullCov"></div><div><h3 id="pullT"></h3><p id="pullA"></p><button class="btn main" id="pullE">Voir la fiche</button></div></div></div>
+  <div id="pull" class="hide"><div id="pullC"><div class="flip" id="flip"><div class="fin" id="fin"><div class="cov" id="pullCov"></div><div class="verso" id="verso"></div></div></div><div><h3 id="pullT"></h3><p id="pullA"></p><p style="font-size:14px;margin-top:-6px">Touchez la pochette pour retourner le disque.</p><button class="btn main" id="pullE">Voir la fiche</button></div></div></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" defer></script>
@@ -402,7 +411,9 @@ function bacClose(){bacOn=false;$('bac').classList.add('hide');flow.innerHTML=''
 function pullOut(i){
   pick=i;const d=shown[i];
   flow.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on'));flow.children[i]?.classList.add('on');
-  $('pullCov').innerHTML=cover(d);$('pullT').textContent=d.titre||'Sans titre';
+  $('pullCov').innerHTML=cover(d);
+  $('verso').innerHTML=`<b>${esc(d.titre||'Sans titre')}</b><span>${esc(d.artiste||'')}</span>`+[['Format',d.format],['Année',d.annee],['Label',d.label],['Genre',d.genre],['Notes',d.notes]].filter(x=>x[1]).map(x=>`<span>${x[0]} : ${esc(x[1])}</span>`).join('')+(d.ean?`<small>${esc(d.ean)}</small>`:'');
+  const f=$('fin');f.classList.remove('back','turn');void f.offsetWidth;f.classList.add('turn');$('pullT').textContent=d.titre||'Sans titre';
   $('pullA').textContent=[d.artiste,d.annee,d.format,d.label].filter(Boolean).join(' · ');
   setTimeout(()=>$('pull').classList.remove('hide'),180);
 }
@@ -433,6 +444,7 @@ flow.addEventListener('mousemove',e=>lean(e.clientX));
 flow.addEventListener('mouseleave',unlean);
 flow.onclick=e=>{const b=e.target.closest('.sp');if(b)pullOut(+b.dataset.i)};
 $('pull').onclick=e=>{if(e.target===$('pull')){$('pull').classList.add('hide');flow.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on'))}};
+$('flip').onclick=e=>{e.stopPropagation();$('fin').classList.remove('turn');$('fin').classList.toggle('back')};
 $('pullE').onclick=()=>{$('ov').style.zIndex=30;open(shown[pick])};
 $('feuil').onclick=()=>bacOpen(false);
 $('bacX').onclick=bacClose;
