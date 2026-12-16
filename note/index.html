@@ -149,7 +149,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <div id="empty" class="empty hide"><b>Aucun disque pour l'instant</b>Touchez « Scanner » et visez le code-barres au dos du CD ou du vinyle.</div>
 </main>
 <footer>
-  <span>Collection gardée sur ce téléphone · version 12</span>
+  <span>Collection gardée sur ce téléphone · version 13</span>
   <button class="btn" id="exp">Sauvegarder</button>
   <button class="btn" id="impB">Restaurer</button>
   <input type="file" id="imp" accept=".json,application/json" class="hide">
@@ -481,22 +481,29 @@ function play(t){
   stopPlay();audio.src=t.dataset.p;audio.play().then(()=>{playing=t;t.classList.add('on');t.querySelector('i').textContent='❚❚'}).catch(()=>toast('Lecture impossible.'));
 }
 async function loadTracks(d,bid='trks',ok=()=>shown[pick]===d){
-  const box=()=>$(bid);let id=d.dz,why='Pas d\'extraits disponibles pour ce disque.';
-  try{
-    if(!id){
-      const q=(d.artiste?'artist:"'+d.artiste+'" ':'')+(d.titre?'album:"'+d.titre+'"':'');
-      let s;try{s=await jsonp('https://api.deezer.com/search/album?q='+encodeURIComponent(q))}catch(x){why='Deezer ne répond pas. Vérifiez la connexion internet.';throw 0}
-      id=s?.data?.[0]?.id;
-      if(!id){try{s=await jsonp('https://api.deezer.com/search/album?q='+encodeURIComponent([d.artiste,d.titre].filter(Boolean).join(' ')));id=s?.data?.[0]?.id}catch(x){}}
-      if(id){const nd={...d,dz:id};await put(nd);Object.assign(d,nd)}
+  const box=()=>$(bid);let down=false;
+  const clean=s=>String(s||'').replace(/[\(\[].*?[\)\]]/g,'').replace(/\b(remaster(ed)?|deluxe|edition|édition|expanded|bonus)\b.*$/i,'').trim();
+  const get=async u=>{try{return await jsonp(u)}catch(x){down=true;return null}};
+  const tracksOf=async id=>{const t=await get('https://api.deezer.com/album/'+id+'/tracks?limit=60');return (t?.data||[]).filter(x=>x.preview)};
+  let L=[],used=null;
+  if(d.dz){L=await tracksOf(d.dz);if(L.length)used=d.dz}
+  if(!L.length){
+    const a=clean(d.artiste),t=clean(d.titre),seen=new Set([d.dz]);
+    const qs=[(a?'artist:"'+a+'" ':'')+(t?'album:"'+t+'"':''),[a,t].filter(Boolean).join(' '),t];
+    for(const q of qs){
+      if(!q||L.length)continue;
+      const s=await get('https://api.deezer.com/search/album?limit=6&q='+encodeURIComponent(q));
+      for(const al of (s?.data||[])){
+        if(seen.has(al.id))continue;seen.add(al.id);
+        if(a&&!norm(al.artist?.name).includes(norm(a).split(' ')[0]))continue;
+        L=await tracksOf(al.id);if(L.length){used=al.id;break}
+      }
     }
-    if(!id)throw 0;
-    let t;try{t=await jsonp('https://api.deezer.com/album/'+id+'/tracks?limit=60')}catch(x){why='Deezer ne répond pas. Vérifiez la connexion internet.';throw 0}
-    const L=(t?.data||[]).filter(x=>x.preview);
-    if(!ok()||!box())return;
-    if(!L.length)throw 0;
-    box().innerHTML='<small>Extraits de 30 secondes</small>'+L.map((x,i)=>`<button type="button" class="trk" data-p="${esc(x.preview)}"><i>▶</i><span>${i+1}. ${esc(x.title)}</span><em>${Math.floor(x.duration/60)}:${String(x.duration%60).padStart(2,'0')}</em></button>`).join('');
-  }catch(e){if(box()&&ok())box().innerHTML='<small>'+why+'</small>'}
+    if(used&&used!==d.dz){const nd={...d,dz:used};try{await put(nd)}catch(x){}Object.assign(d,nd)}
+  }
+  if(!ok()||!box())return;
+  if(!L.length){box().innerHTML='<small>'+(down?'Deezer ne répond pas. Vérifiez la connexion internet.':'Pas d\'extraits sur Deezer pour ce disque. Vérifiez l\'orthographe de l\'artiste et du titre dans la fiche.')+'</small>';return}
+  box().innerHTML='<small>Extraits de 30 secondes</small>'+L.map((x,i)=>`<button type="button" class="trk" data-p="${esc(x.preview)}"><i>▶</i><span>${i+1}. ${esc(x.title)}</span><em>${Math.floor(x.duration/60)}:${String(x.duration%60).padStart(2,'0')}</em></button>`).join('');
 }
 
 $('pullE').onclick=()=>{stopPlay();$('ov').style.zIndex=30;open(shown[pick])};
