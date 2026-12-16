@@ -437,9 +437,11 @@ $('pullE').onclick=()=>{$('ov').style.zIndex=30;open(shown[pick])};
 $('feuil').onclick=()=>bacOpen(false);
 $('bacX').onclick=bacClose;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&bacOn&&$('ov').classList.contains('hide')){if(!$('pull').classList.contains('hide'))$('pull').classList.add('hide');else bacClose()}});
-const land=matchMedia('(orientation: landscape) and (max-height: 600px)');
+const land=matchMedia('(orientation: landscape) and (max-height: 700px)');
 const onTurn=()=>{if(!$('scan').classList.contains('hide')||!$('ov').classList.contains('hide'))return;if(land.matches&&!bacOn)bacOpen(true);else if(!land.matches&&bacOn&&bacAuto)bacClose()};
 land.addEventListener?.('change',onTurn);
+try{screen.orientation?.addEventListener('change',()=>setTimeout(onTurn,150))}catch(e){}
+addEventListener('resize',()=>{clearTimeout(onTurn.t);onTurn.t=setTimeout(onTurn,200)});
 
 load().then(onTurn);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
