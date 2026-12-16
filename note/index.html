@@ -79,6 +79,25 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-inline-end:6px}
 @keyframes s{to{transform:rotate(360deg)}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1f24;color:#fff;padding:10px 16px;border-radius:10px;z-index:40;max-width:90vw}
+/* étagère (paysage) */
+#bac{position:fixed;inset:0;z-index:25;background:linear-gradient(#3b2a1d,#24180f);color:#fff;display:flex;flex-direction:column;overflow:hidden}
+#flow{flex:1;display:flex;align-items:flex-end;gap:2px;overflow-x:auto;overflow-y:hidden;padding:56px 24px 0;scrollbar-width:none;background:linear-gradient(90deg,#00000055,transparent 6%,transparent 94%,#00000055)}
+#flow::-webkit-scrollbar{display:none}
+.sp{flex:none;border:0;padding:6px 0;border-radius:2px 2px 0 0;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;transform-origin:50% 100%;transform:translateY(var(--up,0)) rotate(var(--tilt,0deg));transition:transform .35s cubic-bezier(.3,1.6,.5,1);box-shadow:inset 2px 0 0 #ffffff30,inset -2px 0 0 #0000004d}
+.sp.c{width:30px;height:62%;background:var(--sp)}
+.sp.v{width:20px;height:92%;background:var(--sp)}
+.sp span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;font-size:13px;font-weight:600;line-height:1;text-shadow:0 1px 1px #0008}
+.sp.v span{font-size:11px}
+.sp.on{--up:-22px}
+#plank{height:22px;background:linear-gradient(#8a5a35,#5a3a20);box-shadow:0 -2px 6px #0007;flex:none}
+#cap{position:absolute;top:8px;left:12px;right:110px;color:#e9dccd;font-size:14px}
+#bacX{position:absolute;top:8px;right:12px;z-index:3;background:#fff2;color:#fff;border:0;border-radius:22px;min-height:44px;padding:0 16px;font-weight:600}
+#pull{position:absolute;inset:0;z-index:4;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
+#pullC{background:var(--bg);color:var(--ink);border-radius:14px;padding:14px;display:flex;gap:16px;align-items:center;max-width:620px;width:100%;max-height:100%}
+#pullC .cov{width:min(44vh,40vw);flex:none}
+#pullC h3{margin:0 0 4px;font-size:22px;line-height:1.15}
+#pullC p{margin:0 0 12px;color:var(--soft)}
+#feuil{background:#2c2f36;border-color:#3a3d45;color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -88,6 +107,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <div class="hb">
     <button class="btn main" id="scanBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Scanner</button>
     <button class="btn" id="manBtn">Saisie manuelle</button>
+    <button class="btn" id="feuil">Étagère</button>
   </div>
 </div></header>
 
@@ -162,13 +182,20 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
  </form>
 </div>
 <div id="toast" class="hide"></div>
+<div id="bac" class="hide" aria-label="Étagère de disques">
+  <div id="cap"></div>
+  <button id="bacX">Fermer</button>
+  <div id="flow"></div>
+  <div id="plank"></div>
+  <div id="pull" class="hide"><div id="pullC"><div class="cov" id="pullCov"></div><div><h3 id="pullT"></h3><p id="pullA"></p><button class="btn main" id="pullE">Voir la fiche</button></div></div></div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" defer></script>
 <script>
 {
 const $=i=>document.getElementById(i);
 const F=['format','annee','artiste','titre','label','genre','ean','notes'];
-let all=[],filt='',editId=null,cur={cover:'',coverData:''},stream=null,zx=null,scanning=false,track=null;
+let all=[],shown=[],filt='',editId=null,cur={cover:'',coverData:''},stream=null,zx=null,scanning=false,track=null;
 
 /* ---------- stockage IndexedDB ---------- */
 let dbp=new Promise((res,rej)=>{const r=indexedDB.open('discotheque',1);r.onupgradeneeded=()=>r.result.createObjectStore('disques',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -192,7 +219,7 @@ function cover(d){
 }
 function render(){
   const q=norm($('q').value),s=$('sort').value,k=(d,f)=>norm(d[f]);
-  let L=all.filter(d=>(!filt||d.format===filt)&&(!q||norm([d.artiste,d.titre,d.label,d.genre,d.annee,d.ean,d.notes].join(' ')).includes(q)));
+  let L=shown=all.filter(d=>(!filt||d.format===filt)&&(!q||norm([d.artiste,d.titre,d.label,d.genre,d.annee,d.ean,d.notes].join(' ')).includes(q)));
   L.sort(s==='recent'?(a,b)=>(b.ajoute||0)-(a.ajoute||0):s==='annee'?(a,b)=>(+a.annee||9999)-(+b.annee||9999)||k(a,'artiste').localeCompare(k(b,'artiste')):s==='titre'?(a,b)=>k(a,'titre').localeCompare(k(b,'titre')):(a,b)=>k(a,'artiste').localeCompare(k(b,'artiste'))||(+a.annee||0)-(+b.annee||0));
   $('grid').innerHTML=L.map(d=>`<button class="disc" data-id="${esc(d.id)}"><div class="cov">${cover(d)}<span class="tag">${esc(d.format||'')}</span></div><div class="t">${esc(d.titre||'Sans titre')}</div><div class="a">${esc(d.artiste||'')}${d.annee?' · '+esc(d.annee):''}</div></button>`).join('');
   const cd=all.filter(d=>d.format==='CD').length,vi=all.filter(d=>d.format==='Vinyle').length;
@@ -324,7 +351,43 @@ $('imp').onchange=async e=>{
   try{const j=JSON.parse(await f.text());const L=(j.disques||[]).filter(d=>d&&d.id);for(const d of L)await put(d);await load();toast(L.length+' disques restaurés.')}catch(err){toast('Fichier de sauvegarde illisible.')}
 };
 
-load();
+/* ---------- étagère ---------- */
+let bacOn=false,bacAuto=false,pick=-1;
+const flow=$('flow');
+function bacOpen(auto){
+  if(!shown.length){if(!auto)toast('Aucun disque à feuilleter.');return}
+  bacOn=true;bacAuto=auto;
+  flow.innerHTML=shown.map((d,i)=>`<button class="sp ${d.format==='Vinyle'?'v':'c'}" data-i="${i}" style="--sp:hsl(${hue(d.artiste||d.titre||'')} ${d.format==='Vinyle'?35:55}% ${d.format==='Vinyle'?24:34}%)"><span>${esc(d.artiste||'')}${d.artiste&&d.titre?' – ':''}${esc(d.titre||'')}</span></button>`).join('');
+  $('cap').textContent=shown.length+' disque'+(shown.length>1?'s':'')+' · touchez une tranche pour sortir le disque';
+  $('pull').classList.add('hide');
+  $('bac').classList.remove('hide');document.body.style.overflow='hidden';flow.scrollLeft=0;
+}
+function bacClose(){bacOn=false;$('bac').classList.add('hide');flow.innerHTML='';if($('ov').classList.contains('hide'))document.body.style.overflow=''}
+function pullOut(i){
+  pick=i;const d=shown[i];
+  flow.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on'));flow.children[i]?.classList.add('on');
+  $('pullCov').innerHTML=cover(d);$('pullT').textContent=d.titre||'Sans titre';
+  $('pullA').textContent=[d.artiste,d.annee,d.format,d.label].filter(Boolean).join(' · ');
+  setTimeout(()=>$('pull').classList.remove('hide'),180);
+}
+let lastX=0,decay=0;
+flow.addEventListener('scroll',()=>{
+  const v=flow.scrollLeft-lastX;lastX=flow.scrollLeft;
+  const t=Math.max(-16,Math.min(16,-v*0.5));
+  flow.style.setProperty('--tilt',t.toFixed(1)+'deg');
+  clearTimeout(decay);decay=setTimeout(()=>flow.style.setProperty('--tilt','0deg'),90);
+},{passive:true});
+flow.onclick=e=>{const b=e.target.closest('.sp');if(b)pullOut(+b.dataset.i)};
+$('pull').onclick=e=>{if(e.target===$('pull')){$('pull').classList.add('hide');flow.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on'))}};
+$('pullE').onclick=()=>{$('ov').style.zIndex=30;open(shown[pick])};
+$('feuil').onclick=()=>bacOpen(false);
+$('bacX').onclick=bacClose;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&bacOn&&$('ov').classList.contains('hide')){if(!$('pull').classList.contains('hide'))$('pull').classList.add('hide');else bacClose()}});
+const land=matchMedia('(orientation: landscape) and (max-height: 600px)');
+const onTurn=()=>{if(!$('scan').classList.contains('hide')||!$('ov').classList.contains('hide'))return;if(land.matches&&!bacOn)bacOpen(true);else if(!land.matches&&bacOn&&bacAuto)bacClose()};
+land.addEventListener?.('change',onTurn);
+
+load().then(onTurn);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
