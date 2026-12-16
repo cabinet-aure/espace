@@ -988,7 +988,7 @@
       else if(VUE==='outils'){$('retourOutils').href=lienVue(C?'':'accueil');afficherOutils();$('outils').style.display='';}
       else if(VUE==='actus'){$('retourActu').href=lienVue(C?'':'accueil');afficherActus(d.actus||[]);$('actus').style.display='';}
       else if(VUE==='reprise'){$('retourSocRep').href=lienVue('social');afficherReprise(d.arrets||[]);$('reprise').style.display='';}
-      else if(VUE==='embauche'){$('retourSoc').href=lienVue('social');window._siren=String(d.siren||'').replace(/\D/g,'');if(window.initConv)window.initConv(d.convention);lireBrouillon();majEmb();$('embauche').style.display='';}
+      else if(VUE==='embauche'){$('retourSoc').href=lienVue('social');window._siren=String(d.siren||'').replace(/\D/g,'');var lanceEmb=function(){if(window.initConv)window.initConv(d.convention);lireBrouillon();majEmb();$('embauche').style.display='';};if(window.initConv)lanceEmb();else document.addEventListener('DOMContentLoaded',lanceEmb);}
       else{tuiles(d);try{groupe(d);}catch(e){}tuileOutils();bandeauActus(d.actus||[]);try{fetes();}catch(e){}document.body.classList.add('vacc');$('accueil').style.display='';}
       $('chargement').style.display='none';
     }).catch(function(){erreurLien('La page n’a pas pu être chargée. Merci de réessayer dans quelques instants.');});
