@@ -142,7 +142,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <div id="empty" class="empty hide"><b>Aucun disque pour l'instant</b>Touchez « Scanner » et visez le code-barres au dos du CD ou du vinyle.</div>
 </main>
 <footer>
-  <span>Collection gardée sur ce téléphone · version 7</span>
+  <span>Collection gardée sur ce téléphone · version 8</span>
   <button class="btn" id="exp">Sauvegarder</button>
   <button class="btn" id="impB">Restaurer</button>
   <input type="file" id="imp" accept=".json,application/json" class="hide">
@@ -413,7 +413,8 @@ function pullOut(i){
   flow.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on'));flow.children[i]?.classList.add('on');
   $('pullCov').innerHTML=cover(d);
   $('verso').innerHTML=`<b>${esc(d.titre||'Sans titre')}</b><span>${esc(d.artiste||'')}</span>`+[['Format',d.format],['Année',d.annee],['Label',d.label],['Genre',d.genre],['Notes',d.notes]].filter(x=>x[1]).map(x=>`<span>${x[0]} : ${esc(x[1])}</span>`).join('')+(d.ean?`<small>${esc(d.ean)}</small>`:'');
-  const f=$('fin');f.classList.remove('back','turn');void f.offsetWidth;f.classList.add('turn');$('pullT').textContent=d.titre||'Sans titre';
+  flipped=false;const f=$('fin');f.classList.remove('back','turn');f.style.transform='rotateY(0deg)';
+  setTimeout(()=>{if(f.animate)f.animate([{transform:'translateX(-60%) rotateY(-90deg) scale(.5)',opacity:.3},{transform:'rotateY(14deg) scale(1.02)',opacity:1,offset:.6},{transform:'rotateY(0deg) scale(1)'}],{duration:900,easing:'cubic-bezier(.25,1,.5,1)'})},190);$('pullT').textContent=d.titre||'Sans titre';
   $('pullA').textContent=[d.artiste,d.annee,d.format,d.label].filter(Boolean).join(' · ');
   setTimeout(()=>$('pull').classList.remove('hide'),180);
 }
@@ -436,15 +437,28 @@ function lean(x){
   }
 }
 const unlean=()=>{for(const el of leaned)el.style.removeProperty('--lean');leaned=[]};
-flow.addEventListener('touchstart',e=>lean(e.touches[0].clientX),{passive:true});
-flow.addEventListener('touchmove',e=>lean(e.touches[0].clientX),{passive:true});
+let tx0=0,moving=false;
+flow.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX;moving=false},{passive:true});
+flow.addEventListener('touchmove',e=>{const x=e.touches[0].clientX;if(!moving&&Math.abs(x-tx0)<12)return;moving=true;lean(x)},{passive:true});
 flow.addEventListener('touchend',unlean,{passive:true});
 flow.addEventListener('touchcancel',unlean,{passive:true});
 flow.addEventListener('mousemove',e=>lean(e.clientX));
 flow.addEventListener('mouseleave',unlean);
-flow.onclick=e=>{const b=e.target.closest('.sp');if(b)pullOut(+b.dataset.i)};
+flow.onclick=e=>{
+  unlean();
+  let best=null,bd=40;
+  for(const el of flow.children){const r=el.getBoundingClientRect();const d=Math.abs(r.left+r.width/2-e.clientX);if(d<bd){bd=d;best=el}}
+  if(best)pullOut(+best.dataset.i);
+};
 $('pull').onclick=e=>{if(e.target===$('pull')){$('pull').classList.add('hide');flow.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on'))}};
-$('flip').onclick=e=>{e.stopPropagation();$('fin').classList.remove('turn');$('fin').classList.toggle('back')};
+let flipped=false;
+function setFlip(to,anim){
+  const f=$('fin');f.classList.remove('turn','back');
+  const a=flipped?180:0,b=to?180:0;flipped=to;
+  f.style.transform=`rotateY(${b}deg)`;
+  if(anim&&f.animate)f.animate([{transform:`rotateY(${a}deg) scale(1)`},{transform:`rotateY(${(a+b)/2}deg) scale(.88)`,offset:.5},{transform:`rotateY(${b}deg) scale(1)`}],{duration:650,easing:'ease-in-out'});
+}
+$('flip').onclick=e=>{e.stopPropagation();setFlip(!flipped,true)};
 $('pullE').onclick=()=>{$('ov').style.zIndex=30;open(shown[pick])};
 $('feuil').onclick=()=>bacOpen(false);
 $('bacX').onclick=bacClose;
