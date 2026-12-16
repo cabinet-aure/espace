@@ -107,7 +107,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 .trk{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-top:1px solid #ffffff1a;color:#e8e8e4;text-align:start;padding:7px 0;font-size:13px;min-height:36px}
 .trk i{flex:none;width:26px;height:26px;border-radius:50%;background:#e0312b;display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff}
 .trk.on{color:#fff;font-weight:600}.trk.on i{background:#fff;color:#e0312b}
-#ftrks{margin-top:14px;background:#1d1f24;border-radius:10px;padding:8px 12px;color:#e8e8e4;font-size:13px}
+#ftrks{margin-top:12px;max-height:38vh;overflow-y:auto;background:#1d1f24;border-radius:10px;padding:8px 12px;color:#e8e8e4;font-size:13px}
 #ftrks small{color:#9a9da4}
 .trk span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trk em{font-style:normal;color:#9a9da4;font-size:12px}
@@ -149,7 +149,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <div id="empty" class="empty hide"><b>Aucun disque pour l'instant</b>Touchez « Scanner » et visez le code-barres au dos du CD ou du vinyle.</div>
 </main>
 <footer>
-  <span>Collection gardée sur ce téléphone · version 11</span>
+  <span>Collection gardée sur ce téléphone · version 12</span>
   <button class="btn" id="exp">Sauvegarder</button>
   <button class="btn" id="impB">Restaurer</button>
   <input type="file" id="imp" accept=".json,application/json" class="hide">
@@ -173,6 +173,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
       <input type="file" id="fPhoto" accept="image/*" capture="environment" class="hide">
     </div>
   </div>
+<div id="ftrks" class="hide"></div>
   <p id="msg" aria-live="polite"></p>
   <div class="row">
     <label>Format<select id="format"><option>CD</option><option>Vinyle</option></select></label>
@@ -186,7 +187,6 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   </div>
   <label>Code-barres<input id="ean" inputmode="numeric"></label>
   <label>Notes<textarea id="notes" rows="2" placeholder="État, édition, emplacement…"></textarea></label>
-  <div id="ftrks" class="hide"></div>
   <div class="act">
     <button type="button" class="del hide" id="bDel">Supprimer</button>
     <div class="r">
