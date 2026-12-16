@@ -96,16 +96,21 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 #bacX{position:absolute;top:8px;right:12px;z-index:3;background:#fff2;color:#fff;border:0;border-radius:22px;min-height:44px;padding:0 16px;font-weight:600}
 #pull{position:absolute;inset:0;z-index:4;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
 #pullC{background:var(--bg);color:var(--ink);border-radius:14px;padding:14px;display:flex;gap:16px;align-items:center;max-width:620px;width:100%;max-height:100%}
-#pullC .flip{width:min(44vh,40vw);flex:none;aspect-ratio:1;perspective:900px;cursor:pointer}
+#pullC .flip{width:min(72vh,46vw);flex:none;aspect-ratio:1;perspective:900px;cursor:pointer}
 .fin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
 .fin.turn{animation:turn 1s cubic-bezier(.25,1.2,.5,1) backwards}
 @keyframes turn{0%{transform:translateX(-60%) rotateY(-90deg) scale(.5)}60%{transform:rotateY(12deg)}}
 .fin.back{transform:rotateY(180deg)}
 .fin>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px;overflow:hidden}
 .fin .cov{width:100%;height:100%}
-.verso{transform:rotateY(180deg);background:#1d1f24;color:#e8e8e4;padding:12px;font-size:13px;line-height:1.4;display:flex;flex-direction:column;gap:3px}
+.verso{transform:rotateY(180deg);background:#1d1f24;color:#e8e8e4;padding:10px 12px;font-size:13px;line-height:1.35;display:flex;flex-direction:column;gap:2px;overflow-y:auto!important;overscroll-behavior:contain}
+.trk{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-top:1px solid #ffffff1a;color:#e8e8e4;text-align:start;padding:7px 0;font-size:13px;min-height:36px}
+.trk i{flex:none;width:26px;height:26px;border-radius:50%;background:#e0312b;display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff}
+.trk.on{color:#fff;font-weight:600}.trk.on i{background:#fff;color:#e0312b}
+.trk span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trk em{font-style:normal;color:#9a9da4;font-size:12px}
 .verso b{color:#fff;font-size:15px}
-.verso small{margin-top:auto;color:#9a9da4}
+.verso small{color:#9a9da4;margin-bottom:4px}
 #pullC h3{margin:0 0 4px;font-size:22px;line-height:1.15}
 #pullC p{margin:0 0 12px;color:var(--soft)}
 #feuil{background:#2c2f36;border-color:#3a3d45;color:#fff}
@@ -142,7 +147,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <div id="empty" class="empty hide"><b>Aucun disque pour l'instant</b>Touchez « Scanner » et visez le code-barres au dos du CD ou du vinyle.</div>
 </main>
 <footer>
-  <span>Collection gardée sur ce téléphone · version 8</span>
+  <span>Collection gardée sur ce téléphone · version 9</span>
   <button class="btn" id="exp">Sauvegarder</button>
   <button class="btn" id="impB">Restaurer</button>
   <input type="file" id="imp" accept=".json,application/json" class="hide">
@@ -198,7 +203,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <button id="bacX">Fermer</button>
   <div id="flow"></div>
   <div id="plank"></div>
-  <div id="pull" class="hide"><div id="pullC"><div class="flip" id="flip"><div class="fin" id="fin"><div class="cov" id="pullCov"></div><div class="verso" id="verso"></div></div></div><div><h3 id="pullT"></h3><p id="pullA"></p><p style="font-size:14px;margin-top:-6px">Touchez la pochette pour retourner le disque.</p><button class="btn main" id="pullE">Voir la fiche</button></div></div></div>
+  <div id="pull" class="hide"><div id="pullC"><div class="flip" id="flip"><div class="fin" id="fin"><div class="cov" id="pullCov"></div><div class="verso" id="verso"></div></div></div><div><h3 id="pullT"></h3><p id="pullA"></p><p style="font-size:14px;margin-top:-6px">Touchez la pochette pour retourner le disque et écouter des extraits.</p><button class="btn main" id="pullE">Voir la fiche</button></div></div></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" defer></script>
@@ -206,7 +211,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 {
 const $=i=>document.getElementById(i);
 const F=['format','annee','artiste','titre','label','genre','ean','notes'];
-let all=[],shown=[],filt='',editId=null,cur={cover:'',coverData:''},stream=null,zx=null,scanning=false,track=null;
+let all=[],shown=[],filt='',editId=null,cur={cover:'',coverData:'',dz:''},stream=null,zx=null,scanning=false,track=null;
 
 /* ---------- stockage IndexedDB ---------- */
 let dbp=new Promise((res,rej)=>{const r=indexedDB.open('discotheque',1);r.onupgradeneeded=()=>r.result.createObjectStore('disques',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -257,7 +262,7 @@ async function lookup(code){
   if(!dz&&!mb)return null;
   const r={};
   if(mb){r.artiste=(mb['artist-credit']||[]).map(a=>a.name+(a.joinphrase||'')).join('').trim();r.titre=mb.title;r.annee=(mb.date||'').slice(0,4);r.label=mb['label-info']?.[0]?.label?.name||'';r.format=fmtOf(mb.media?.[0]?.format);if(mb.id)r.cover='https://coverartarchive.org/release/'+mb.id+'/front-500'}
-  if(dz){r.artiste=r.artiste||dz.artist?.name;r.titre=r.titre||dz.title;r.annee=r.annee||(dz.release_date||'').slice(0,4);r.label=r.label||dz.label||'';r.genre=dz.genres?.data?.[0]?.name||'';if(dz.cover_xl)r.cover=dz.cover_xl}
+  if(dz){r.dz=dz.id;r.artiste=r.artiste||dz.artist?.name;r.titre=r.titre||dz.title;r.annee=r.annee||(dz.release_date||'').slice(0,4);r.label=r.label||dz.label||'';r.genre=dz.genres?.data?.[0]?.name||'';if(dz.cover_xl)r.cover=dz.cover_xl}
   return r;
 }
 async function findCoverByText(art,tit){
@@ -297,14 +302,14 @@ async function found(code){
   if(!r){msg('Disque non trouvé en ligne. Remplissez les champs, puis « Chercher la pochette ».','err');return}
   for(const k of ['artiste','titre','annee','label','genre'])if(r[k])$(k).value=r[k];
   if(r.format)$('format').value=r.format;
-  if(r.cover)cur.cover=r.cover;showCov();
+  if(r.cover)cur.cover=r.cover;if(r.dz)cur.dz=r.dz;showCov();
   const dup=dupOf();msg(dup?`Attention, déjà dans votre collection : ${esc(dup.artiste)} – ${esc(dup.titre)} (${esc(dup.format)}).`:'Disque trouvé. Vérifiez puis enregistrez.',dup?'warn':'');
 }
 const dupOf=()=>{const a=norm($('artiste').value),t=norm($('titre').value),f=$('format').value;return all.find(d=>d.id!==editId&&a&&t&&norm(d.artiste)===a&&norm(d.titre)===t&&d.format===f)};
 
 /* ---------- formulaire ---------- */
 function open(d){
-  editId=d?d.id:null;cur={cover:d?.cover||'',coverData:d?.coverData||''};
+  editId=d?d.id:null;cur={cover:d?.cover||'',coverData:d?.coverData||'',dz:d?.dz||''};
   $('ftitle').textContent=d?'Modifier le disque':'Ajouter un disque';
   for(const f of F)$(f).value=d?.[f]??'';
   if(!d){let last='CD';try{last=localStorage.getItem('fmt')||'CD'}catch(e){}$('format').value=last}
@@ -341,7 +346,7 @@ $('form').onsubmit=async e=>{
   if(!d.artiste&&!d.titre)return msg('Indiquez au moins l\'artiste ou le titre.','err');
   const old=all.find(x=>x.id===editId);
   d.id=editId||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));
-  d.ajoute=old?.ajoute||Date.now();d.cover=cur.cover;d.coverData=cur.coverData;if(old&&old.cover===d.cover&&old.coverData===d.coverData&&old.sp)d.sp=old.sp;
+  d.ajoute=old?.ajoute||Date.now();d.cover=cur.cover;d.coverData=cur.coverData;d.dz=cur.dz||'';if(old&&old.cover===d.cover&&old.coverData===d.coverData&&old.sp)d.sp=old.sp;
   try{await put(d)}catch(err){return msg('Enregistrement impossible.','err')}
   try{localStorage.setItem('fmt',d.format)}catch(e){}
   close();await load();toast(old?'Modifié.':'Ajouté à la collection.');
@@ -407,12 +412,13 @@ async function colorize(){
   }
   coloring=false;
 }
-function bacClose(){bacOn=false;$('bac').classList.add('hide');flow.innerHTML='';if($('ov').classList.contains('hide'))document.body.style.overflow=''}
+function bacClose(){stopPlay();bacOn=false;$('bac').classList.add('hide');flow.innerHTML='';if($('ov').classList.contains('hide'))document.body.style.overflow=''}
 function pullOut(i){
   pick=i;const d=shown[i];
   flow.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on'));flow.children[i]?.classList.add('on');
   $('pullCov').innerHTML=cover(d);
-  $('verso').innerHTML=`<b>${esc(d.titre||'Sans titre')}</b><span>${esc(d.artiste||'')}</span>`+[['Format',d.format],['Année',d.annee],['Label',d.label],['Genre',d.genre],['Notes',d.notes]].filter(x=>x[1]).map(x=>`<span>${x[0]} : ${esc(x[1])}</span>`).join('')+(d.ean?`<small>${esc(d.ean)}</small>`:'');
+  $('verso').innerHTML=`<b>${esc(d.titre||'Sans titre')}</b><span>${esc(d.artiste||'')}</span>`+[['Format',d.format],['Année',d.annee],['Label',d.label],['Genre',d.genre],['Notes',d.notes]].filter(x=>x[1]).map(x=>`<span>${x[0]} : ${esc(x[1])}</span>`).join('')+(d.ean?`<small>${esc(d.ean)}</small>`:'')+'<div id="trks"><small>Chargement des extraits…</small></div>';
+  loadTracks(d);
   flipped=false;const f=$('fin');f.classList.remove('back','turn');f.style.transform='rotateY(0deg)';
   setTimeout(()=>{if(f.animate)f.animate([{transform:'translateX(-60%) rotateY(-90deg) scale(.5)',opacity:.3},{transform:'rotateY(14deg) scale(1.02)',opacity:1,offset:.6},{transform:'rotateY(0deg) scale(1)'}],{duration:900,easing:'cubic-bezier(.25,1,.5,1)'})},190);$('pullT').textContent=d.titre||'Sans titre';
   $('pullA').textContent=[d.artiste,d.annee,d.format,d.label].filter(Boolean).join(' · ');
@@ -450,7 +456,7 @@ flow.onclick=e=>{
   for(const el of flow.children){const r=el.getBoundingClientRect();const d=Math.abs(r.left+r.width/2-e.clientX);if(d<bd){bd=d;best=el}}
   if(best)pullOut(+best.dataset.i);
 };
-$('pull').onclick=e=>{if(e.target===$('pull')){$('pull').classList.add('hide');flow.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on'))}};
+$('pull').onclick=e=>{if(e.target===$('pull')){stopPlay();$('pull').classList.add('hide');flow.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on'))}};
 let flipped=false;
 function setFlip(to,anim){
   const f=$('fin');f.classList.remove('turn','back');
@@ -458,8 +464,32 @@ function setFlip(to,anim){
   f.style.transform=`rotateY(${b}deg)`;
   if(anim&&f.animate)f.animate([{transform:`rotateY(${a}deg) scale(1)`},{transform:`rotateY(${(a+b)/2}deg) scale(.88)`,offset:.5},{transform:`rotateY(${b}deg) scale(1)`}],{duration:650,easing:'ease-in-out'});
 }
-$('flip').onclick=e=>{e.stopPropagation();setFlip(!flipped,true)};
-$('pullE').onclick=()=>{$('ov').style.zIndex=30;open(shown[pick])};
+$('flip').onclick=e=>{e.stopPropagation();const t=e.target.closest('.trk');if(t){play(t);return}if(e.target.closest('#trks')&&flipped)return;setFlip(!flipped,true)};
+/* extraits Deezer (30 s) */
+const audio=new Audio();audio.preload='none';let playing=null;
+audio.onended=()=>{const n=playing?.nextElementSibling;stopPlay();if(n?.classList.contains('trk'))play(n)};
+function stopPlay(){audio.pause();if(playing){playing.classList.remove('on');playing.querySelector('i').textContent='▶'}playing=null}
+function play(t){
+  if(playing===t){stopPlay();return}
+  stopPlay();audio.src=t.dataset.p;audio.play().then(()=>{playing=t;t.classList.add('on');t.querySelector('i').textContent='❚❚'}).catch(()=>toast('Lecture impossible.'));
+}
+async function loadTracks(d){
+  const box=()=>$('trks');let id=d.dz;
+  try{
+    if(!id){
+      const q=(d.artiste?'artist:"'+d.artiste+'" ':'')+(d.titre?'album:"'+d.titre+'"':'');
+      const s=await jsonp('https://api.deezer.com/search/album?q='+encodeURIComponent(q));id=s?.data?.[0]?.id;
+      if(id){const nd={...d,dz:id};await put(nd);Object.assign(d,nd)}
+    }
+    if(!id)throw 0;
+    const t=await jsonp('https://api.deezer.com/album/'+id+'/tracks?limit=60');
+    const L=(t?.data||[]).filter(x=>x.preview);
+    if(shown[pick]!==d||!box())return;
+    if(!L.length)throw 0;
+    box().innerHTML='<small>Extraits de 30 secondes</small>'+L.map((x,i)=>`<button class="trk" data-p="${esc(x.preview)}"><i>▶</i><span>${i+1}. ${esc(x.title)}</span><em>${Math.floor(x.duration/60)}:${String(x.duration%60).padStart(2,'0')}</em></button>`).join('');
+  }catch(e){if(box()&&shown[pick]===d)box().innerHTML='<small>Pas d\'extraits disponibles pour ce disque.</small>'}
+}
+$('pullE').onclick=()=>{stopPlay();$('ov').style.zIndex=30;open(shown[pick])};
 $('feuil').onclick=()=>bacOpen(false);
 $('bacX').onclick=bacClose;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&bacOn&&$('ov').classList.contains('hide')){if(!$('pull').classList.contains('hide'))$('pull').classList.add('hide');else bacClose()}});
