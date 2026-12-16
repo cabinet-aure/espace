@@ -1529,7 +1529,7 @@
     var d=dIso(du),n=0,sam=[];
     while(isoJ(d)<isoJ(r)){if(d.getDay()!==0&&!ferieCal(d)){n++;if(isoJ(d)>au&&d.getDay()===6)sam.push(isoJ(d));}d.setDate(d.getDate()+1);}
     return {n:n,reprise:isoJ(r),sam:sam};}
-  var CPS={du:'',au:'',mois:null,msg:'',annul:''};
+  var CPS={du:'',au:'',mois:null,msg:'',annul:''},CP_PANIER=[];
   function afficherCaisse(d){
     CP_LISTE=((d.caisseCP&&d.caisseCP.liste)||[]).slice();
     document.body.classList.add('fsoc');
@@ -1538,30 +1538,65 @@
     if(!CPS.mois){var t=new Date();CPS.mois=new Date(t.getFullYear(),t.getMonth(),1);}
     var h='<div class="banque" data-cat="caisse" style="--c:'+OR+'"><div class="bq-tete"><div class="pastille picl" style="background:#fdf1dc;color:#a8650a">'+ICO_CP+'</div>'+
       '<div><div class="bq-nom">Caisse de congés payés</div><div class="bq-cpt">Indiquez les congés de vos salariés : le cabinet effectuera la demande à la caisse</div></div></div>'+
-      '<div class="bq-corps"><div class="grille" style="margin-bottom:10px"><label class="f large" style="margin:0"><span>Salarié</span><select id="cpSal"><option value="">Choisir un salarié…</option>'+
+      '<div class="bq-corps"><div id="cpPanier"></div><div class="grille" style="margin-bottom:10px"><label class="f large" style="margin:0"><span>Salarié</span><select id="cpSal"><option value="">Choisir un salarié…</option>'+
       sals.map(function(x){return '<option>'+esc(x)+'</option>';}).join('')+'</select></label></div>'+
-      '<div class="pedit" style="margin:4px 0 6px"><div style="font-size:14px;font-weight:bold;color:#444;margin-bottom:6px">Congé : cliquez sur le 1er jour, puis sur le dernier jour</div><div class="cal" id="cpCal"></div></div></div>'+
+      '<div class="pedit" style="margin:4px 0 6px"><div style="font-size:14px;font-weight:bold;color:#444;margin-bottom:6px">Congé : cliquez sur le 1er jour, puis sur le dernier jour</div><div class="cal" id="cpCal"></div></div><div id="cpErrV" class="ferr" style="color:#c62828;font-weight:bold;font-size:13px"></div><div class="fpied"><button type="button" class="fann" id="cpAnnV">Annuler</button><button type="button" id="cpVal">✓ Valider</button></div></div>'+
       '<div class="histo ouvert" id="cpHisto"></div></div>';
     $('blocsSoc').innerHTML=h;
     $('envoyerSoc').parentNode.style.display='';$('envoyerSoc').disabled=false;$('envoyerSoc').textContent='✔ Envoyer au cabinet';$('erreurSoc').textContent='';
     if(!window._envSocOrig)window._envSocOrig=$('envoyerSoc').onclick;
+    // Plusieurs congés (16/12/2026) : chaque congé est validé (ligne verte « Modifier »), puis un seul envoi au cabinet.
+    var periode=function(x){return 'du '+JS_FR[dIso(x.du).getDay()]+' '+jfr(x.du)+' au '+JS_FR[dIso(x.au).getDay()]+' '+jfr(x.au);};
+    var chevauche=function(sal,du,au,sauf){
+      var a=caisseListe().filter(function(x){return x.sal===sal&&du<=x.au&&au>=x.du;})[0];
+      if(a)return sal+' a déjà un congé du '+jfr(a.du)+' au '+jfr(a.au)+' sur cette période.';
+      var b=CP_PANIER.filter(function(x){return x!==sauf&&x.sal===sal&&du<=x.au&&au>=x.du;})[0];
+      return b?sal+' a déjà un congé validé du '+jfr(b.du)+' au '+jfr(b.au)+' sur cette période.':'';};
+    var majEnvoi=function(){var n=CP_PANIER.length;$('envoyerSoc').textContent='✔ Envoyer au cabinet'+(n>1?' ('+n+' congés)':'');};
+    var dessinerPanier=function(){
+      $('cpPanier').innerHTML=CP_PANIER.map(function(x,k){var c=decompteCP(x.du,x.au);
+        return '<div class="fresume"><span><b>✓ '+esc(x.sal)+'</b> – '+esc(periode(x))+' · '+c.n+' jour'+(c.n>1?'s':'')+' ouvrable'+(c.n>1?'s':'')+'</span><span><a href="#" class="cpMod" data-k="'+k+'">Modifier</a> · <a href="#" class="cpRet" data-k="'+k+'">Retirer</a></span></div>';}).join('');
+      [].forEach.call($('cpPanier').querySelectorAll('.cpMod'),function(a){a.onclick=function(e){e.preventDefault();
+        if(!validerEnCours(true))return;var x=CP_PANIER.splice(+a.getAttribute('data-k'),1)[0];CPS.edit=x;
+        $('cpSal').value=x.sal;CPS.du=x.du;CPS.au=x.au;CPS.mois=new Date(dIso(x.du).getFullYear(),dIso(x.du).getMonth(),1);CPS.msg='';
+        dessinerPanier();dessinerCal();$('cpSal').scrollIntoView({block:'center'});};});
+      [].forEach.call($('cpPanier').querySelectorAll('.cpRet'),function(a){a.onclick=function(e){e.preventDefault();CP_PANIER.splice(+a.getAttribute('data-k'),1);dessinerPanier();};});
+      majEnvoi();};
+    // Valide la saisie en cours (salarié + dates). vide=true : rien de saisi n'est pas une erreur.
+    var validerEnCours=function(vide){
+      var sal=$('cpSal').value;$('cpErrV').textContent='';$('erreurSoc').textContent='';
+      if(!sal&&!CPS.du)return !!vide||($('cpErrV').textContent='Choisissez le salarié et cliquez sur les jours du congé.',false);
+      if(!sal){$('cpErrV').textContent='Choisissez le salarié.';return false;}
+      if(!CPS.du||!CPS.au){$('cpErrV').textContent='Cliquez sur le 1er jour, puis sur le dernier jour du congé.';return false;}
+      var m=chevauche(sal,CPS.du,CPS.au);if(m){$('cpErrV').textContent=m;return false;}
+      CP_PANIER.push({sal:sal,du:CPS.du,au:CPS.au});CP_PANIER.sort(function(p,q){return p.sal<q.sal?-1:p.sal>q.sal?1:p.du<q.du?-1:1;});CPS.edit=null;$('cpSal').value='';CPS.du=CPS.au='';CPS.msg='';
+      dessinerPanier();dessinerCal();return true;};
+    $('cpVal').onclick=function(){validerEnCours(false);};
+    $('cpAnnV').onclick=function(){if(CPS.edit){CP_PANIER.push(CPS.edit);CPS.edit=null;dessinerPanier();}$('cpSal').value='';CPS.du=CPS.au='';CPS.msg='';$('cpErrV').textContent='';dessinerCal();};
+    if(!window._cpQuitter){window._cpQuitter=true;window.addEventListener('beforeunload',function(e){if(CP_PANIER.length&&$('merci').style.display!=='block'){e.preventDefault();e.returnValue='';return '';}});}
     $('envoyerSoc').onclick=function(){
-      var sal=$('cpSal').value;$('erreurSoc').textContent='';
-      if(!sal){$('erreurSoc').textContent='Choisissez le salarié.';return;}
-      if(!CPS.du||!CPS.au){$('erreurSoc').textContent='Cliquez sur le 1er jour, puis sur le dernier jour du congé.';return;}
-      var b=this,du=CPS.du,au=CPS.au,c=decompteCP(du,au);
-      var dbl=caisseListe().filter(function(x){return x.sal===sal&&du<=x.au&&au>=x.du;})[0];
-      if(dbl){$('erreurSoc').textContent=sal+' a déjà un congé du '+jfr(dbl.du)+' au '+jfr(dbl.au)+' sur cette période.';return;}
+      var b=this;$('erreurSoc').textContent='';
+      if(($('cpSal').value||CPS.du)&&!validerEnCours(false)){$('cpErrV').scrollIntoView({block:'center'});return;}
+      if(!CP_PANIER.length){$('erreurSoc').textContent='Choisissez un salarié, cliquez sur les jours du congé, puis sur « Valider ».';return;}
       if(ENVOI_EN_COURS)return;b.disabled=true;etat(b,0,0,'','Envoi en cours…');
-      poster(avecId({rubrique:'caisse',quoi:'ajouter',sal:sal,du:du,au:au})).then(function(r){
-        CP_LISTE.unshift({ref:r.ref,sal:sal,du:du,au:au,jours:r.jours,faite:''});CPS.du=CPS.au='';
-        b.disabled=false;b.textContent='✔ Envoyer au cabinet';
-        merci('Votre demande a bien été transmise au cabinet.',
-          [sal+' : congé du '+JS_FR[dIso(du).getDay()]+' '+jfr(du)+' au '+JS_FR[dIso(au).getDay()]+' '+jfr(au)+' – '+(r.jours||c.n)+' jours ouvrables (reprise le '+jfr(r.reprise||c.reprise)+')'],
-          'Le cabinet se charge de la déclaration auprès de la caisse de congés payés.');
-        $('revenir').href=lienVue('social');
-      }).catch(function(e){finAttente();b.disabled=false;b.textContent='✔ Envoyer au cabinet';afficherEchec($('erreurSoc'),e,(e&&e.message)||'L’envoi a échoué. Merci de réessayer.');});
+      var faits=[],lot=CP_PANIER.slice();
+      var suivant=function(k){
+        if(k>=lot.length){
+          CP_PANIER=[];b.disabled=false;majEnvoi();
+          merci(faits.length>1?'Vos '+faits.length+' congés ont bien été transmis au cabinet.':'Votre demande a bien été transmise au cabinet.',faits,
+            'Le cabinet se charge de la déclaration auprès de la caisse de congés payés.');
+          $('revenir').href=lienVue('social');return;}
+        var x=lot[k],c=decompteCP(x.du,x.au);
+        poster(avecId({rubrique:'caisse',quoi:'ajouter',sal:x.sal,du:x.du,au:x.au})).then(function(r){
+          CP_LISTE.unshift({ref:r.ref,sal:x.sal,du:x.du,au:x.au,jours:r.jours,faite:''});CP_PANIER.splice(CP_PANIER.indexOf(x),1);
+          faits.push(x.sal+' : congé '+periode(x)+' – '+(r.jours||c.n)+' jours ouvrables (reprise le '+jfr(r.reprise||c.reprise)+')');
+          suivant(k+1);
+        }).catch(function(e){finAttente();b.disabled=false;dessinerPanier();dessinerHisto();
+          afficherEchec($('erreurSoc'),e,(faits.length?faits.length+' congé(s) transmis. ':'')+'L’envoi a échoué pour '+x.sal+'. Les congés restants sont toujours là : merci de réessayer.');});
+      };
+      suivant(0);
     };
+    dessinerPanier();
     dessinerCal();dessinerHisto();
   }
   function dessinerCal(){
