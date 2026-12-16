@@ -330,7 +330,7 @@ $('form').onsubmit=async e=>{
   if(!d.artiste&&!d.titre)return msg('Indiquez au moins l\'artiste ou le titre.','err');
   const old=all.find(x=>x.id===editId);
   d.id=editId||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));
-  d.ajoute=old?.ajoute||Date.now();d.cover=cur.cover;d.coverData=cur.coverData;
+  d.ajoute=old?.ajoute||Date.now();d.cover=cur.cover;d.coverData=cur.coverData;if(old&&old.cover===d.cover&&old.coverData===d.coverData&&old.sp)d.sp=old.sp;
   try{await put(d)}catch(err){return msg('Enregistrement impossible.','err')}
   try{localStorage.setItem('fmt',d.format)}catch(e){}
   close();await load();toast(old?'Modifié.':'Ajouté à la collection.');
@@ -357,10 +357,43 @@ const flow=$('flow');
 function bacOpen(auto){
   if(!shown.length){if(!auto)toast('Aucun disque à feuilleter.');return}
   bacOn=true;bacAuto=auto;
-  flow.innerHTML=shown.map((d,i)=>`<button class="sp ${d.format==='Vinyle'?'v':'c'}" data-i="${i}" style="--sp:hsl(${hue(d.artiste||d.titre||'')} ${d.format==='Vinyle'?35:55}% ${d.format==='Vinyle'?24:34}%)"><span>${esc(d.artiste||'')}${d.artiste&&d.titre?' – ':''}${esc(d.titre||'')}</span></button>`).join('');
+  flow.innerHTML=shown.map((d,i)=>`<button class="sp ${d.format==='Vinyle'?'v':'c'}" data-i="${i}" style="${spStyle(d)}"><span>${esc(d.artiste||'')}${d.artiste&&d.titre?' – ':''}${esc(d.titre||'')}</span></button>`).join('');
   $('cap').textContent=shown.length+' disque'+(shown.length>1?'s':'')+' · touchez une tranche pour sortir le disque';
   $('pull').classList.add('hide');
   $('bac').classList.remove('hide');document.body.style.overflow='hidden';flow.scrollLeft=0;
+  colorize();
+}
+/* couleur de la tranche = couleur de la pochette */
+function spStyle(d){
+  if(d.sp)return `--sp:${d.sp.bg};color:${d.sp.fg}`;
+  return `--sp:hsl(${hue(d.artiste||d.titre||'')} ${d.format==='Vinyle'?35:55}% ${d.format==='Vinyle'?24:34}%)`;
+}
+function coverColor(src){return new Promise(res=>{
+  if(!okUrl(src))return res(null);
+  const im=new Image();im.crossOrigin='anonymous';
+  const t=setTimeout(()=>res(null),8000);
+  im.onload=()=>{clearTimeout(t);try{
+    const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');x.drawImage(im,0,0,40,40);
+    const p=x.getImageData(0,0,6,40).data;let r=0,g=0,b=0,n=0;
+    for(let i=0;i<p.length;i+=4){r+=p[i];g+=p[i+1];b+=p[i+2];n++}
+    r=Math.round(r/n);g=Math.round(g/n);b=Math.round(b/n);
+    const lum=(0.299*r+0.587*g+0.114*b);
+    res({bg:`rgb(${r},${g},${b})`,fg:lum>150?'#15161a':'#ffffff'});
+  }catch(e){res(null)}};
+  im.onerror=()=>{clearTimeout(t);res(null)};
+  im.src=src;
+})}
+let coloring=false;
+async function colorize(){
+  if(coloring)return;coloring=true;
+  for(let i=0;i<shown.length&&bacOn;i++){
+    const d=shown[i];if(d.sp||!(d.coverData||d.cover)||d.spTried)continue;
+    const c=await coverColor(d.coverData||d.cover);
+    const nd={...d};if(c)nd.sp=c;else nd.spTried=1;
+    try{await put(nd)}catch(e){}
+    Object.assign(d,nd);const el=flow.children[i];if(el&&c){el.style.setProperty('--sp',c.bg);el.style.color=c.fg}
+  }
+  coloring=false;
 }
 function bacClose(){bacOn=false;$('bac').classList.add('hide');flow.innerHTML='';if($('ov').classList.contains('hide'))document.body.style.overflow=''}
 function pullOut(i){
