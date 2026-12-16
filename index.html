@@ -505,6 +505,7 @@
   .pbtn:hover{filter:none}#p_rien:hover{background:#e3f0e4!important}
   .sgrille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   @media(max-width:700px){.sgrille{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .sgrille.g5{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:700px){.sgrille.g5{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .stu{display:flex;flex-direction:column;background:#fff;border:1px solid #e8e8e8;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.07);overflow:hidden;text-decoration:none;color:#1f1f1f;min-height:170px;transition:border-color .15s}
   .stu:hover{border-color:#e6dcc0}
   .stu .sin{padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px;flex:1;transition:background .15s}
@@ -753,6 +754,19 @@
     return 'de '+b;
   }
   function erreurLien(t){$('chargement').innerHTML=esc(t)+'<br><br>Pour toute information : 01&nbsp;30&nbsp;49&nbsp;50&nbsp;05.';}
+  // Lien « Marquer comme faite » du récapitulatif de paie : ?cpfaite=REF&k=JETON (caisse de congés payés)
+  var CPF=P.get('cpfaite');
+  if(CPF){
+    $('chargement').innerHTML='<span class="rond"></span>Enregistrement…';
+    fetch(X,{method:'POST',body:JSON.stringify({action:'caisseFaite',ref:CPF,k:K})}).then(function(r){return r.json();}).then(function(d){
+      if(!d.ok){erreurLien(d.erreur||'Ce lien n’est pas valide.');return;}
+      $('societe').textContent=d.societe;
+      $('chargement').className='traite';
+      $('chargement').innerHTML='<div class="ok">✔</div><h2>'+(d.deja?'Déjà enregistré':'Demande marquée comme faite')+'</h2>'+
+        '<p><b>'+esc(d.salarie)+'</b> ('+esc(d.societe)+') : congé du '+esc(d.du)+' au '+esc(d.au)+'.</p><p>Demande faite à la caisse le '+esc(d.faite)+' : le client le voit dans son espace.</p><p style="color:#777;font-size:13px">Vous pouvez fermer cette page.</p>';
+    }).catch(function(){erreurLien('L’enregistrement a échoué. Merci de réessayer dans quelques instants.');});
+    return;
+  }
   var TR=P.get('traiter');
   if(TR){
     $('chargement').innerHTML='<span class="rond"></span>Enregistrement…';
@@ -961,13 +975,14 @@
       if(mdl&&aFaire){$('bclim').textContent=d.dateLimite;$('bcm').textContent=['JANV.','FÉVR.','MARS','AVR.','MAI','JUIN','JUIL.','AOÛT','SEPT.','OCT.','NOV.','DÉC.'][+mdl[2]-1];$('bcj').textContent=+mdl[1];}
       else if(d.dateLimite&&aFaire){$('dateLimite').textContent=d.dateLimite;$('limite').style.display='';}
       $('rien').innerHTML='✔ Tout est à jour.<span class="pd calL" style="display:flex;align-items:center;margin-top:8px">'+calProchaine()+'<span>Prochaine demande le <b>'+prochaineDemande()+'</b>, par e-mail.</span></span>';
-      if(!SOCIAL_OUVERT&&/^(social|cdd|reprise|embauche|paie|arret|depart|autre)$/.test(VUE))VUE='';
-      [].forEach.call(document.querySelectorAll('.retour'),function(a){a.href=lienVue(C?'':'accueil');a.style.display=(VUE&&VUE!=='accueil'&&!/^(paie|cdd|reprise|actus|outils|embauche|arret|depart|autre)$/.test(VUE))?'inline-block':'none';});
+      if(!SOCIAL_OUVERT&&/^(social|cdd|reprise|embauche|paie|arret|depart|autre|caisse)$/.test(VUE))VUE='';
+      [].forEach.call(document.querySelectorAll('.retour'),function(a){a.href=lienVue(C?'':'accueil');a.style.display=(VUE&&VUE!=='accueil'&&!/^(paie|cdd|reprise|actus|outils|embauche|arret|depart|autre|caisse)$/.test(VUE))?'inline-block':'none';});
       try{fetes();fermetureSocial();}catch(e){}
       if(VUE==='banque'){afficher(d.documents||[],d.attente||[]);$('formulaire').style.display='';}
       else if(VUE==='social'){afficherSocial(d);$('social').style.display='';}
       else if(VUE==='bilan'&&d.bilan){afficherBilan(d.bilan);$('bilan').style.display='';}
       else if(/^(arret|depart|autre)$/.test(VUE)){afficherSocial(d,VUE);$('social').style.display='';}
+      else if(VUE==='caisse'&&caisseActive(d)){afficherCaisse(d);$('social').style.display='';}
       else if(VUE==='paie'){$('retourSocPaie').href=lienVue('social');afficherPaie(d);$('paie').style.display='';}
       else if(VUE==='cdd'){$('retourSocCdd').href=lienVue('social');afficherCdd(d.cdd||[]);$('cdd').style.display='';}
       else if(VUE==='outils'){$('retourOutils').href=lienVue(C?'':'accueil');afficherOutils();$('outils').style.display='';}
@@ -1416,6 +1431,7 @@
     if(x)bx.innerHTML='Ce salarié est en CDD jusqu’au <b>'+esc(x.fin)+'</b>. Pour ne pas le renouveler ou l’arrêter avant son terme, utilisez la rubrique <a href="'+lienVue('cdd')+'&ref='+encodeURIComponent(x.ref)+'" style="color:#d84315;font-weight:bold">Fin de CDD</a>.';
   }
   function afficherSocial(d,seul){
+    if(window._envSocOrig){$('envoyerSoc').onclick=window._envSocOrig;$('envoyerSoc').textContent='✔ Envoyer mes documents';}
     document.body.classList.add('fsoc');
     var sal=d.paie!=='X',h='';ENVOIS=d.envois||[];
     CDD_ACT=(d.cdd||[]).filter(function(x){return !x.suite;});
@@ -1498,6 +1514,99 @@
       else{if(sl){sl.value='autre';sl.onchange();}bq.querySelector('input.sal').value=nomMaj(pp[0]||'');bq.querySelector('input.pre').value=preMaj(pp[1]||'');}}
     majSoc();
   }
+  // ===================== CAISSE DE CONGÉS PAYÉS (16/12/2026) =====================
+  // Tuile affichée aux clients du bâtiment et des travaux publics (IDCC 1596, 1597, 1722, 3212 : d.caisseCP.actif, calculé par le script).
+  // Le client indique chaque congé (1er et dernier jour) ; le cabinet fait la demande à la caisse et la marque « faite » depuis le récapitulatif de paie.
+  var ICO_CP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.553 16.75a7.5 7.5 0 0 0 -10.606 0"/><path d="M18 3.804a6 6 0 0 0 -8.196 2.196l10.392 6a6 6 0 0 0 -2.196 -8.196z"/><path d="M16.732 10c1.658 -2.87 2.225 -5.644 1.268 -6.196c-.957 -.552 -3.075 1.326 -4.732 4.196"/><path d="M15 9l-3 5.196"/><path d="M3 19.25a2.4 2.4 0 0 1 1 -.25a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 1 .25"/></svg>';
+  var CP_LISTE=[];
+  function caisseActive(d){return !!(d&&d.caisseCP&&d.caisseCP.actif);}
+  function caisseListe(){return CP_LISTE;}
+  var JS_FR=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  function jfr(iso){var d=dIso(iso);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();}
+  // Décompte en jours ouvrables (lundi au samedi, hors jours fériés), jusqu'à la veille de la reprise (samedi avant la reprise compté)
+  function decompteCP(du,au){
+    var r=dIso(au);r.setDate(r.getDate()+1);while(r.getDay()===0||r.getDay()===6||ferieCal(r))r.setDate(r.getDate()+1);
+    var d=dIso(du),n=0,sam=[];
+    while(isoJ(d)<isoJ(r)){if(d.getDay()!==0&&!ferieCal(d)){n++;if(isoJ(d)>au&&d.getDay()===6)sam.push(isoJ(d));}d.setDate(d.getDate()+1);}
+    return {n:n,reprise:isoJ(r),sam:sam};}
+  var CPS={du:'',au:'',mois:null,msg:'',annul:''};
+  function afficherCaisse(d){
+    CP_LISTE=((d.caisseCP&&d.caisseCP.liste)||[]).slice();
+    document.body.classList.add('fsoc');
+    $('retourSocSeul').style.display='';$('retourSocSeul').href=lienVue('social');$('consSoc').style.display='none';
+    var sals=(d.salaries||[]).map(function(x){return nomMaj(x.nom)+' '+preMaj(x.prenom);});
+    if(!CPS.mois){var t=new Date();CPS.mois=new Date(t.getFullYear(),t.getMonth(),1);}
+    var h='<div class="banque" data-cat="caisse" style="--c:'+OR+'"><div class="bq-tete"><div class="pastille picl" style="background:#fdf1dc;color:#a8650a">'+ICO_CP+'</div>'+
+      '<div><div class="bq-nom">Caisse de congés payés</div><div class="bq-cpt">Indiquez les congés de vos salariés : le cabinet effectuera la demande à la caisse</div></div></div>'+
+      '<div class="bq-corps"><div class="grille" style="margin-bottom:10px"><label class="f large" style="margin:0"><span>Salarié</span><select id="cpSal"><option value="">Choisir un salarié…</option>'+
+      sals.map(function(x){return '<option>'+esc(x)+'</option>';}).join('')+'</select></label></div>'+
+      '<div class="pedit" style="margin:4px 0 6px"><div style="font-size:14px;font-weight:bold;color:#444;margin-bottom:6px">Congé : cliquez sur le 1er jour, puis sur le dernier jour</div><div class="cal" id="cpCal"></div></div></div>'+
+      '<div class="histo ouvert" id="cpHisto"></div></div>';
+    $('blocsSoc').innerHTML=h;
+    $('envoyerSoc').parentNode.style.display='';$('envoyerSoc').disabled=false;$('envoyerSoc').textContent='✔ Envoyer au cabinet';$('erreurSoc').textContent='';
+    if(!window._envSocOrig)window._envSocOrig=$('envoyerSoc').onclick;
+    $('envoyerSoc').onclick=function(){
+      var sal=$('cpSal').value;$('erreurSoc').textContent='';
+      if(!sal){$('erreurSoc').textContent='Choisissez le salarié.';return;}
+      if(!CPS.du||!CPS.au){$('erreurSoc').textContent='Cliquez sur le 1er jour, puis sur le dernier jour du congé.';return;}
+      var b=this,du=CPS.du,au=CPS.au,c=decompteCP(du,au);
+      var dbl=caisseListe().filter(function(x){return x.sal===sal&&du<=x.au&&au>=x.du;})[0];
+      if(dbl){$('erreurSoc').textContent=sal+' a déjà un congé du '+jfr(dbl.du)+' au '+jfr(dbl.au)+' sur cette période.';return;}
+      if(ENVOI_EN_COURS)return;b.disabled=true;etat(b,0,0,'','Envoi en cours…');
+      poster(avecId({rubrique:'caisse',quoi:'ajouter',sal:sal,du:du,au:au})).then(function(r){
+        CP_LISTE.unshift({ref:r.ref,sal:sal,du:du,au:au,jours:r.jours,faite:''});CPS.du=CPS.au='';
+        b.disabled=false;b.textContent='✔ Envoyer au cabinet';
+        merci('Votre demande a bien été transmise au cabinet.',
+          [sal+' : congé du '+JS_FR[dIso(du).getDay()]+' '+jfr(du)+' au '+JS_FR[dIso(au).getDay()]+' '+jfr(au)+' – '+(r.jours||c.n)+' jours ouvrables (reprise le '+jfr(r.reprise||c.reprise)+')'],
+          'Le cabinet se charge de la déclaration auprès de la caisse de congés payés.');
+        $('revenir').href=lienVue('social');
+      }).catch(function(e){finAttente();b.disabled=false;b.textContent='✔ Envoyer au cabinet';afficherEchec($('erreurSoc'),e,(e&&e.message)||'L’envoi a échoué. Merci de réessayer.');});
+    };
+    dessinerCal();dessinerHisto();
+  }
+  function dessinerCal(){
+    var m=CPS.mois,an=m.getFullYear(),mo=m.getMonth(),prem=(new Date(an,mo,1).getDay()+6)%7,nb=new Date(an,mo+1,0).getDate();
+    var h='<div class="ct"><button type="button" id="cpPrec">‹</button><span>'+MOIS_FR[mo]+' '+an+'</span><button type="button" id="cpSuiv">›</button></div><div class="cg">'+
+      ['L','M','M','J','V','S','D'].map(function(x){return '<span>'+x+'</span>';}).join('');
+    for(var i=0;i<prem;i++)h+='<span></span>';
+    var info=CPS.du&&CPS.au?decompteCP(CPS.du,CPS.au):null;
+    for(var j=1;j<=nb;j++){var dd=new Date(an,mo,j,12),iso=isoJ(dd),we=dd.getDay()===0||dd.getDay()===6,fe=ferieCal(dd),st='',lab='';
+      var fin=CPS.au||CPS.du,dans=CPS.du&&iso>=CPS.du&&iso<=fin;
+      if(iso===CPS.du||iso===CPS.au){st='background:#d84315;color:#fff;border-color:#d84315;font-weight:bold';lab=iso===CPS.du?'1er jour':'dernier';}
+      else if(dans&&(dd.getDay()===0||fe)){st='background:repeating-linear-gradient(45deg,#fff,#fff 4px,#fbe3d9 4px,#fbe3d9 8px);color:#b0896f;border-color:#f5b49b';lab=fe?'férié':'';}
+      else if(dans){st='background:#fbd3c3;color:#8a2c0b;border-color:#f5b49b';}
+      else if(info&&info.sam.indexOf(iso)>=0){st='background:#fbd3c3;color:#8a2c0b;border:1px dashed #d84315';lab='compté';}
+      h+='<button type="button" class="cj'+(we&&!st?' we':'')+(fe&&!st?' fe':'')+'" data-j="'+iso+'" style="'+st+'">'+j+(lab?'<small style="display:block;font-size:9px;line-height:1">'+lab+'</small>':'')+'</button>';}
+    h+='</div><div class="csum" style="max-width:none">';
+    if(info){var r=info.reprise;h+='<b>Du '+JS_FR[dIso(CPS.du).getDay()]+' '+jfr(CPS.du)+' au '+JS_FR[dIso(CPS.au).getDay()]+' '+jfr(CPS.au)+' : '+info.n+' jour'+(info.n>1?'s':'')+' ouvrable'+(info.n>1?'s':'')+'</b><br><span style="color:#777">Reprise le '+JS_FR[dIso(r).getDay()]+' '+jfr(r)+
+      (info.sam.length?' : le samedi '+info.sam.map(jfr).join(', ')+' est compté':'')+'. Les dimanches et jours fériés ne comptent pas.</span> <a href="#" id="cpEff" style="color:#d84315">Effacer</a>';}
+    else if(CPS.du)h+='1er jour : '+jfr(CPS.du)+'. Cliquez maintenant sur le dernier jour. <a href="#" id="cpEff" style="color:#d84315">Effacer</a>';
+    h+='</div>'+(CPS.msg?'<div style="color:#c62828;font-weight:bold;font-size:13px;margin-top:6px">'+CPS.msg+'</div>':'');$('cpCal').innerHTML=h;
+    $('cpPrec').onclick=function(){CPS.mois=new Date(an,mo-1,1);dessinerCal();};
+    $('cpSuiv').onclick=function(){CPS.mois=new Date(an,mo+1,1);dessinerCal();};
+    if($('cpEff'))$('cpEff').onclick=function(e){e.preventDefault();CPS.du=CPS.au='';CPS.msg='';dessinerCal();};
+    [].forEach.call($('cpCal').querySelectorAll('.cj'),function(b){b.onclick=function(){var j=b.getAttribute('data-j'),dj=dIso(j);
+      if(dj.getDay()===0||ferieCal(dj)){CPS.msg='Un congé ne peut ni commencer ni se terminer un dimanche ou un jour férié.';dessinerCal();return;}
+      CPS.msg='';
+      if(!CPS.du||CPS.au){CPS.du=j;CPS.au='';}else if(j<CPS.du){CPS.au=CPS.du;CPS.du=j;}else CPS.au=j;
+      $('erreurSoc').textContent='';dessinerCal();};});
+  }
+  function dessinerHisto(){
+    var l=caisseListe(),h='<div class="ht">Vos congés transmis au cabinet</div>';
+    if(!l.length)h+='<div class="hl" style="color:#777">Aucun congé pour le moment.</div>';
+    l.forEach(function(x){var n=x.jours||decompteCP(x.du,x.au).n;
+      h+='<div class="hl"><div><b>'+esc(x.sal)+'</b><div class="qd">Du '+jfr(x.du)+' au '+jfr(x.au)+' · '+esc(n)+' jours ouvrables</div></div>'+
+      (x.faite?'<span class="stt fait">✔ Demande faite à la caisse le '+esc(x.faite)+'</span>':'<div style="text-align:right"><span class="stt enc">⏳ Demande en cours par le cabinet</span><div style="margin-top:6px;font-size:13px">'+
+        (CPS.annul===x.ref?'Annuler ce congé ? <a href="#" data-r="'+esc(x.ref)+'" class="cpOui" style="color:#c62828;font-weight:bold">Oui</a> · <a href="#" class="cpNon" style="color:#555">Non</a>':'<a href="#" data-r="'+esc(x.ref)+'" class="cpAnn" style="color:#c62828">Annuler</a>')+'</div></div>')+'</div>';});
+    $('cpHisto').innerHTML=h;
+    [].forEach.call(document.querySelectorAll('.cpAnn'),function(a){a.onclick=function(e){e.preventDefault();CPS.annul=a.getAttribute('data-r');dessinerHisto();};});
+    [].forEach.call(document.querySelectorAll('.cpNon'),function(a){a.onclick=function(e){e.preventDefault();CPS.annul='';dessinerHisto();};});
+    [].forEach.call(document.querySelectorAll('.cpOui'),function(a){a.onclick=function(e){e.preventDefault();var ref=a.getAttribute('data-r');a.textContent='Annulation…';
+      poster(avecId({rubrique:'caisse',quoi:'annuler',ref:ref})).then(function(){
+        CP_LISTE=CP_LISTE.filter(function(x){return x.ref!==ref;});CPS.annul='';dessinerHisto();
+        $('erreurSoc').innerHTML='<span style="color:#2e6b3a;font-weight:bold">✓ Le congé a été annulé.</span>';
+      }).catch(function(er){CPS.annul='';dessinerHisto();afficherEchec($('erreurSoc'),er,(er&&er.message)||'L’annulation a échoué. Merci de réessayer.');});};});
+  }
   function tuilesSoc(d,sal){
     document.body.classList.add('fsoc');
     var h='',cdds=d.cdd||[];
@@ -1512,9 +1621,10 @@
     }
     function tu(v,ic,t,so,go){return '<a class="stu" href="'+lienVue(v)+'"><div class="sin">'+ic+'<div class="sh">'+t+'</div><div class="sb">'+so+'</div></div><div class="sgo">'+go+'</div></a>';}
     var proches=cdds.filter(function(x){var j=joursAvant(x.fin);return j>=0&&j<=15;});
-    h+='<div class="sgrille">'+tu('embauche','<span class="sic sicl" style="--bg:#e3f1e5;--fg:#2e6b3a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M16 19h6"/><path d="M19 16v6"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4"/></svg></span>','Embauche','Un nouveau salarié ? Transmettez ses informations.','✓ Déclarer');
+    h+='<div class="sgrille'+(sal&&caisseActive(d)?' g5':'')+'">'+tu('embauche','<span class="sic sicl" style="--bg:#e3f1e5;--fg:#2e6b3a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M16 19h6"/><path d="M19 16v6"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4"/></svg></span>','Embauche','Un nouveau salarié ? Transmettez ses informations.','✓ Déclarer');
     if(sal||cdds.length)h+=tu('cdd','<span class="sic sicl" style="--bg:#e3eef8;--fg:#1f5f9e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/><path d="M11 15h1"/><path d="M12 15v3"/></svg></span>','Fin de CDD',proches.length?'<span style="color:#c0392b;font-weight:bold">⚠ '+proches.length+' CDD se termine'+(proches.length>1?'nt':'')+' bientôt</span>':cdds.length?cdds.length+' CDD en cours.':'Aucun CDD en cours.','✓ Choisir');
     if(sal){h+=tu('arret','<span class="sic sicl" style="--bg:#f3e6f6;--fg:#7a3e8e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h-1a2 2 0 0 0 -2 2v3.5a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1"/><path d="M8 15a6 6 0 1 0 12 0v-3"/><path d="M11 3v2"/><path d="M6 3v2"/><path d="M18 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/></svg></span>','Arrêt de travail','Maladie, accident, prolongation…','✓ Déposer');h+=tu('depart','<span class="sic sicl" style="--bg:#ececea;--fg:#555555"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4"/><path d="M16 19h6"/></svg></span>','Départ','Démission, rupture, licenciement…','✓ Signaler');}
+    if(sal&&caisseActive(d)){var nce=((d.caisseCP&&d.caisseCP.liste)||[]).filter(function(x){return !x.faite;}).length;h+=tu('caisse','<span class="sic sicl" style="--bg:#fdf1dc;--fg:#a8650a">'+ICO_CP+'</span>','Caisse de congés payés',nce?'<span style="color:#a8650a;font-weight:bold">⏳ '+nce+' demande'+(nce>1?'s':'')+' en cours par le cabinet</span>':'Indiquez les congés de vos salariés.','✓ Saisir');}
     h+='</div><a class="sautre" href="'+lienVue('autre')+'"><span class="sic sicl" style="--bg:#e6eef0;--fg:#1f5e6b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/><path d="M9 9l1 0"/><path d="M9 13l6 0"/><path d="M9 17l6 0"/></svg></span>Autre document social (mutuelle, médecine du travail…)<span class="sgo2">✓ Déposer</span></a>';
     $('blocsSoc').innerHTML=h;szones=[];
     if($('spaie'))$('spaie').onclick=function(e){if(e.target.closest('#p_rien,a'))return;location.href=lienVue('paie');};
@@ -1781,6 +1891,14 @@
       var k=/accident/i.test(a.type)?'at':/matern|patern/i.test(a.type)?'mat':'maladie';
       f.v[k]={du:isoDe(a.du),au:isoDe(a.au)};f.depose=a.depose;f.valide=true;
     });
+    // Congés saisis dans la tuile « Caisse de congés payés » : repris sur la fiche de paie du mois (16/12/2026)
+    if(caisseActive(d)){var mp=String(d.paieMois||moisPaie()).split(' '),mi=MOIS_FR.indexOf(mp[0]),ya=+mp[1];
+      if(mi>=0)((d.caisseCP&&d.caisseCP.liste)||[]).forEach(function(x){var jours=[],t=dIso(x.du),fin=dIso(x.au);
+        while(t<=fin){if(t.getMonth()===mi&&t.getFullYear()===ya)jours.push(isoJ(t));t.setDate(t.getDate()+1);}
+        if(!jours.length)return;var nm=String(x.sal).split(' '),f=trouver(nm.slice(1).join(' '),nm[0])||nouvelleFiche(nm.slice(1).join(' '),nm[0]);
+        var o={};((f.v.conges&&f.v.conges.j)||[]).concat(jours).forEach(function(j){o[j]=1;});var per=periodesDe(o);
+        f.v.conges={du:per[0].du,au:per[0].au,j:Object.keys(o).sort()};if(per.length>1)f.v.conges.p=per;f.valide=true;
+        f.info='Congé repris de la tuile « Caisse de congés payés ».';});}
     var pe=d.paieEnvoi;
     if(pe&&pe.fiches)pe.fiches.forEach(function(x){var f=trouver(x.prenom,x.nom)||nouvelleFiche(x.prenom,x.nom);for(var k in x.v)f.v[k]=x.v[k];f.com=x.com||'';f.repris='';f.comModif=!!f.com;f.rien=!!x.rien;f.valide=true;});
     if(pe&&pe.info)$('p_info').value=String(pe.info).split('\n').filter(function(l){return l.indexOf('Congés fractionnés – ')!==0;}).join('\n').trim();
