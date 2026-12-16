@@ -81,14 +81,16 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1f24;color:#fff;padding:10px 16px;border-radius:10px;z-index:40;max-width:90vw}
 /* étagère (paysage) */
 #bac{position:fixed;inset:0;z-index:25;background:linear-gradient(#3b2a1d,#24180f);color:#fff;display:flex;flex-direction:column;overflow:hidden}
-#flow{flex:1;display:flex;align-items:flex-end;gap:2px;overflow-x:auto;overflow-y:hidden;padding:56px 24px 0;scrollbar-width:none;background:linear-gradient(90deg,#00000055,transparent 6%,transparent 94%,#00000055)}
+#flow{flex:1;display:flex;align-items:flex-end;gap:2px;overflow-x:auto;overflow-y:hidden;padding:56px 0 0;touch-action:pan-x;scrollbar-width:none;background:linear-gradient(90deg,#00000055,transparent 6%,transparent 94%,#00000055)}
 #flow::-webkit-scrollbar{display:none}
-.sp{flex:none;border:0;padding:6px 0;border-radius:2px 2px 0 0;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;transform-origin:50% 100%;transform:translateY(var(--up,0)) rotate(var(--tilt,0deg));transition:transform .35s cubic-bezier(.3,1.6,.5,1);box-shadow:inset 2px 0 0 #ffffff30,inset -2px 0 0 #0000004d}
+#flow::before,#flow::after{content:'';flex:none;width:calc(100vw - 40px);align-self:stretch}
+.sp{flex:none;border:0;padding:6px 0;border-radius:2px 2px 0 0;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;transform-origin:50% 100%;transform:translateY(var(--up,0)) rotate(calc(var(--tilt,0deg) + var(--lean,0deg)));transition:transform .3s cubic-bezier(.3,1.6,.5,1);animation:in .5s cubic-bezier(.3,1.4,.5,1) backwards;animation-delay:calc(var(--k,0)*25ms);box-shadow:inset 2px 0 0 #ffffff30,inset -2px 0 0 #0000004d}
 .sp.c{width:30px;height:62%;background:var(--sp)}
 .sp.v{width:20px;height:92%;background:var(--sp)}
 .sp span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;font-size:13px;font-weight:600;line-height:1;text-shadow:0 1px 1px #0008}
 .sp.v span{font-size:11px}
 .sp.on{--up:-22px}
+@keyframes in{from{transform:translateY(110%) rotate(-8deg);opacity:0}}
 #plank{height:22px;background:linear-gradient(#8a5a35,#5a3a20);box-shadow:0 -2px 6px #0007;flex:none}
 #cap{position:absolute;top:8px;left:12px;right:110px;color:#e9dccd;font-size:14px}
 #bacX{position:absolute;top:8px;right:12px;z-index:3;background:#fff2;color:#fff;border:0;border-radius:22px;min-height:44px;padding:0 16px;font-weight:600}
@@ -357,10 +359,11 @@ const flow=$('flow');
 function bacOpen(auto){
   if(!shown.length){if(!auto)toast('Aucun disque à feuilleter.');return}
   bacOn=true;bacAuto=auto;
-  flow.innerHTML=shown.map((d,i)=>`<button class="sp ${d.format==='Vinyle'?'v':'c'}" data-i="${i}" style="${spStyle(d)}"><span>${esc(d.artiste||'')}${d.artiste&&d.titre?' – ':''}${esc(d.titre||'')}</span></button>`).join('');
+  flow.innerHTML=shown.map((d,i)=>`<button class="sp ${d.format==='Vinyle'?'v':'c'}" data-i="${i}" style="${spStyle(d)};--k:${Math.min(i,30)}"><span>${esc(d.artiste||'')}${d.artiste&&d.titre?' – ':''}${esc(d.titre||'')}</span></button>`).join('');
   $('cap').textContent=shown.length+' disque'+(shown.length>1?'s':'')+' · touchez une tranche pour sortir le disque';
   $('pull').classList.add('hide');
-  $('bac').classList.remove('hide');document.body.style.overflow='hidden';flow.scrollLeft=0;
+  $('bac').classList.remove('hide');document.body.style.overflow='hidden';
+  requestAnimationFrame(()=>{flow.scrollLeft=innerWidth-64;lastX=flow.scrollLeft});
   colorize();
 }
 /* couleur de la tranche = couleur de la pochette */
@@ -406,10 +409,28 @@ function pullOut(i){
 let lastX=0,decay=0;
 flow.addEventListener('scroll',()=>{
   const v=flow.scrollLeft-lastX;lastX=flow.scrollLeft;
-  const t=Math.max(-16,Math.min(16,-v*0.5));
+  const t=Math.max(-28,Math.min(28,-v*0.9));
   flow.style.setProperty('--tilt',t.toFixed(1)+'deg');
   clearTimeout(decay);decay=setTimeout(()=>flow.style.setProperty('--tilt','0deg'),90);
 },{passive:true});
+/* le doigt fait pencher les disques qu'il frôle */
+let leaned=[];
+function lean(x){
+  for(const el of leaned)el.style.removeProperty('--lean');leaned=[];
+  for(const el of flow.children){
+    const r=el.getBoundingClientRect();if(r.right<x-90||r.left>x+90)continue;
+    const d=(r.left+r.width/2-x)/90,a=Math.max(-1,Math.min(1,d));
+    const deg=Math.sign(a)*(1-Math.abs(a))*22;
+    el.style.setProperty('--lean',deg.toFixed(1)+'deg');leaned.push(el);
+  }
+}
+const unlean=()=>{for(const el of leaned)el.style.removeProperty('--lean');leaned=[]};
+flow.addEventListener('touchstart',e=>lean(e.touches[0].clientX),{passive:true});
+flow.addEventListener('touchmove',e=>lean(e.touches[0].clientX),{passive:true});
+flow.addEventListener('touchend',unlean,{passive:true});
+flow.addEventListener('touchcancel',unlean,{passive:true});
+flow.addEventListener('mousemove',e=>lean(e.clientX));
+flow.addEventListener('mouseleave',unlean);
 flow.onclick=e=>{const b=e.target.closest('.sp');if(b)pullOut(+b.dataset.i)};
 $('pull').onclick=e=>{if(e.target===$('pull')){$('pull').classList.add('hide');flow.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on'))}};
 $('pullE').onclick=()=>{$('ov').style.zIndex=30;open(shown[pick])};
