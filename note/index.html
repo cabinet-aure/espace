@@ -100,10 +100,10 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 .fin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
 .fin.turn{animation:turn 1s cubic-bezier(.25,1.2,.5,1) backwards}
 @keyframes turn{0%{transform:translateX(-60%) rotateY(-90deg) scale(.5)}60%{transform:rotateY(12deg)}}
-.fin.back{transform:rotateY(180deg)}
-.fin>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px;overflow:hidden}
+.fin .verso{display:none}.fin.back .verso{display:flex}.fin.back>.cov{display:none}
+.fin>div{position:absolute;inset:0;border-radius:4px;overflow:hidden}
 .fin .cov{width:100%;height:100%}
-.verso{transform:rotateY(180deg);background:#1d1f24;color:#e8e8e4;padding:10px 12px;font-size:13px;line-height:1.35;display:flex;flex-direction:column;gap:2px;overflow-y:auto!important;overscroll-behavior:contain}
+.verso{background:#1d1f24;color:#e8e8e4;padding:10px 12px;font-size:13px;line-height:1.35;display:flex;flex-direction:column;gap:2px;overflow-y:auto!important;overscroll-behavior:contain}
 .trk{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-top:1px solid #ffffff1a;color:#e8e8e4;text-align:start;padding:7px 0;font-size:13px;min-height:36px}
 .trk i{flex:none;width:26px;height:26px;border-radius:50%;background:#e0312b;display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff}
 .trk.on{color:#fff;font-weight:600}.trk.on i{background:#fff;color:#e0312b}
@@ -147,7 +147,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <div id="empty" class="empty hide"><b>Aucun disque pour l'instant</b>Touchez « Scanner » et visez le code-barres au dos du CD ou du vinyle.</div>
 </main>
 <footer>
-  <span>Collection gardée sur ce téléphone · version 9</span>
+  <span>Collection gardée sur ce téléphone · version 10</span>
   <button class="btn" id="exp">Sauvegarder</button>
   <button class="btn" id="impB">Restaurer</button>
   <input type="file" id="imp" accept=".json,application/json" class="hide">
@@ -419,7 +419,7 @@ function pullOut(i){
   $('pullCov').innerHTML=cover(d);
   $('verso').innerHTML=`<b>${esc(d.titre||'Sans titre')}</b><span>${esc(d.artiste||'')}</span>`+[['Format',d.format],['Année',d.annee],['Label',d.label],['Genre',d.genre],['Notes',d.notes]].filter(x=>x[1]).map(x=>`<span>${x[0]} : ${esc(x[1])}</span>`).join('')+(d.ean?`<small>${esc(d.ean)}</small>`:'')+'<div id="trks"><small>Chargement des extraits…</small></div>';
   loadTracks(d);
-  flipped=false;const f=$('fin');f.classList.remove('back','turn');f.style.transform='rotateY(0deg)';
+  flipped=false;flipping=false;const f=$('fin');f.classList.remove('back','turn');f.style.transform='';
   setTimeout(()=>{if(f.animate)f.animate([{transform:'translateX(-60%) rotateY(-90deg) scale(.5)',opacity:.3},{transform:'rotateY(14deg) scale(1.02)',opacity:1,offset:.6},{transform:'rotateY(0deg) scale(1)'}],{duration:900,easing:'cubic-bezier(.25,1,.5,1)'})},190);$('pullT').textContent=d.titre||'Sans titre';
   $('pullA').textContent=[d.artiste,d.annee,d.format,d.label].filter(Boolean).join(' · ');
   setTimeout(()=>$('pull').classList.remove('hide'),180);
@@ -457,14 +457,15 @@ flow.onclick=e=>{
   if(best)pullOut(+best.dataset.i);
 };
 $('pull').onclick=e=>{if(e.target===$('pull')){stopPlay();$('pull').classList.add('hide');flow.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on'))}};
-let flipped=false;
-function setFlip(to,anim){
-  const f=$('fin');f.classList.remove('turn','back');
-  const a=flipped?180:0,b=to?180:0;flipped=to;
-  f.style.transform=`rotateY(${b}deg)`;
-  if(anim&&f.animate)f.animate([{transform:`rotateY(${a}deg) scale(1)`},{transform:`rotateY(${(a+b)/2}deg) scale(.88)`,offset:.5},{transform:`rotateY(${b}deg) scale(1)`}],{duration:650,easing:'ease-in-out'});
+let flipped=false,flipping=false;
+function setFlip(to){
+  const f=$('fin');if(flipping)return;flipped=to;
+  if(!f.animate){f.classList.toggle('back',to);return}
+  flipping=true;f.classList.remove('turn');
+  const a=f.animate([{transform:'rotateY(0deg) scale(1)'},{transform:'rotateY(90deg) scale(.9)'}],{duration:280,easing:'ease-in'});
+  a.onfinish=()=>{f.classList.toggle('back',to);const b=f.animate([{transform:'rotateY(-90deg) scale(.9)'},{transform:'rotateY(0deg) scale(1)'}],{duration:320,easing:'ease-out'});b.onfinish=()=>{flipping=false}};
 }
-$('flip').onclick=e=>{e.stopPropagation();const t=e.target.closest('.trk');if(t){play(t);return}if(e.target.closest('#trks')&&flipped)return;setFlip(!flipped,true)};
+$('flip').onclick=e=>{e.stopPropagation();const t=e.target.closest('.trk');if(t){play(t);return}if(e.target.closest('#trks')&&flipped)return;setFlip(!flipped)};
 /* extraits Deezer (30 s) */
 const audio=new Audio();audio.preload='none';let playing=null;
 audio.onended=()=>{const n=playing?.nextElementSibling;stopPlay();if(n?.classList.contains('trk'))play(n)};
