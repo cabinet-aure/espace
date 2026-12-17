@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#17120a">
+<title>Mon rucher</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#17120a;--card:#241c10;--line:#3a2e1a;--ink:#fbf3e4;--soft:#b9a888;--miel:#f5a623;--vert:#6fcf7f;--rouge:#ff6b4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,Roboto,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hide{display:none!important}
+main{max-width:640px;margin:0 auto;padding:18px 16px 60px}
+h1{margin:4px 0 2px;font-size:32px;letter-spacing:-.02em}
+.sous{color:var(--soft);margin:0 0 18px;font-size:15px}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.gros{display:block;width:100%;min-height:92px;border:0;border-radius:20px;background:var(--miel);color:#231600;font-size:24px;font-weight:800;margin:6px 0 22px;box-shadow:0 6px 24px #f5a62333}
+.ruche{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;width:100%;text-align:left;display:block}
+.ruche h2{margin:0 0 4px;font-size:21px;display:flex;justify-content:space-between;gap:10px}
+.ruche h2 span{color:var(--soft);font-size:14px;font-weight:500}
+.ligne{color:var(--soft);font-size:15px;margin:2px 0}
+.ligne b{color:var(--ink);font-weight:600}
+.puces{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.puce{background:#3a2a10;color:#ffd58a;border-radius:20px;padding:2px 10px;font-size:14px}
+.puce.ok{background:#1f3a24;color:#9fe8ab}.puce.ko{background:#45201a;color:#ffab98}
+.bas{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.bas .btn{flex:1}
+/* écran visite */
+#visite{position:fixed;inset:0;background:var(--bg);overflow:auto}
+#visite main{padding-top:14px}
+.etat{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--line)}
+.micro{width:64px;height:64px;border-radius:50%;background:#3a2e1a;flex:none;display:grid;place-items:center;font-size:30px}
+.micro.on{background:var(--vert);animation:pouls 1.6s infinite}
+.micro.parle{background:var(--miel)}
+@keyframes pouls{0%{box-shadow:0 0 0 0 #6fcf7f88}70%{box-shadow:0 0 0 18px #6fcf7f00}100%{box-shadow:0 0 0 0 #6fcf7f00}}
+.etat b{display:block;font-size:20px}
+.etat small{color:var(--soft);font-size:15px}
+#courante{font-size:44px;font-weight:800;text-align:center;margin:18px 0 6px;color:var(--miel)}
+#direct{min-height:28px;text-align:center;color:var(--soft);font-style:italic;margin-bottom:14px}
+.note{border-left:4px solid var(--miel);background:var(--card);border-radius:0 12px 12px 0;padding:8px 12px;margin:8px 0}
+.note .q{font-size:13px;color:var(--soft)}
+.aide{color:var(--soft);font-size:15px;background:var(--card);border-radius:14px;padding:12px 14px;margin-top:18px}
+.aide b{color:var(--ink)}
+.saisie{display:flex;gap:8px;margin-top:14px}
+.saisie input{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#0f0b05;padding:0 12px}
+/* historique */
+.visite{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.visite h3{margin:0 0 4px;font-size:17px;display:flex;justify-content:space-between}
+.visite p{margin:4px 0;color:var(--soft);font-size:15px}
+.x{background:none;border:0;color:var(--soft);font-size:15px;padding:0 4px}
+.retour{background:none;border:0;color:var(--miel);font-weight:700;padding:6px 0;font-size:17px}
+#nomR{background:none;border:0;border-bottom:1px dashed var(--line);font-size:28px;font-weight:800;width:100%;padding:2px 0;margin:6px 0 4px}
+.err{background:#45201a;color:#ffd2c7;border-radius:12px;padding:12px 14px;margin:12px 0}
+</style>
+</head>
+<body>
+
+<!-- ACCUEIL -->
+<main id="accueil">
+  <h1>🐝 Mon rucher</h1>
+  <p class="sous" id="resume"></p>
+  <button class="gros" id="go">🎙 Commencer la visite</button>
+  <div id="liste"></div>
+  <div class="bas">
+    <button class="btn" id="sauve">Sauvegarder</button>
+    <button class="btn" id="restaure">Restaurer</button>
+    <input type="file" id="fic" accept=".json,application/json" class="hide">
+  </div>
+</main>
+
+<!-- HISTORIQUE D'UNE RUCHE -->
+<main id="histo" class="hide">
+  <button class="retour" id="retour">‹ Retour</button>
+  <input id="nomR" aria-label="Nom de la ruche">
+  <p class="sous">Touchez le nom pour le changer.</p>
+  <div id="visites"></div>
+</main>
+
+<!-- VISITE EN COURS -->
+<section id="visite" class="hide">
+<main>
+  <div class="etat">
+    <div class="micro" id="micro">🎙</div>
+    <div><b id="etatT">Démarrage…</b><small id="etatS">Posez le téléphone, vous pouvez mettre vos gants.</small></div>
+  </div>
+  <div id="err" class="err hide"></div>
+  <div id="courante">Rucher</div>
+  <div id="direct"></div>
+  <div id="notes"></div>
+  <div class="aide">
+    Dites par exemple : <b>« ruche 2, reine vue, beau couvain, un candy posé »</b>.<br>
+    <b>« ruche 1 »</b>, <b>« ruche 3 »</b> : changer de ruche ·
+    <b>« annule »</b> : effacer la dernière phrase ·
+    <b>« relis »</b> : réentendre la ruche ·
+    <b>« fin de visite »</b> : enregistrer et terminer.
+  </div>
+  <div class="saisie">
+    <input id="txt" placeholder="Ou écrire ici…" autocomplete="off">
+    <button class="btn" id="ok">OK</button>
+  </div>
+  <div class="bas"><button class="btn" id="fin">Terminer la visite</button></div>
+</main>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const CLE='rucher-v1',CLE_EN_COURS='rucher-visite-en-cours';
+let D=charger();
+function charger(){
+  try{const d=JSON.parse(localStorage.getItem(CLE));if(d&&d.ruches)return d}catch(e){}
+  return {ruches:[{n:1,nom:'Ruche 1'},{n:2,nom:'Ruche 2'},{n:3,nom:'Ruche 3'}],visites:[]};
+}
+function enregistrer(){try{localStorage.setItem(CLE,JSON.stringify(D))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtDate=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+const nomRuche=n=>n===0?'Rucher':((D.ruches.find(r=>r.n===n)||{}).nom||'Ruche '+n);
+function joursDepuis(t){const j=Math.floor((Date.now()-t)/864e5);return j===0?"aujourd'hui":j===1?'hier':'il y a '+j+' jours'}
+
+/* ---------- Analyse des phrases dictées ---------- */
+const NB={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,quinze:15,vingt:20,demi:.5};
+const sansAcc=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
+const nombre=w=>{if(w==null)return null;w=w.replace(',','.');return isNaN(+w)?(NB[w]??null):+w};
+const NUM='(\\d+(?:[.,]\\d+)?|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|quinze|vingt|demi)';
+
+function analyser(p){
+  const n=sansAcc(p),t={};let m;
+  // Reine
+  if(/(pas|jamais|non) (de |la |vu (la )?)?reine|reine (pas|non|absente|introuvable)|orphelin/.test(n))t.reine='non vue';
+  else if(/reine (vue|presente|trouvee|ok)|vu (la )?reine|(la )?reine est la/.test(n))t.reine='vue';
+  if(/(pas d|aucun|sans) ?oeufs?/.test(n))t.oeufs='non';
+  else if(/oeufs?|ponte/.test(n))t.oeufs='oui';
+  if(/cellules? royales?|essaim|essaimage/.test(n))t.alerte=(n.match(/cellules? royales?|essaimage|essaim/)||[''])[0];
+  // Couvain
+  if(/couvain/.test(n)){m=p.toLowerCase().replace(/[’']/g,' ').match(/(?:([\p{L}]+) )?couvain(?: ([\p{L}]+(?: [\p{L}]+)?))?/u);
+    const STOP=/^(et|ruche|reine|calme|douce|agressive|nerveuse|candy|sirop|traitement|hausse|hausses|cadres?|oeufs?|œufs?|miel|recolte|récolte|mais|avec|la|les|des|pas|il|elle|j|on)$/;
+    let apres=[];for(const w of (m[2]||'').split(' ')){if(!w||STOP.test(w))break;apres.push(w)}
+    let v=[m[1]&&!/^(de|le|du|un|et|du|pas|sans|le)$/.test(m[1])?m[1]:'',apres.join(' ')].join(' ').trim();
+    t.couvain=v||'noté'}
+  // Humeur
+  if(/calme|douce|tranquille|sage/.test(n))t.humeur='calme';
+  if(/agressi|nerveu|piqu|mechant|excite/.test(n))t.humeur='agressive';
+  // Force
+  if((m=n.match(new RegExp(NUM+' cadres?'))))t.cadres=nombre(m[1]);
+  if(/forte|populeuse|pleine/.test(n))t.force='forte';
+  if(/faible|petite colonie|peu d abeilles/.test(n))t.force='faible';
+  if(/morte|vide|plus d abeilles/.test(n)&&!/pas morte/.test(n))t.force='morte ?';
+  // Nourrissement
+  if(/candy|sirop|nourri|apifonda|pain de sucre|fondant/.test(n)){
+    const quoi=/sirop/.test(n)?'sirop':'candy';
+    m=n.match(new RegExp(NUM+' ?(kilos?|kg|litres?|l|pains?|plaques?|paquets?|blocs?)?'));
+    let q='';if(m&&!/cadre/.test(n.slice(m.index,m.index+20))){const v=nombre(m[1]);if(v!=null)q=String(v).replace('.',',')+(m[2]?' '+m[2].replace(/^kg$/,'kg').replace(/^l$/,'L'):'')}
+    t.nourri=(q?q+(/[a-z]$/.test(q)?' de ':' '):'')+quoi}
+  // Traitement
+  if(/traite|varroa|oxalique|formique|apivar|apiguard|apibioxal|varromed|thymol|apilife|bandelette|lanieres?/.test(n)){
+    m=n.match(/apivar|apiguard|apibioxal|varromed|thymol|apilife|acide oxalique|oxalique|acide formique|formique|bandelettes?|lanieres?/);
+    t.traitement=m?m[0]:'oui'}
+  if(/varroa/.test(n)&&(m=n.match(new RegExp(NUM+' varroas?'))))t.varroa=nombre(m[1]);
+  // Hausses
+  if((m=n.match(new RegExp('(?:'+NUM+' )?hausses? (posee|posees|mise|mises|ajoutee|ajoutees|rajoutee|retiree|retirees|enlevee|enlevees|recoltee|recoltees|otee)'))) ){
+    const k=nombre(m[1])||1;t.hausse=(/retir|enlev|recolt|otee/.test(m[2])?'-':'+')+k}
+  else if((m=n.match(/(pose|mis|ajoute|rajoute|retire|enleve)\w* (?:(\w+) )?hausses?/))){const k=nombre(m[2])||1;t.hausse=(/retir|enlev/.test(m[1])?'-':'+')+k}
+  // Récolte
+  if(/recolt|miel|extrait|extraction/.test(n)&&(m=n.match(new RegExp(NUM+' ?(kilos?|kg)'))))t.recolte=nombre(m[1]);
+  // Commandes
+  if(/^(fin|termine|terminer|arret|stop)( de| la| de la)? visite/.test(n)||/fin de (la )?visite/.test(n))t.cmd='fin';
+  else if(/^(annule|annuler|efface|effacer|supprime)\b/.test(n))t.cmd='annule';
+  else if(/^(relis|relire|repete|repeter|resume)\b/.test(n))t.cmd='relis';
+  return t;
+}
+// découpe « ruche 2 ... ruche 3 ... »
+function decouper(p){
+  const re=/ruche (?:num[ée]ro |n° ?)?(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/gi,out=[];let m,last=0,cur=null;
+  while((m=re.exec(p))){const avant=p.slice(last,m.index).replace(/^[\s,.:;-]+|[\s,.:;-]+$/g,'');if(avant)out.push({r:cur,txt:avant});cur=nombre(m[1].toLowerCase());last=re.lastIndex}
+  const fin=p.slice(last).replace(/^[\s,.:;-]+|[\s,.:;-]+$/g,'');
+  if(fin||cur!=null)out.push({r:cur,txt:fin});
+  return out;
+}
+function libelles(t){
+  const L=[];
+  if(t.reine)L.push(['Reine '+t.reine,t.reine==='vue'?'ok':'ko']);
+  if(t.oeufs)L.push([t.oeufs==='oui'?'Œufs vus':'Pas d’œufs',t.oeufs==='oui'?'ok':'ko']);
+  if(t.couvain)L.push(['Couvain '+t.couvain]);
+  if(t.cadres!=null)L.push([t.cadres+' cadres']);
+  if(t.force)L.push(['Colonie '+t.force,t.force==='forte'?'ok':'ko']);
+  if(t.humeur)L.push([t.humeur==='calme'?'Calme':'Agressive',t.humeur==='calme'?'ok':'ko']);
+  if(t.alerte)L.push(['⚠ '+t.alerte,'ko']);
+  if(t.nourri)L.push(['Nourri : '+t.nourri]);
+  if(t.traitement)L.push(['Traitement : '+t.traitement]);
+  if(t.varroa!=null)L.push([t.varroa+' varroas']);
+  if(t.hausse)L.push([(t.hausse[0]==='+'?'Hausse posée':'Hausse retirée')+(Math.abs(+t.hausse)>1?' ×'+Math.abs(+t.hausse):'')]);
+  if(t.recolte!=null)L.push(['Récolte '+String(t.recolte).replace('.',',')+' kg','ok']);
+  return L;
+}
+const puces=t=>libelles(t).map(([l,c])=>`<span class="puce ${c||''}">${esc(l)}</span>`).join('');
+
+/* ---------- Visite en cours ---------- */
+let V=null,courante=0,ecoute=false,rec=null,parle=false,verrou=null,relance=null;
+function sauverEnCours(){try{localStorage.setItem(CLE_EN_COURS,JSON.stringify({V,courante}))}catch(e){}}
+function ajouterPhrase(r,txt){
+  const t=analyser(txt);
+  if(t.cmd)return t.cmd;
+  if(!txt.trim())return null;
+  V.notes.push({r,txt:txt.trim(),t,h:Date.now()});sauverEnCours();afficherNotes();
+  return t;
+}
+function traiter(phrase){
+  const parts=decouper(phrase);let dire=[];
+  for(const p of parts){
+    if(p.r!=null){courante=p.r;$('courante').textContent=nomRuche(courante);sauverEnCours()}
+    const c=analyserCmd(p.txt);
+    if(c==='fin'){finVisite();return}
+    if(c==='annule'){const x=V.notes.pop();sauverEnCours();afficherNotes();dire.push(x?'Dernière phrase effacée.':'Rien à effacer.');continue}
+    if(c==='relis'){dire.push(relire(courante));continue}
+    if(!p.txt){dire.push(nomRuche(courante)+'.');continue}
+    const t=ajouterPhrase(courante,p.txt);
+    const L=libelles(t).map(x=>x[0]);
+    dire.push(nomRuche(courante)+' : '+(L.length?L.join(', '):'noté')+'.');
+  }
+  if(dire.length)parler(dire.join(' '));
+}
+const analyserCmd=txt=>analyser(txt).cmd;
+function cumul(r){const t={};V.notes.filter(x=>x.r===r).forEach(x=>Object.assign(t,x.t));return t}
+function relire(r){
+  const L=libelles(cumul(r)).map(x=>x[0]);
+  const autres=V.notes.filter(x=>x.r===r).length;
+  return nomRuche(r)+' : '+(L.length?L.join(', '):autres?autres+' phrase'+(autres>1?'s':'')+' notée'+(autres>1?'s':''):'rien de noté')+'.';
+}
+function afficherNotes(){
+  $('notes').innerHTML=V.notes.slice().reverse().map(x=>`<div class="note"><div class="q">${esc(nomRuche(x.r))} · ${new Date(x.h).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>${esc(x.txt)}<div class="puces">${puces(x.t)}</div></div>`).join('');
+}
+function etat(cls,t,s){$('micro').className='micro '+cls;$('etatT').textContent=t;if(s!=null)$('etatS').textContent=s}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function demarrerEcoute(){
+  if(!SR){$('err').textContent="Ce téléphone ne permet pas la dictée dans cette page. Ouvrez-la avec Google Chrome.";$('err').classList.remove('hide');etat('','Dictée indisponible','Vous pouvez écrire en bas.');return}
+  ecoute=true;lancerRec();
+}
+function lancerRec(){
+  if(!ecoute||parle)return;
+  try{rec&&rec.abort()}catch(e){}
+  rec=new SR();rec.lang='fr-FR';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+  rec.onstart=()=>etat('on','J’écoute…','Parlez normalement, à moins d’un mètre du téléphone.');
+  rec.onresult=e=>{
+    let prov='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const r=e.results[i];
+      if(r.isFinal){$('direct').textContent='';traiter(r[0].transcript)}else prov+=r[0].transcript;
+    }
+    if(prov)$('direct').textContent=prov;
+  };
+  rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){ecoute=false;$('err').textContent="Le micro est refusé. Autorisez le micro pour cette page (cadenas à gauche de l’adresse), puis relancez la visite.";$('err').classList.remove('hide');etat('','Micro refusé','')}
+    else if(e.error==='network'){etat('','Pas de réseau','Je réessaie…')}
+  };
+  rec.onend=()=>{if(ecoute&&!parle){clearTimeout(relance);relance=setTimeout(lancerRec,250)}};
+  try{rec.start()}catch(e){clearTimeout(relance);relance=setTimeout(lancerRec,800)}
+}
+let voix=null;
+function choisirVoix(){const v=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));voix=v.find(x=>/fr-FR/i.test(x.lang))||v[0]||null}
+if('speechSynthesis' in window){choisirVoix();speechSynthesis.onvoiceschanged=choisirVoix}
+function parler(txt,apres){
+  if(!('speechSynthesis' in window)){apres&&apres();return}
+  parle=true;try{rec&&rec.abort()}catch(e){}
+  etat('parle','Je relis…',null);
+  const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';if(voix)u.voice=voix;u.rate=1.05;
+  const suite=()=>{if(!parle)return;parle=false;apres?apres():lancerRec()};
+  u.onend=suite;u.onerror=suite;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+  setTimeout(suite,Math.max(4000,txt.length*110)); // sécurité si la fin n'est pas signalée
+}
+async function garderEcran(){try{if('wakeLock' in navigator)verrou=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&V){garderEcran();if(ecoute&&!parle)lancerRec()}});
+
+function commencer(reprise){
+  if(!reprise){V={id:Date.now(),debut:Date.now(),notes:[]};courante=0}
+  sauverEnCours();
+  $('accueil').classList.add('hide');$('histo').classList.add('hide');$('visite').classList.remove('hide');
+  $('courante').textContent=nomRuche(courante);$('err').classList.add('hide');afficherNotes();
+  garderEcran();
+  parler(reprise?'Visite reprise. '+nomRuche(courante)+'.':'Visite commencée. Dites le numéro de la ruche.',demarrerEcoute);
+}
+function finVisite(){
+  ecoute=false;clearTimeout(relance);try{rec&&rec.abort()}catch(e){}
+  const vues=[...new Set(V.notes.map(x=>x.r))].filter(r=>r>0);
+  if(V.notes.length){V.fin=Date.now();D.visites.push(V);enregistrer()}
+  try{localStorage.removeItem(CLE_EN_COURS)}catch(e){}
+  const msg=V.notes.length?'Visite enregistrée'+(vues.length?' pour '+(vues.length===1?'la ':'les ')+vues.map(r=>nomRuche(r).toLowerCase()).join(', ').replace(/, ([^,]*)$/,' et $1'):'')+'. Bonne journée.':'Visite terminée, rien n’a été noté.';
+  V=null;
+  parler(msg,()=>{});
+  try{verrou&&verrou.release()}catch(e){}verrou=null;
+  $('visite').classList.add('hide');$('accueil').classList.remove('hide');accueil();
+}
+$('go').onclick=()=>commencer(false);
+$('fin').onclick=finVisite;
+$('ok').onclick=()=>{const v=$('txt').value.trim();if(v&&V){$('txt').value='';traiter(v)}};
+$('txt').onkeydown=e=>{if(e.key==='Enter')$('ok').click()};
+
+/* ---------- Accueil ---------- */
+function notesRuche(n){
+  return D.visites.flatMap(v=>v.notes.filter(x=>x.r===n).map(x=>({...x,v})));
+}
+function accueil(){
+  const an=new Date().getFullYear();
+  let tot=0;D.visites.forEach(v=>v.notes.forEach(x=>{if(x.t.recolte&&new Date(x.h).getFullYear()===an)tot+=x.t.recolte}));
+  const der=D.visites.length?D.visites[D.visites.length-1].debut:null;
+  $('resume').textContent=(der?'Dernière visite '+joursDepuis(der):'Aucune visite pour l’instant')+(tot?' · '+String(tot).replace('.',',')+' kg de miel en '+an:'');
+  $('liste').innerHTML=D.ruches.map(r=>{
+    const N=notesRuche(r.n),cum={};N.forEach(x=>Object.assign(cum,x.t));
+    const dv=N.length?N[N.length-1].h:null;
+    const tr=N.filter(x=>x.t.traitement).pop(),nr=N.filter(x=>x.t.nourri).pop(),re=N.filter(x=>x.t.reine).pop();
+    const h=N.reduce((s,x)=>s+(x.t.hausse?+x.t.hausse:0),0);
+    const kg=N.filter(x=>x.t.recolte&&new Date(x.h).getFullYear()===an).reduce((s,x)=>s+x.t.recolte,0);
+    return `<button class="ruche" data-n="${r.n}"><h2>${esc(r.nom)}<span>${dv?joursDepuis(dv):'pas encore visitée'}</span></h2>
+      ${re?`<p class="ligne">Reine : <b>${esc(re.t.reine)}</b> (${joursDepuis(re.h)})</p>`:''}
+      ${nr?`<p class="ligne">Nourrie : <b>${esc(nr.t.nourri)}</b> (${joursDepuis(nr.h)})</p>`:''}
+      ${tr?`<p class="ligne">Traitement : <b>${esc(tr.t.traitement)}</b> (${joursDepuis(tr.h)})</p>`:''}
+      ${h>0?`<p class="ligne">Hausses en place : <b>${h}</b></p>`:''}
+      ${kg?`<p class="ligne">Récolte ${an} : <b>${String(kg).replace('.',',')} kg</b></p>`:''}
+    </button>`}).join('');
+  document.querySelectorAll('.ruche').forEach(b=>b.onclick=()=>histo(+b.dataset.n));
+}
+
+/* ---------- Historique ---------- */
+let rH=null;
+function histo(n){
+  rH=n;$('accueil').classList.add('hide');$('histo').classList.remove('hide');window.scrollTo(0,0);
+  $('nomR').value=nomRuche(n);
+  const vs=D.visites.filter(v=>v.notes.some(x=>x.r===n||x.r===0)).slice().reverse();
+  $('visites').innerHTML=vs.length?vs.map(v=>{
+    const N=v.notes.filter(x=>x.r===n),G=v.notes.filter(x=>x.r===0);
+    if(!N.length)return '';
+    const cum={};N.forEach(x=>Object.assign(cum,x.t));
+    return `<div class="visite"><h3>${fmtDate(v.debut)}<button class="x" data-sup="${v.id}" title="Supprimer cette visite">Supprimer</button></h3>
+      <div class="puces">${puces(cum)}</div>
+      ${N.map(x=>`<p>« ${esc(x.txt)} »</p>`).join('')}
+      ${G.length?`<p><i>Rucher : ${G.map(x=>esc(x.txt)).join(' · ')}</i></p>`:''}
+    </div>`}).join('')||'<p class="sous">Pas encore de visite pour cette ruche.</p>':'<p class="sous">Pas encore de visite pour cette ruche.</p>';
+  document.querySelectorAll('[data-sup]').forEach(b=>b.onclick=()=>{
+    if(!confirm('Supprimer les notes de cette ruche pour cette visite ?'))return;
+    const v=D.visites.find(x=>x.id===+b.dataset.sup);v.notes=v.notes.filter(x=>x.r!==n);
+    if(!v.notes.length)D.visites=D.visites.filter(x=>x!==v);enregistrer();histo(n)});
+}
+$('nomR').onchange=()=>{const r=D.ruches.find(x=>x.n===rH);const v=$('nomR').value.trim();if(r&&v){r.nom=v;enregistrer()}};
+$('retour').onclick=()=>{$('histo').classList.add('hide');$('accueil').classList.remove('hide');accueil()};
+
+/* ---------- Sauvegarde ---------- */
+$('sauve').onclick=()=>{
+  const b=new Blob([JSON.stringify(D,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rucher-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+};
+$('restaure').onclick=()=>$('fic').click();
+$('fic').onchange=async e=>{
+  try{const d=JSON.parse(await e.target.files[0].text());if(!d.ruches||!d.visites)throw 0;
+    if(confirm('Remplacer les données actuelles par cette sauvegarde ?')){D=d;enregistrer();accueil()}}
+  catch(x){alert('Ce fichier n’est pas une sauvegarde du rucher.')}
+  e.target.value='';
+};
+
+/* ---------- Démarrage ---------- */
+accueil();
+try{const e=JSON.parse(localStorage.getItem(CLE_EN_COURS));if(e&&e.V&&e.V.notes){V=e.V;courante=e.courante||0;
+  $('go').textContent='🎙 Reprendre la visite en cours';$('go').onclick=()=>{$('go').onclick=()=>commencer(false);$('go').textContent='🎙 Commencer la visite';commencer(true)}}}catch(x){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
