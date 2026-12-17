@@ -96,21 +96,27 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-inline-end:6px}
 @keyframes s{to{transform:rotate(360deg)}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1f24;color:#fff;padding:10px 16px;border-radius:10px;z-index:40;max-width:90vw}
-/* étagère (paysage) */
-#bac{position:fixed;inset:0;z-index:25;background:linear-gradient(#3b2a1d,#24180f);color:#fff;display:flex;flex-direction:column;overflow:hidden}
-#flow{flex:1;display:flex;align-items:flex-end;gap:2px;overflow-x:auto;overflow-y:hidden;padding:46px 0 0;touch-action:pan-x;scrollbar-width:none;background:linear-gradient(90deg,#00000055,transparent 6%,transparent 94%,#00000055)}
-#flow::-webkit-scrollbar{display:none}
-#flow::before,#flow::after{content:'';flex:none;width:calc(100vw - 40px);align-self:stretch}
-.sp{flex:none;border:0;padding:6px 0;border-radius:2px 2px 0 0;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;transform-origin:50% 100%;transform:translateY(var(--up,0)) rotate(calc(var(--tilt,0deg) + var(--lean,0deg)));transition:transform .3s cubic-bezier(.3,1.6,.5,1);animation:in .5s cubic-bezier(.3,1.4,.5,1) backwards;animation-delay:calc(var(--k,0)*25ms);box-shadow:inset 2px 0 0 #ffffff30,inset -2px 0 0 #0000004d}
-.sp.c{width:26px;height:84%;background:var(--sp)}
-.sp.v{width:16px;height:99%;background:var(--sp)}
-.sp span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;font-size:13px;font-weight:600;line-height:1;text-shadow:0 1px 1px #0008}
-.sp.v span{font-size:11px}
-.sp.on{--up:-22px}
-@keyframes in{from{transform:translateY(110%) rotate(-8deg);opacity:0}}
-#plank{height:22px;background:linear-gradient(#8a5a35,#5a3a20);box-shadow:0 -2px 6px #0007;flex:none}
-#cap{position:absolute;top:8px;left:12px;right:110px;color:#e9dccd;font-size:14px}
-#bacX{position:absolute;top:8px;right:12px;z-index:3;background:#fff2;color:#fff;border:0;border-radius:22px;min-height:44px;padding:0 16px;font-weight:600}
+/* carrousel 3D */
+#bac{position:fixed;inset:0;z-index:25;background:radial-gradient(ellipse at 50% 38%,#26262e,#0b0b0d 72%);color:#fff;overflow:hidden}
+#stage{position:absolute;inset:0;perspective:1200px;perspective-origin:50% 40%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage.drag{cursor:grabbing}
+#ring{position:absolute;left:50%;top:44%;width:0;height:0;transform-style:preserve-3d}
+.it{position:absolute;width:var(--w);height:var(--w);left:calc(var(--w)/-2);top:calc(var(--w)/-2);transform-style:preserve-3d;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fl{position:absolute;inset:0;animation:flo 3.6s ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+@keyframes flo{from{transform:translateY(-3%)}to{transform:translateY(3%)}}
+.sl{position:absolute;inset:0;border-radius:6px;overflow:hidden;z-index:2;box-shadow:0 20px 40px #000a}
+.sl .cov{width:100%;height:100%;border-radius:0}
+.rec{position:absolute;top:3%;left:3%;width:94%;height:94%;border-radius:50%;z-index:1;transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.rec.v{background:radial-gradient(circle,var(--lab) 0 17%,#0a0a0a 17.5% 19%,#1c1c1c 19.5%,#2a2a2a 30%,#141414 31%,#262626 48%,#111 49%,#222 60%,#0b0b0b 61% 70%,#000 71%)}
+.rec.c{background:radial-gradient(circle,transparent 0 6%,#8e939c 6.5% 14%,#cfd3da 14.5% 16%,transparent 16.5%),conic-gradient(#e8ebef,#fafbfc,#aeb5c0,#f0f2f5,#c3c9d2,#e8ebef)}
+.it.mid .rec{transform:translateX(42%) rotate(40deg)}
+.shd{position:absolute;left:10%;right:10%;bottom:-22%;height:12%;border-radius:50%;background:radial-gradient(closest-side,#000c,transparent);animation:shd 3.6s ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+@keyframes shd{from{transform:scale(.8);opacity:.5}to{transform:scale(1.05);opacity:.9}}
+#cap{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;padding:0 20px;pointer-events:none}
+#capT{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#capA{color:#a9a9b2;font-size:14px}
+#bacN{position:absolute;top:14px;left:16px;color:#8b8b92;font-size:13px}
+#bacX{position:absolute;top:8px;right:12px;z-index:3;background:#ffffff1a;color:#fff;border:0;border-radius:22px;min-height:44px;padding:0 16px;font-weight:600}
 #pull{position:absolute;inset:0;z-index:4;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px}
 #pullC{background:var(--bg);color:var(--ink);border-radius:14px;padding:14px;display:flex;gap:16px;align-items:center;max-width:620px;width:100%;max-height:100%}
 #pullC .flip{width:min(72vh,46vw);flex:none;aspect-ratio:1;perspective:900px;cursor:pointer}
@@ -164,13 +170,13 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 <nav id="bnav">
   <button class="on" id="navC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>Collection</button>
   <button id="scanBtn"><span class="rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></span>Scanner</button>
-  <button id="feuil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3v16H5zM10 4h3v16h-3zM15.5 5l2.8-.8 3.2 15.4-2.8.6z"/></svg>Étagère</button>
+  <button id="feuil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>Carrousel</button>
 </nav>
 <div id="menu" class="hide"><div id="menuS">
   <button id="manBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter à la main</button>
   <button id="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Sauvegarder la collection</button>
   <button id="impB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Restaurer une sauvegarde</button>
-  <p>Collection gardée sur ce téléphone · version 14</p>
+  <p>Collection gardée sur ce téléphone · version 15</p>
   <input type="file" id="imp" accept=".json,application/json" class="hide">
 </div></div>
 
@@ -220,11 +226,11 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
  </form>
 </div>
 <div id="toast" class="hide"></div>
-<div id="bac" class="hide" aria-label="Étagère de disques">
-  <div id="cap"></div>
+<div id="bac" class="hide" aria-label="Carrousel de disques">
+  <div id="stage"><div id="ring"></div></div>
+  <span id="bacN"></span>
   <button id="bacX">Fermer</button>
-  <div id="flow"></div>
-  <div id="plank"></div>
+  <div id="cap"><span id="capT"></span><span id="capA"></span></div>
   <div id="pull" class="hide"><div id="pullC"><div class="flip" id="flip"><div class="fin" id="fin"><div class="cov" id="pullCov"></div><div class="verso" id="verso"></div></div></div><div><h3 id="pullT"></h3><p id="pullA"></p><p style="font-size:14px;margin-top:-6px">Touchez la pochette pour retourner le disque et écouter des extraits.</p><button class="btn main" id="pullE">Voir la fiche</button></div></div></div>
 </div>
 
@@ -396,24 +402,84 @@ $('imp').onchange=async e=>{
   try{const j=JSON.parse(await f.text());const L=(j.disques||[]).filter(d=>d&&d.id);for(const d of L)await put(d);await load();toast(L.length+' disques restaurés.')}catch(err){toast('Fichier de sauvegarde illisible.')}
 };
 
-/* ---------- étagère ---------- */
+/* ---------- carrousel 3D ---------- */
 let bacOn=false,bacAuto=false,pick=-1;
-const flow=$('flow');
+const ring=$('ring'),stage=$('stage');
+let pos=0,target=0,raf=0,nodes=new Map(),W=200,R=500,midI=-1;
+const STEP=24,WIN=5;
+function geom(){
+  W=Math.round(Math.min(innerHeight*(innerWidth>innerHeight?.5:.34),innerWidth*(innerWidth>innerHeight?.3:.56)));
+  R=W*1.18/(2*Math.sin(STEP*Math.PI/360));
+  $('bac').style.setProperty('--w',W+'px');
+  ring.style.transform=`translateZ(${-R}px)`;
+}
+function node(i){
+  let el=nodes.get(i);if(el)return el;
+  const d=shown[i],v=d.format==='Vinyle';
+  el=document.createElement('div');el.className='it';el.dataset.i=i;
+  el.style.setProperty('--dl',(-(i*0.7)%3.6).toFixed(2)+'s');
+  el.innerHTML=`<div class="fl"><div class="rec ${v?'v':'c'}" style="--lab:${d.cc||`hsl(${hue(d.artiste||d.titre||'')} 60% 45%)`}"></div><div class="sl"><div class="cov">${cover(d)}</div></div></div><div class="shd"></div>`;
+  ring.appendChild(el);nodes.set(i,el);return el;
+}
+function draw(){
+  const n=shown.length,c=Math.round(pos);
+  for(const [i,el] of nodes)if(Math.abs(i-pos)>WIN+.5){el.remove();nodes.delete(i)}
+  for(let i=Math.max(0,c-WIN);i<=Math.min(n-1,c+WIN);i++){
+    const el=node(i),o=i-pos,a=o*STEP;
+    el.style.transform=`rotateY(${a}deg) translateZ(${R}px)`;
+    el.style.opacity=Math.max(0,1-Math.max(0,Math.abs(o)-3)*.5);
+    el.style.zIndex=100-Math.round(Math.abs(o)*10);
+  }
+  const k=Math.max(0,Math.min(n-1,c));
+  if(k!==midI){
+    nodes.get(midI)?.classList.remove('mid');midI=k;
+    const d=shown[k];$('capT').textContent=d.titre||'Sans titre';$('capA').textContent=[d.artiste,d.annee,d.format].filter(Boolean).join(' · ');$('bacN').textContent=(k+1)+' / '+n;
+  }
+  nodes.get(midI)?.classList.toggle('mid',Math.abs(pos-midI)<.15);
+}
+function run(){
+  raf=0;const d=target-pos;
+  if(Math.abs(d)<.0015){pos=target;draw();return}
+  pos+=d*.14;draw();raf=requestAnimationFrame(run);
+}
+const go=t=>{target=Math.max(0,Math.min(shown.length-1,t));if(!raf)raf=requestAnimationFrame(run)};
 function bacOpen(auto){
-  if(!shown.length){if(!auto)toast('Aucun disque à feuilleter.');return}
+  if(!shown.length){if(!auto)toast('Aucun disque à afficher.');return}
   bacOn=true;bacAuto=auto;
-  flow.innerHTML=shown.map((d,i)=>`<button class="sp ${d.format==='Vinyle'?'v':'c'}" data-i="${i}" style="${spStyle(d)};--k:${Math.min(i,30)}"><span>${esc(d.artiste||'')}${d.artiste&&d.titre?' – ':''}${esc(d.titre||'')}</span></button>`).join('');
-  $('cap').textContent=shown.length+' disque'+(shown.length>1?'s':'')+' · touchez une tranche pour sortir le disque';
+  for(const el of nodes.values())el.remove();nodes.clear();midI=-1;
   $('pull').classList.add('hide');
   $('bac').classList.remove('hide');document.body.style.overflow='hidden';
-  requestAnimationFrame(()=>{flow.scrollLeft=innerWidth-64;lastX=flow.scrollLeft});
-  colorize();
+  geom();pos=Math.min(3,shown.length-1);target=0;draw();go(0);
 }
-/* couleur de la tranche = couleur de la pochette */
-function spStyle(d){
-  if(d.sp)return `--sp:${d.sp.bg};color:${d.sp.fg}`;
-  return `--sp:hsl(${hue(d.artiste||d.titre||'')} ${d.format==='Vinyle'?35:55}% ${d.format==='Vinyle'?24:34}%)`;
+function bacClose(){stopPlay();bacOn=false;cancelAnimationFrame(raf);raf=0;$('bac').classList.add('hide');for(const el of nodes.values())el.remove();nodes.clear();if($('ov').classList.contains('hide'))document.body.style.overflow=''}
+/* glisser au doigt, avec élan */
+let drag=null;
+stage.addEventListener('pointerdown',e=>{
+  drag={x:e.clientX,p:pos,t:performance.now(),moved:false,vx:0,lx:e.clientX,lt:performance.now()};
+  try{stage.setPointerCapture(e.pointerId)}catch(x){}
+  cancelAnimationFrame(raf);raf=0;stage.classList.add('drag');
+});
+stage.addEventListener('pointermove',e=>{
+  if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6)drag.moved=true;
+  const now=performance.now();drag.vx=(e.clientX-drag.lx)/Math.max(1,now-drag.lt);drag.lx=e.clientX;drag.lt=now;
+  let p=drag.p-dx/(W*.75);const n=shown.length-1;
+  if(p<0)p=p*.3;if(p>n)p=n+(p-n)*.3;
+  pos=target=p;draw();
+});
+function endDrag(e){
+  if(!drag)return;stage.classList.remove('drag');const dr=drag;drag=null;
+  if(!dr.moved){
+    const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.it');
+    if(el){const i=+el.dataset.i;if(i===midI&&Math.abs(pos-i)<.2)pullOut(i);else go(i)}
+    else go(Math.round(pos));
+    return;
+  }
+  go(Math.round(pos-dr.vx*220/(W*.75)));
 }
+stage.addEventListener('pointerup',endDrag);
+stage.addEventListener('pointercancel',endDrag);
+stage.addEventListener('wheel',e=>{e.preventDefault();go(Math.round(target+Math.sign(e.deltaY||e.deltaX)))},{passive:false});
+addEventListener('resize',()=>{if(bacOn){geom();draw()}});
 function coverColor(src){return new Promise(res=>{
   if(!okUrl(src))return res(null);
   const im=new Image();im.crossOrigin='anonymous';
@@ -442,22 +508,8 @@ async function colorGrid(){
   }
   gcol=false;
 }
-let coloring=false;
-async function colorize(){
-  if(coloring)return;coloring=true;
-  for(let i=0;i<shown.length&&bacOn;i++){
-    const d=shown[i];if(d.sp||!(d.coverData||d.cover)||d.spTried)continue;
-    const c=await coverColor(d.coverData||d.cover);
-    const nd={...d};if(c){nd.sp={bg:c.bg,fg:c.fg};nd.cc=c.cc}else nd.spTried=1;
-    try{await put(nd)}catch(e){}
-    Object.assign(d,nd);const el=flow.children[i];if(el&&c){el.style.setProperty('--sp',c.bg);el.style.color=c.fg}
-  }
-  coloring=false;
-}
-function bacClose(){stopPlay();bacOn=false;$('bac').classList.add('hide');flow.innerHTML='';if($('ov').classList.contains('hide'))document.body.style.overflow=''}
 function pullOut(i){
   pick=i;const d=shown[i];
-  flow.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on'));flow.children[i]?.classList.add('on');
   $('pullCov').innerHTML=cover(d);
   $('verso').innerHTML=`<b>${esc(d.titre||'Sans titre')}</b><span>${esc(d.artiste||'')}</span>`+[['Format',d.format],['Année',d.annee],['Label',d.label],['Genre',d.genre],['Notes',d.notes]].filter(x=>x[1]).map(x=>`<span>${x[0]} : ${esc(x[1])}</span>`).join('')+(d.ean?`<small>${esc(d.ean)}</small>`:'')+'<div id="trks"><small>Chargement des extraits…</small></div>';
   loadTracks(d);
@@ -466,39 +518,7 @@ function pullOut(i){
   $('pullA').textContent=[d.artiste,d.annee,d.format,d.label].filter(Boolean).join(' · ');
   setTimeout(()=>$('pull').classList.remove('hide'),180);
 }
-let lastX=0,decay=0;
-flow.addEventListener('scroll',()=>{
-  const v=flow.scrollLeft-lastX;lastX=flow.scrollLeft;
-  const t=Math.max(-28,Math.min(28,-v*0.9));
-  flow.style.setProperty('--tilt',t.toFixed(1)+'deg');
-  clearTimeout(decay);decay=setTimeout(()=>flow.style.setProperty('--tilt','0deg'),90);
-},{passive:true});
-/* le doigt fait pencher les disques qu'il frôle */
-let leaned=[];
-function lean(x){
-  for(const el of leaned)el.style.removeProperty('--lean');leaned=[];
-  for(const el of flow.children){
-    const r=el.getBoundingClientRect();if(r.right<x-90||r.left>x+90)continue;
-    const d=(r.left+r.width/2-x)/90,a=Math.max(-1,Math.min(1,d));
-    const deg=Math.sign(a)*(1-Math.abs(a))*22;
-    el.style.setProperty('--lean',deg.toFixed(1)+'deg');leaned.push(el);
-  }
-}
-const unlean=()=>{for(const el of leaned)el.style.removeProperty('--lean');leaned=[]};
-let tx0=0,moving=false;
-flow.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX;moving=false},{passive:true});
-flow.addEventListener('touchmove',e=>{const x=e.touches[0].clientX;if(!moving&&Math.abs(x-tx0)<12)return;moving=true;lean(x)},{passive:true});
-flow.addEventListener('touchend',unlean,{passive:true});
-flow.addEventListener('touchcancel',unlean,{passive:true});
-flow.addEventListener('mousemove',e=>lean(e.clientX));
-flow.addEventListener('mouseleave',unlean);
-flow.onclick=e=>{
-  unlean();
-  let best=null,bd=40;
-  for(const el of flow.children){const r=el.getBoundingClientRect();const d=Math.abs(r.left+r.width/2-e.clientX);if(d<bd){bd=d;best=el}}
-  if(best)pullOut(+best.dataset.i);
-};
-$('pull').onclick=e=>{if(e.target===$('pull')){stopPlay();$('pull').classList.add('hide');flow.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on'))}};
+$('pull').onclick=e=>{if(e.target===$('pull')){stopPlay();$('pull').classList.add('hide')}};
 let flipped=false,flipping=false;
 function setFlip(to){
   const f=$('fin');if(flipping)return;flipped=to;
@@ -546,7 +566,7 @@ async function loadTracks(d,bid='trks',ok=()=>shown[pick]===d){
 $('pullE').onclick=()=>{stopPlay();$('ov').style.zIndex=30;open(shown[pick])};
 $('feuil').onclick=()=>bacOpen(false);
 $('bacX').onclick=bacClose;
-addEventListener('keydown',e=>{if(e.key==='Escape'&&bacOn&&$('ov').classList.contains('hide')){if(!$('pull').classList.contains('hide'))$('pull').classList.add('hide');else bacClose()}});
+addEventListener('keydown',e=>{if(!bacOn||!$('ov').classList.contains('hide'))return;if(e.key==='Escape'){if(!$('pull').classList.contains('hide'))$('pull').classList.add('hide');else bacClose()}if(e.key==='ArrowRight')go(Math.round(target)+1);if(e.key==='ArrowLeft')go(Math.round(target)-1)});
 const land=matchMedia('(orientation: landscape) and (max-height: 700px)');
 const onTurn=()=>{if(!$('scan').classList.contains('hide')||!$('ov').classList.contains('hide'))return;if(land.matches&&!bacOn)bacOpen(true);else if(!land.matches&&bacOn&&bacAuto)bacClose()};
 land.addEventListener?.('change',onTurn);
