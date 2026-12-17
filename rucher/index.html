@@ -4,68 +4,140 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#17120a">
+<meta name="theme-color" content="#5fb2ea">
 <title>Mon rucher</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{color-scheme:dark;--bg:#17120a;--card:#241c10;--line:#3a2e1a;--ink:#fbf3e4;--soft:#b9a888;--miel:#f5a623;--vert:#6fcf7f;--rouge:#ff6b4a}
+@font-face{font-family:Nunito;font-weight:400;src:url(nunito-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Nunito;font-weight:600;src:url(nunito-600.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Nunito;font-weight:700;src:url(nunito-700.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Nunito;font-weight:800;src:url(nunito-800.woff2) format('woff2');font-display:swap}
+:root{--card:rgba(255,253,247,.86);--line:#e8dcc4;--ink:#3d2a14;--soft:#7d6a52;--miel:#f4b740;--vert:#5cb46a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,Roboto,sans-serif}
+body{margin:0;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;background:#dff1fb;min-height:100vh}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .hide{display:none!important}
-main{max-width:640px;margin:0 auto;padding:18px 16px 60px}
-h1{margin:4px 0 2px;font-size:32px;letter-spacing:-.02em}
-.sous{color:var(--soft);margin:0 0 18px;font-size:15px}
-.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
-.gros{display:block;width:100%;min-height:92px;border:0;border-radius:20px;background:var(--miel);color:#231600;font-size:24px;font-weight:800;margin:6px 0 22px;box-shadow:0 6px 24px #f5a62333}
-.ruche{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;width:100%;text-align:left;display:block}
-.ruche h2{margin:0 0 4px;font-size:21px;display:flex;justify-content:space-between;gap:10px}
-.ruche h2 span{color:var(--soft);font-size:14px;font-weight:500}
-.ligne{color:var(--soft);font-size:15px;margin:2px 0}
-.ligne b{color:var(--ink);font-weight:600}
+#decor{position:fixed;inset:0;z-index:0;background:linear-gradient(#5fb2ea 0%,#9fd3f3 45%,#dff1fb 75%);overflow:hidden;pointer-events:none;transition:background 1.5s}
+#decor .soleil{position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,#fff9dc 0 22%,#ffe37a 30%,rgba(255,220,110,.55) 42%,rgba(255,230,150,.18) 60%,rgba(255,240,190,0) 72%);animation:respire 6s ease-in-out infinite alternate}
+@keyframes respire{to{transform:scale(1.08)}}
+#decor .nuage{position:absolute;width:170px;opacity:.95;animation:derive linear infinite;filter:drop-shadow(0 6px 8px rgba(80,120,160,.15))}
+@keyframes derive{from{transform:translateX(-220px)}to{transform:translateX(110vw)}}
+#decor .collines{position:absolute;left:0;right:0;bottom:0;width:100%;height:120px}
+#decor .lune{position:absolute;right:30px;top:30px;width:70px;display:none;filter:drop-shadow(0 0 18px rgba(255,245,200,.7))}
+#etoiles,#precip{position:absolute;inset:0}
+.etoile{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#fff;animation:scint 2.5s infinite alternate}
+@keyframes scint{from{opacity:.15}to{opacity:.95}}
+.goutte{position:absolute;top:-20px;width:1.6px;height:20px;border-radius:2px;background:linear-gradient(transparent,#e8f4ff);opacity:.8;animation:tombe linear infinite}
+@keyframes tombe{to{transform:translate(-25px,110vh)}}
+.flocon{position:absolute;top:-20px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:neige linear infinite}
+@keyframes neige{0%{transform:translate(0,0)}25%{transform:translate(18px,27vh)}50%{transform:translate(-10px,55vh)}75%{transform:translate(14px,82vh)}100%{transform:translate(0,110vh)}}
+#eclair{position:absolute;inset:0;background:#fff;opacity:0}
+.orage #eclair{animation:eclair 7s infinite}
+@keyframes eclair{0%,92%,96%,100%{opacity:0}93%,95%{opacity:.55}}
+.tige{transform-box:fill-box;transform-origin:bottom center;animation:vent 3.5s ease-in-out infinite alternate}
+@keyframes vent{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:22px 16px 130px}
+h1{margin:6px 0 0;font-size:38px;font-weight:800;color:#fff;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(30,70,110,.35)}
+#meteo{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.35);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.6);border-radius:30px;padding:2px 12px;font-weight:700;font-size:16px;margin-left:6px;vertical-align:middle;text-shadow:none;color:#fff}
+.sous{color:#fff;margin:2px 0 18px;font-size:16px;font-weight:600;text-shadow:0 1px 6px rgba(30,70,110,.35)}
+.carte,.ruche,.etat,.note,.aide,.visite{background:var(--card);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.8);box-shadow:0 8px 24px rgba(40,70,100,.14)}
+.btn{min-height:50px;padding:0 18px;border-radius:16px;background:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(40,70,100,.14);font-weight:700}
+.gros{display:block;width:100%;min-height:86px;border:0;border-radius:24px;background:linear-gradient(#ffd36b,#f2a91c);color:#4a2c06;font-size:24px;font-weight:800;margin:6px 0 22px;box-shadow:0 10px 26px rgba(200,130,10,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn:active,.gros:active,.ruche:active{transform:scale(.98)}
+.ruche{border-radius:22px;padding:12px 16px;margin-bottom:14px;width:100%;text-align:left;display:flex;align-items:center;gap:14px}
+.ruche .txt{flex:1}
+.dessin{width:86px;flex:none;align-self:flex-end;overflow:visible}
+.ruche h2{margin:0 0 4px;font-size:22px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ruche h2 span{color:var(--soft);font-size:14px;font-weight:600}
+.ligne{color:var(--soft);font-size:15.5px;margin:2px 0}
+.ligne b{color:var(--ink);font-weight:700}
 .puces{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.puce{background:#3a2a10;color:#ffd58a;border-radius:20px;padding:2px 10px;font-size:14px}
-.puce.ok{background:#1f3a24;color:#9fe8ab}.puce.ko{background:#45201a;color:#ffab98}
-.bas{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.puce{background:#fdf0cf;color:#7a5410;border-radius:20px;padding:1px 10px;font-size:14px;font-weight:700}
+.puce.ok{background:#dcf3df;color:#2e6b37}.puce.ko{background:#fde0d8;color:#8a3a26}
+.bas{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
 .bas .btn{flex:1}
-/* écran visite */
-#visite{position:fixed;inset:0;background:var(--bg);overflow:auto}
+#visite{position:fixed;inset:0;overflow:auto;z-index:2}
 #visite main{padding-top:14px}
-.etat{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--line)}
-.micro{width:64px;height:64px;border-radius:50%;background:#3a2e1a;flex:none;display:grid;place-items:center;font-size:30px}
+.etat{display:flex;align-items:center;gap:14px;border-radius:22px;padding:14px}
+.micro{width:64px;height:64px;border-radius:50%;background:#efe6d4;flex:none;display:grid;place-items:center;font-size:30px}
 .micro.on{background:var(--vert);animation:pouls 1.6s infinite}
 .micro.parle{background:var(--miel)}
-@keyframes pouls{0%{box-shadow:0 0 0 0 #6fcf7f88}70%{box-shadow:0 0 0 18px #6fcf7f00}100%{box-shadow:0 0 0 0 #6fcf7f00}}
-.etat b{display:block;font-size:20px}
+@keyframes pouls{0%{box-shadow:0 0 0 0 #5cb46a99}70%{box-shadow:0 0 0 18px #5cb46a00}100%{box-shadow:0 0 0 0 #5cb46a00}}
+.etat b{display:block;font-size:21px}
 .etat small{color:var(--soft);font-size:15px}
-#courante{font-size:44px;font-weight:800;text-align:center;margin:18px 0 6px;color:var(--miel)}
-#direct{min-height:28px;text-align:center;color:var(--soft);font-style:italic;margin-bottom:14px}
-.note{border-left:4px solid var(--miel);background:var(--card);border-radius:0 12px 12px 0;padding:8px 12px;margin:8px 0}
-.note .q{font-size:13px;color:var(--soft)}
-.aide{color:var(--soft);font-size:15px;background:var(--card);border-radius:14px;padding:12px 14px;margin-top:18px}
+#courante{font-size:50px;font-weight:800;text-align:center;margin:16px 0 4px;color:#fff;text-shadow:0 2px 14px rgba(30,70,110,.4)}
+#direct{min-height:28px;text-align:center;color:#fff;font-style:italic;margin-bottom:14px;text-shadow:0 1px 6px rgba(30,70,110,.4)}
+.note{border-radius:18px;padding:8px 14px;margin:10px 0}
+.note .q{font-size:13px;color:var(--soft);font-weight:700}
+.aide{color:var(--soft);font-size:15px;border-radius:18px;padding:12px 14px;margin-top:18px}
 .aide b{color:var(--ink)}
-.saisie{display:flex;gap:8px;margin-top:14px}
-.saisie input{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#0f0b05;padding:0 12px}
-/* historique */
-.visite{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.saisie{display:flex;gap:10px;margin-top:16px}
+.saisie input{flex:1;min-height:50px;border-radius:16px;background:rgba(255,255,255,.9);border:1px solid #fff;padding:0 12px;box-shadow:0 6px 16px rgba(40,70,100,.12)}
+.visite{border-radius:18px;padding:12px 14px;margin:12px 0}
 .visite h3{margin:0 0 4px;font-size:17px;display:flex;justify-content:space-between}
 .visite p{margin:4px 0;color:var(--soft);font-size:15px}
-.x{background:none;border:0;color:var(--soft);font-size:15px;padding:0 4px}
-.retour{background:none;border:0;color:var(--miel);font-weight:700;padding:6px 0;font-size:17px}
-#nomR{background:none;border:0;border-bottom:1px dashed var(--line);font-size:28px;font-weight:800;width:100%;padding:2px 0;margin:6px 0 4px}
-.err{background:#45201a;color:#ffd2c7;border-radius:12px;padding:12px 14px;margin:12px 0}
+.x{background:none;border:0;color:var(--soft);font-size:14px;padding:0 4px;text-decoration:underline}
+.retour{background:rgba(255,255,255,.85);border:0;border-radius:14px;box-shadow:0 6px 16px rgba(40,70,100,.14);color:var(--ink);font-weight:700;padding:6px 14px;font-size:16px}
+#nomR{background:none;border:0;border-bottom:2px dashed rgba(255,255,255,.8);font-size:32px;font-weight:800;width:100%;padding:2px 0;margin:12px 0 4px;color:#fff;text-shadow:0 2px 12px rgba(30,70,110,.35)}
+#histo .sous{margin-bottom:10px}
+.err{background:#fde0d8;border-radius:16px;padding:12px 14px;margin:12px 0}
+#essaim{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.abeille{position:absolute;left:0;top:0;width:20px;height:13px;will-change:transform;filter:drop-shadow(0 3px 2px rgba(40,50,60,.2))}
+.abeille .ai{transform-origin:22px 10px;animation:batt .05s infinite alternate linear}
+@keyframes batt{from{transform:scaleY(1)}to{transform:scaleY(.4)}}
+/* ciels selon la météo */
+.nuageux #decor{background:linear-gradient(#79b5dc,#b9daee 50%,#e6f1f7 78%)}
+.gris #decor{background:linear-gradient(#8c98a3,#b6bfc6 50%,#dde1e4 78%)}
+.gris #decor .soleil,.pluie #decor .soleil,.neige #decor .soleil,.orage #decor .soleil,.nuit #decor .soleil{display:none}
+.gris .nuage path,.pluie .nuage path,.neige .nuage path{fill:#eef0f2}
+.pluie #decor{background:linear-gradient(#66737f,#98a4ae 50%,#c7ced3 78%)}
+.orage #decor{background:linear-gradient(#3c4650,#66717c 50%,#8f99a2 78%)}
+.orage .nuage path{fill:#a3abb3}
+.neige #decor{background:linear-gradient(#a9bccb,#d6e1ea 50%,#f2f6f9 78%)}
+.nuit #decor{background:linear-gradient(#0b1638,#1d2d5e 55%,#34467c 85%)}
+.nuit #decor .lune{display:block}
+.nuit .nuage path{fill:#4e5d88}
+.neige .herbe0{fill:#e9f0f5}.neige .herbe1{fill:#f3f7fa}.neige .herbe2{fill:#fbfdfe}.neige .brin{stroke:#dde6ed}.neige .fleurs{display:none}
+.nuit .herbe0{fill:#24502c}.nuit .herbe1{fill:#2f6236}.nuit .herbe2{fill:#3a7340}
+
+.ruche{position:relative;align-items:center;padding:14px 16px;background:linear-gradient(135deg,rgba(255,251,240,.94),rgba(253,240,210,.9))!important}
+.ruche .dessin{margin:0 4px 0 0;filter:drop-shadow(0 3px 3px rgba(80,60,20,.18))}
+.ruche .txt{align-self:center}
+.neige .ruche{background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(238,243,247,.92))!important}
+.nuit .ruche{background:linear-gradient(135deg,rgba(240,242,250,.94),rgba(226,230,244,.9))!important}
+
+.rappel{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:rgba(255,255,255,.9);border-radius:18px;padding:10px 14px;margin:0 0 12px;box-shadow:0 8px 20px rgba(40,70,100,.14);border-left:6px solid #9cc9f2}
+.rappel.proche{border-left-color:#f4b740}.rappel.urgent{border-left-color:#e25b45;background:#fff1ec}
+.rappel .rq{flex:1 1 200px}.rappel .rq b{display:block;font-size:16px}.rappel .rq span{color:var(--soft);font-size:14px}
+.rappel .rb{display:flex;gap:8px}
+.btn.mini{min-height:40px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.ligne.rl{color:#7a5410}.ligne.rl.urgent{color:#c2412b;font-weight:700}
+.ligne.enplace{color:#5e2d7e}.ligne.enplace b{color:#5e2d7e}
 </style>
 </head>
 <body>
 
 <!-- ACCUEIL -->
+<div id="decor" aria-hidden="true">
+  <div class="soleil"></div>
+  <svg class="nuage" style="top:70px;animation-duration:70s;animation-delay:-20s" viewBox="0 0 150 70"><path d="M24 62 q-20 0 -19 -15 q1 -13 17 -12 q1 -19 24 -20 q16 0 23 11 q9 -12 26 -8 q19 6 16 22 q20 -1 22 13 q0 9 -14 9z" fill="#fff"/></svg>
+  <svg class="nuage" style="top:220px;width:110px;animation-duration:95s;animation-delay:-60s" viewBox="0 0 150 70"><path d="M24 62 q-20 0 -19 -15 q1 -13 17 -12 q1 -19 24 -20 q16 0 23 11 q9 -12 26 -8 q19 6 16 22 q20 -1 22 13 q0 9 -14 9z" fill="#fff"/></svg>
+  <svg class="lune" viewBox="0 0 100 100"><path d="M62 8 A42 42 0 1 0 92 70 A34 34 0 1 1 62 8z" fill="#fff6d0"/></svg>
+  <div id="etoiles"></div>
+  <div id="precip"></div>
+  <svg class="collines" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" id="prairie"></svg>
+  <div id="eclair"></div>
+</div>
+<div id="essaim" aria-hidden="true"></div>
 <main id="accueil">
-  <h1>🐝 Mon rucher</h1>
+  <h1>Mon rucher <span id="meteo" class="hide"></span></h1>
   <p class="sous" id="resume"></p>
   <button class="gros" id="go">🎙 Commencer la visite</button>
+  <div id="rappels"></div>
   <div id="liste"></div>
   <div class="bas">
     <button class="btn" id="sauve">Sauvegarder</button>
@@ -157,9 +229,11 @@ function analyser(p){
     let q='';if(m&&!/cadre/.test(n.slice(m.index,m.index+20))){const v=nombre(m[1]);if(v!=null)q=String(v).replace('.',',')+(m[2]?' '+m[2].replace(/^kg$/,'kg').replace(/^l$/,'L'):'')}
     t.nourri=(q?q+(/[a-z]$/.test(q)?' de ':' '):'')+quoi}
   // Traitement
-  if(/traite|varroa|oxalique|formique|apivar|apiguard|apibioxal|varromed|thymol|apilife|bandelette|lanieres?/.test(n)){
-    m=n.match(/apivar|apiguard|apibioxal|varromed|thymol|apilife|acide oxalique|oxalique|acide formique|formique|bandelettes?|lanieres?/);
-    t.traitement=m?m[0]:'oui'}
+  if(/traite|oxalique|formique|apivar|apistan|bayvarol|apiguard|apibioxal|varromed|thymol|thymovar|apilife|maqs|bandelette|lanieres?/.test(n)){
+    m=n.match(/apivar|apistan|bayvarol|apiguard|apibioxal|varromed|thymovar|apilife var|apilife|thymol|maqs|acide oxalique|oxalique|acide formique|formique/)||n.match(/bandelettes?|lanieres?/);
+    t.traitement=m?m[0]:'oui';
+    if((m=n.match(new RegExp('(?:dans|pendant|pour|retrait a|retrait dans) '+NUM+' (jours?|semaines?|mois)'))))t.duree=Math.round((nombre(m[1])||1)*(/sem/.test(m[2])?7:/mois/.test(m[2])?30:1));}
+  if(/(retir|enlev|ote)\w* (les |la |le )?(lanieres?|bandelettes?|apivar|apistan|bayvarol|traitement|barquettes?|apiguard|maqs|plaquettes?)|(lanieres?|bandelettes?|apivar|apistan|bayvarol|traitement|barquettes?|plaquettes?) (retire|enleve|ote)/.test(n)){t.retrait=true;if(/^(retir|enlev|ote)|(retire|enleve|ote)/.test(n)&&!/(pose|mis|mise|applique)/.test(n))delete t.traitement}
   if(/varroa/.test(n)&&(m=n.match(new RegExp(NUM+' varroas?'))))t.varroa=nombre(m[1]);
   // Hausses
   if((m=n.match(new RegExp('(?:'+NUM+' )?hausses? (posee|posees|mise|mises|ajoutee|ajoutees|rajoutee|retiree|retirees|enlevee|enlevees|recoltee|recoltees|otee)'))) ){
@@ -192,6 +266,7 @@ function libelles(t){
   if(t.alerte)L.push(['⚠ '+t.alerte,'ko']);
   if(t.nourri)L.push(['Nourri : '+t.nourri]);
   if(t.traitement)L.push(['Traitement : '+t.traitement]);
+  if(t.retrait)L.push(['Traitement retiré','ok']);
   if(t.varroa!=null)L.push([t.varroa+' varroas']);
   if(t.hausse)L.push([(t.hausse[0]==='+'?'Hausse posée':'Hausse retirée')+(Math.abs(+t.hausse)>1?' ×'+Math.abs(+t.hausse):'')]);
   if(t.recolte!=null)L.push(['Récolte '+String(t.recolte).replace('.',',')+' kg','ok']);
@@ -221,6 +296,7 @@ function traiter(phrase){
     const t=ajouterPhrase(courante,p.txt);
     const L=libelles(t).map(x=>x[0]);
     dire.push(nomRuche(courante)+' : '+(L.length?L.join(', '):'noté')+'.');
+    if(t.traitement){const q=regleTraitement(t);if(q)dire.push('Rappel : '+q[1].toLowerCase()+' le '+new Date(Date.now()+q[0]*864e5).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'.');}
   }
   if(dire.length)parler(dire.join(' '));
 }
@@ -257,6 +333,7 @@ function lancerRec(){
   rec.onerror=e=>{
     if(e.error==='not-allowed'||e.error==='service-not-allowed'){ecoute=false;$('err').textContent="Le micro est refusé. Autorisez le micro pour cette page (cadenas à gauche de l’adresse), puis relancez la visite.";$('err').classList.remove('hide');etat('','Micro refusé','')}
     else if(e.error==='network'){etat('','Pas de réseau','Je réessaie…')}
+    else if(e.error==='audio-capture'){etat('','Micro occupé','Le micro est pris par une autre appli (appel en cours ?). Raccrochez, je réessaie.')}
   };
   rec.onend=()=>{if(ecoute&&!parle){clearTimeout(relance);relance=setTimeout(lancerRec,250)}};
   try{rec.start()}catch(e){clearTimeout(relance);relance=setTimeout(lancerRec,800)}
@@ -301,11 +378,120 @@ $('fin').onclick=finVisite;
 $('ok').onclick=()=>{const v=$('txt').value.trim();if(v&&V){$('txt').value='';traiter(v)}};
 $('txt').onkeydown=e=>{if(e.key==='Enter')$('ok').click()};
 
+/* ---------- Dessin de ruche (les hausses posées s'empilent) ---------- */
+function dessinRuche(h,n,trt){
+  h=Math.max(0,Math.min(4,h||0));
+  const C=[['#e3b878','#c99a5c','#b07f43'],['#c08850','#a36e3a','#875628'],['#8a5a32','#734626','#5a361b'],['#d6a868','#b98a4c','#9c6f36']][((n||1)-1)%4];
+  const id='g'+n+'_'+h;
+  const veines=(x,yy,w,hh)=>{let v='';for(let k=1;k<4;k++){const yk=yy+hh*k/4;v+=`<path d="M${x+2} ${yk} q${w*.25} ${k%2?-2:2} ${w*.5} 0 t${w*.5-4} 0" stroke="${C[2]}" stroke-width=".9" fill="none" opacity=".55"/>`}return v};let y=4,o='';
+  // toit à deux pentes vu de face (pignon)
+  o+=`<polygon points="50,${y} 97,${y+30} 3,${y+30}" fill="#e2603f" stroke="#6b4a22" stroke-width="1.2" stroke-linejoin="round"/><polygon points="50,${y} 97,${y+30} 91,${y+30} 50,${y+5}" fill="#b8442a"/>`;
+  o+=`<path d="M50 ${y+2} L3 ${y+30}" stroke="#f08a6c" stroke-width="3" stroke-linecap="round"/>`;
+  o+=`<polygon points="50,${y+9} 80,${y+28} 20,${y+28}" fill="#c9502f"/><circle cx="50" cy="${y+20}" r="3.2" fill="#3a2508"/>`;
+  o+=`<rect x="3" y="${y+29}" width="94" height="5" rx="2" fill="#8f3520" stroke="#6b4a22" stroke-width="1"/>`;y+=34;
+  // hausses
+  for(let i=0;i<h;i++){o+=`<rect x="10" y="${y}" width="80" height="18" rx="2" fill="${C[0]}" stroke="#6b4a22" stroke-width="1.2"/>${veines(10,y,80,18)}<rect x="18" y="${y+7}" width="9" height="4" rx="2" fill="${C[2]}"/><rect x="73" y="${y+7}" width="9" height="4" rx="2" fill="${C[2]}"/>`;y+=19}
+  // corps
+  o+=`<defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".55" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[1]}"/></linearGradient></defs>`;
+  o+=`<rect x="10" y="${y}" width="80" height="48" rx="2" fill="url(#${id})" stroke="#6b4a22" stroke-width="1.2"/>${veines(10,y,80,48)}<rect x="18" y="${y+8}" width="9" height="4" rx="2" fill="#00000033"/><rect x="73" y="${y+8}" width="9" height="4" rx="2" fill="#00000033"/>`;
+  o+=``;
+  // alvéole avec le numéro
+  const hx=(cx,cy,r)=>[...Array(6)].map((_,k)=>{const t=Math.PI/3*k+Math.PI/6;return (cx+r*Math.cos(t)).toFixed(1)+','+(cy+r*Math.sin(t)).toFixed(1)}).join(' ');
+  const hy=trt?y+24:y+20;
+  if(trt){o+=`<rect x="13" y="${y+2.5}" width="74" height="9.5" rx="2.5" fill="#7b3fa0" stroke="#ffffff" stroke-width=".8"/><text x="50" y="${y+9.6}" text-anchor="middle" font-size="${Math.min(6.6,68/((trt.length+9)*.66)).toFixed(2)}" font-weight="800" fill="#fff" letter-spacing=".2" font-family="Nunito,system-ui,sans-serif">${esc(trt.toUpperCase())} EN PLACE</text>`}
+  o+=`<polygon points="${hx(50,hy,trt?10.5:12)}" fill="#fff6dc" stroke="#e0a32a" stroke-width="2"/><text x="50" y="${hy+5.2}" text-anchor="middle" font-size="${trt?13:15}" font-weight="800" fill="#8a5a14" font-family="system-ui,sans-serif">${n||''}</text>`;
+  // entrée + planche d'envol
+  o+=`<rect x="34" y="${y+38}" width="32" height="6" rx="3" fill="#3a2508"/>`;y+=48;
+  o+=`<path d="M26 ${y} h48 l6 6 h-60 z" fill="#a86b1f"/>`;y+=6;
+  // pieds, herbe, fleurs
+  o+=`<rect x="16" y="${y}" width="7" height="12" rx="2" fill="#7a4d12"/><rect x="77" y="${y}" width="7" height="12" rx="2" fill="#7a4d12"/>`;y+=12;
+  o+=`<ellipse cx="50" cy="${y+1}" rx="44" ry="3.2" fill="#6b4a22" opacity=".18"/>`;
+  const fl=(x,c,c2,t)=>`<path d="M${x} ${y+1} q1 -${t/2} 0 -${t}" stroke="#4f8f3e" stroke-width="1"/><path d="M${x} ${y-t*.4} q4 -1 5 -4 q-4 0 -5 4z" fill="#5b9a45"/><g transform="translate(${x} ${y+1-t})">${[0,60,120,180,240,300].map(a=>`<ellipse cy="-2.6" rx="1.5" ry="2.6" fill="${c}" stroke="${c2}" stroke-width=".4" transform="rotate(${a})"/>`).join('')}<circle r="1.2" fill="#f5c430"/></g>`;
+  o+=fl(5,'#ffffff','#e2d9ea',11)+fl(11,'#f7a8c4','#e27ea3',7)+fl(93,'#c7b4ea','#a48ad6',10);
+  return `<svg class="dessin" viewBox="0 0 100 ${y+5}" aria-hidden="true">${o}</svg>`;
+}
+
+const STYLE_RUCHE=(new URLSearchParams(location.search).get('style'))||'face';
+function dessinRucheProfil(h,n){
+  h=Math.max(0,Math.min(4,h||0));
+  const C=[['#6cb4ee','#4a8fc9'],['#7fd1a5','#55ad80'],['#f48fb1','#d2698f'],['#ffd166','#e0ad3c'],['#b39ddb','#8f78bd']][((n||1)-1)%5];
+  let y=4,o='';
+  // toit en pente vu de profil (plus haut à l'arrière, à droite)
+  o+=`<polygon points="4,${y+22} 96,${y+6} 96,${y+14} 4,${y+30}" fill="#e2603f"/><polygon points="4,${y+22} 96,${y+6} 96,${y+9} 4,${y+25}" fill="#f08a6c"/>`;
+  o+=`<polygon points="12,${y+29} 88,${y+16} 88,${y+31} 12,${y+31}" fill="#b8442a"/>`;y+=31;
+  for(let i=0;i<h;i++){o+=`<rect x="12" y="${y}" width="76" height="18" fill="#ffe0a3" stroke="#c99a4a" stroke-width="1.5"/><rect x="44" y="${y+7}" width="12" height="4" rx="2" fill="#c99a4a"/>`;y+=19}
+  o+=`<rect x="12" y="${y}" width="76" height="46" fill="${C[0]}"/><rect x="70" y="${y}" width="18" height="46" fill="${C[1]}"/>`;
+  o+=`<rect x="40" y="${y+8}" width="14" height="4" rx="2" fill="#00000033"/>`;
+  o+=`<text x="47" y="${y+33}" text-anchor="middle" font-size="16" font-weight="800" fill="#ffffffdd" font-family="system-ui,sans-serif">${n||''}</text>`;y+=46;
+  // plancher + entrée à gauche + planche d'envol
+  o+=`<rect x="12" y="${y}" width="76" height="6" fill="#8a5a14"/><rect x="12" y="${y-4}" width="6" height="4" fill="#3a2508"/><polygon points="12,${y+6} 12,${y} 0,${y+5} 0,${y+8}" fill="#a86b1f"/>`;y+=6;
+  // support
+  o+=`<rect x="18" y="${y}" width="7" height="13" rx="2" fill="#7a4d12"/><rect x="75" y="${y}" width="7" height="13" rx="2" fill="#7a4d12"/>`;y+=13;
+  o+=`<path d="M30 ${y+2} q5 -10 7 0 q4 -11 8 0 q4 -8 7 0 M86 ${y+2} q4 -10 6 0 q4 -9 7 0" fill="#5fb35a"/><rect x="0" y="${y}" width="100" height="4" rx="2" fill="#4f9a4b"/>`;
+  const fl=(x,c)=>`<g transform="translate(${x} ${y-9})">${[0,72,144,216,288].map(r=>`<ellipse cx="0" cy="-3" rx="2.3" ry="3" fill="${c}" transform="rotate(${r})"/>`).join('')}<circle r="1.9" fill="#ffd23f"/></g>`;
+  o+=fl(6,'#ffffff')+fl(94,'#ff8fb1');
+  return `<svg class="dessin" viewBox="0 0 100 ${y+5}" aria-hidden="true">${o}</svg>`;
+}
+
+/* ---------- Petit paysage au pied de chaque ruche ---------- */
+function prairieCarte(n){
+  let g=n*9301+49297;const rnd=()=>((g=(g*9301+49297)%233280)/233280);
+  let o=`<defs><linearGradient id="pc${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ad377"/><stop offset="1" stop-color="#5fa64c"/></linearGradient></defs>`;
+  o+=`<path class="herbe1" d="M0 26 Q60 14 130 22 T260 18 T400 24 V60 H0z" fill="#b9e29b" opacity=".8"/>`;
+  o+=`<path class="herbe1" d="M0 34 Q90 22 200 32 T400 28 V60 H0z" fill="url(#pc${n})"/>`;
+  for(let x=2;x<400;x+=4){const y=32+Math.sin(x/30)*3,h=4+rnd()*7;o+=`<path class="brin" d="M${x} ${y+3} q${(rnd()*2-1).toFixed(1)} -${(h/2).toFixed(1)} ${(rnd()*3-1.5).toFixed(1)} -${h.toFixed(1)}" stroke="#4f9a3e" stroke-width=".9" fill="none"/>`}
+  const coul=[['#ffffff','#e9e2f0'],['#f7a8c4','#e27ea3'],['#ffd75e','#eeb52c'],['#c7b4ea','#a48ad6'],['#f58a7d','#de6456'],['#9cc9f2','#6fa8e0']];
+  let f='';for(let i=0;i<22;i++){const x=6+rnd()*388,y=40+rnd()*16,t=5+rnd()*8,r=2+rnd()*1.8,[c,c2]=coul[Math.floor(rnd()*coul.length)];
+    f+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} v-${t.toFixed(1)}" stroke="#3f7f33" stroke-width=".9"/><g transform="translate(${x.toFixed(1)} ${(y-t).toFixed(1)})">${[0,60,120,180,240,300].map(a=>`<ellipse cy="-${(r*.85).toFixed(2)}" rx="${(r*.5).toFixed(2)}" ry="${(r*.85).toFixed(2)}" fill="${c}" stroke="${c2}" stroke-width=".4" transform="rotate(${a})"/>`).join('')}<circle r="${(r*.4).toFixed(2)}" fill="${c==='#ffd75e'?'#c77a12':'#f5c430'}"/></g>`}
+  o+=`<g class="fleurs">${f}</g>`;
+  return `<svg class="pre" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">${o}</svg>`;
+}
+
+
+/* ---------- Rappels de traitement ---------- */
+// Durées d'après les notices des produits (modifiables en dictant « pendant 6 semaines »)
+const REGLES=[[/apivar/,70,'Retirer les lanières d’Apivar'],[/apistan/,56,'Retirer les lanières d’Apistan'],[/bayvarol/,42,'Retirer les lanières de Bayvarol'],
+  [/apiguard/,14,'Poser la 2ème barquette d’Apiguard'],[/formique|maqs/,7,'Retirer le traitement à l’acide formique'],[/lanieres?|bandelettes?/,70,'Retirer les lanières']];
+function regleTraitement(t){
+  const n=sansAcc(t.traitement||'');
+  const r=REGLES.find(x=>x[0].test(n));
+  if(t.duree)return [t.duree,r?r[2]:'Fin du traitement ('+t.traitement+')'];
+  return r?[r[1],r[2]]:null;
+}
+function rappels(){
+  if(!D.faits)D.faits={};
+  const out=[];
+  for(const v of D.visites)for(const x of v.notes){
+    if(!x.t.traitement)continue;const q=regleTraitement(x.t);if(!q)continue;
+    const cle=v.id+'-'+x.h;if(D.faits[cle])continue;
+    const retire=D.visites.some(w=>w.notes.some(y=>y.r===x.r&&y.h>x.h&&(y.t.retrait||y.t.traitement)));
+    if(retire)continue;
+    const ech=new Date(x.h+q[0]*864e5);ech.setHours(0,0,0,0);
+    out.push({cle,r:x.r,quoi:q[1],produit:x.t.traitement,depuis:x.h,ech,jours:Math.round((ech-new Date().setHours(0,0,0,0))/864e5)});
+  }
+  return out.sort((a,b)=>a.ech-b.ech);
+}
+function nomProduit(p){const m=sansAcc(p.produit||'').match(/apivar|apistan|bayvarol|apiguard|thymovar|apilife|maqs|formique/);return m?(m[0]==='formique'?'Ac. formique':m[0][0].toUpperCase()+m[0].slice(1)):'Traitement'}
+function quand(j){return j<0?'en retard de '+(-j)+' jour'+(j<-1?'s':''):j===0?"aujourd'hui":j===1?'demain':'dans '+j+' jours'}
+function lienAgenda(p){
+  const d=p.ech,f=x=>''+x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0'),d2=new Date(d.getTime()+864e5);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('🐝 '+nomRuche(p.r)+' : '+p.quoi)+'&dates='+f(d)+'/'+f(d2)+'&details='+encodeURIComponent('Rappel de l’appli Mon rucher');
+}
+function afficherRappels(){
+  const R=rappels();
+  $('rappels').innerHTML=R.map(p=>`<div class="rappel ${p.jours<=0?'urgent':p.jours<=7?'proche':''}">
+    <div class="rq"><b>⏰ ${esc(nomRuche(p.r))} : ${esc(p.quoi)}</b><span>${p.ech.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} · ${quand(p.jours)}</span></div>
+    <div class="rb"><a class="btn mini" href="${lienAgenda(p)}" target="_blank" rel="noopener">📅 Agenda</a><button class="btn mini" data-fait="${p.cle}">✓ Fait</button></div></div>`).join('');
+  document.querySelectorAll('[data-fait]').forEach(b=>b.onclick=()=>{D.faits[b.dataset.fait]=Date.now();enregistrer();accueil()});
+  return R;
+}
+
 /* ---------- Accueil ---------- */
 function notesRuche(n){
   return D.visites.flatMap(v=>v.notes.filter(x=>x.r===n).map(x=>({...x,v})));
 }
 function accueil(){
+  const RP=afficherRappels();
   const an=new Date().getFullYear();
   let tot=0;D.visites.forEach(v=>v.notes.forEach(x=>{if(x.t.recolte&&new Date(x.h).getFullYear()===an)tot+=x.t.recolte}));
   const der=D.visites.length?D.visites[D.visites.length-1].debut:null;
@@ -313,16 +499,19 @@ function accueil(){
   $('liste').innerHTML=D.ruches.map(r=>{
     const N=notesRuche(r.n),cum={};N.forEach(x=>Object.assign(cum,x.t));
     const dv=N.length?N[N.length-1].h:null;
-    const tr=N.filter(x=>x.t.traitement).pop(),nr=N.filter(x=>x.t.nourri).pop(),re=N.filter(x=>x.t.reine).pop();
+    const rp=RP.find(p=>p.r===r.n),tr=N.filter(x=>x.t.traitement).pop(),nr=N.filter(x=>x.t.nourri).pop(),re=N.filter(x=>x.t.reine).pop();
     const h=N.reduce((s,x)=>s+(x.t.hausse?+x.t.hausse:0),0);
     const kg=N.filter(x=>x.t.recolte&&new Date(x.h).getFullYear()===an).reduce((s,x)=>s+x.t.recolte,0);
-    return `<button class="ruche" data-n="${r.n}"><h2>${esc(r.nom)}<span>${dv?joursDepuis(dv):'pas encore visitée'}</span></h2>
+    return `<button class="ruche" data-n="${r.n}">${STYLE_RUCHE==='profil'?dessinRucheProfil(h,r.n):dessinRuche(h,r.n,null)}<div class="txt"><h2>${esc(r.nom)}<span>${dv?joursDepuis(dv):'pas encore visitée'}</span></h2>
       ${re?`<p class="ligne">Reine : <b>${esc(re.t.reine)}</b> (${joursDepuis(re.h)})</p>`:''}
       ${nr?`<p class="ligne">Nourrie : <b>${esc(nr.t.nourri)}</b> (${joursDepuis(nr.h)})</p>`:''}
-      ${tr?`<p class="ligne">Traitement : <b>${esc(tr.t.traitement)}</b> (${joursDepuis(tr.h)})</p>`:''}
+      ${tr&&!rp?`<p class="ligne">Traitement : <b>${esc(tr.t.traitement)}</b> (${joursDepuis(tr.h)})</p>`:''}
+      ${rp?`<p class="ligne enplace">🟣 <b>${esc(nomProduit(rp))} en place</b> depuis ${joursDepuis(rp.depuis).replace('il y a ','')}</p>`:''}
+      ${rp?`<p class="ligne rl ${rp.jours<=0?'urgent':''}">⏰ ${esc(rp.quoi)} : <b>${rp.ech.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</b> (${quand(rp.jours)})</p>`:''}
       ${h>0?`<p class="ligne">Hausses en place : <b>${h}</b></p>`:''}
       ${kg?`<p class="ligne">Récolte ${an} : <b>${String(kg).replace('.',',')} kg</b></p>`:''}
-    </button>`}).join('');
+      ${!N.length?'<p class="ligne">Dites « '+esc(r.nom.toLowerCase())+' » pendant la visite.</p>':''}
+    </div></button>`}).join('');
   document.querySelectorAll('.ruche').forEach(b=>b.onclick=()=>histo(+b.dataset.n));
 }
 
@@ -366,6 +555,119 @@ $('fic').onchange=async e=>{
 accueil();
 try{const e=JSON.parse(localStorage.getItem(CLE_EN_COURS));if(e&&e.V&&e.V.notes){V=e.V;courante=e.courante||0;
   $('go').textContent='🎙 Reprendre la visite en cours';$('go').onclick=()=>{$('go').onclick=()=>commencer(false);$('go').textContent='🎙 Commencer la visite';commencer(true)}}}catch(x){}
+
+/* ---------- Abeilles qui volent sur l'accueil ---------- */
+const ABEILLE=`<svg viewBox="0 0 40 26" width="20" height="13">
+<defs><linearGradient id="cAb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c24a"/><stop offset="1" stop-color="#b9780c"/></linearGradient>
+<clipPath id="kAb"><path d="M3 15.5 Q8 9.5 17 10 Q22 11 22 15.5 Q21 20 16 20.5 Q8 21 3 15.5Z"/></clipPath></defs>
+<g class="ai"><ellipse cx="17" cy="6.5" rx="10" ry="4.2" fill="#e6f1fb" fill-opacity=".55" transform="rotate(-18 17 6.5)"/><ellipse cx="22" cy="7" rx="7" ry="3" fill="#e6f1fb" fill-opacity=".45" transform="rotate(12 22 7)"/></g>
+<path d="M3 15.5 Q8 9.5 17 10 Q22 11 22 15.5 Q21 20 16 20.5 Q8 21 3 15.5Z" fill="url(#cAb)"/>
+<g clip-path="url(#kAb)" fill="#2b1a07"><rect x="6" y="8" width="2.6" height="14"/><rect x="10.8" y="8" width="2.8" height="14"/><rect x="15.6" y="8" width="2.6" height="14"/></g>
+<path d="M3.5 15.5 l-2.5 .6 l2.5 .5z" fill="#2b1a07"/>
+<ellipse cx="25.5" cy="14" rx="5" ry="4.6" fill="#7b5426"/><ellipse cx="25.5" cy="14" rx="5" ry="4.6" fill="none" stroke="#c99a5a" stroke-width="1" stroke-dasharray=".6 .8" opacity=".7"/>
+<ellipse cx="31.5" cy="15" rx="3.4" ry="3.6" fill="#24160a"/><ellipse cx="32.3" cy="14.3" rx="1.3" ry="1.8" fill="#3b2a1a"/>
+<path d="M32.5 12 q1.5 -3.5 4.5 -4" stroke="#24160a" stroke-width=".7" fill="none"/><path d="M31.5 11.8 q.5 -3.5 3 -5" stroke="#24160a" stroke-width=".7" fill="none"/>
+<g stroke="#24160a" stroke-width=".7" fill="none"><path d="M23 18 l-2 4"/><path d="M26 18.5 l0 4"/><path d="M28.5 18 l2 3.5"/></g>
+</svg>`;
+const essaim=[];
+function creerEssaim(nb){
+  const W=innerWidth,H=innerHeight;
+  for(let i=0;i<nb;i++){
+    const el=document.createElement('div');el.className='abeille';el.innerHTML=ABEILLE;$('essaim').appendChild(el);
+    essaim.push({el,x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,cx:Math.random()*W,cy:Math.random()*H,t:Math.random()*100,v:.22+Math.random()*.18,pause:0,sens:1});
+  }
+}
+function nouvelleCible(a){
+  const W=innerWidth,H=innerHeight,d=[...document.querySelectorAll('.dessin')];
+  if(d.length&&Math.random()<.35){ // une abeille rentre butiner vers une ruche
+    const r=d[Math.floor(Math.random()*d.length)].getBoundingClientRect();
+    if(r.top>-50&&r.bottom<H+50){a.cx=r.left+r.width*.5;a.cy=r.top+r.height*.72;a.butine=true;return}
+  }
+  a.butine=false;a.cx=20+Math.random()*(W-60);a.cy=20+Math.random()*(H-60);
+}
+let derT=0;
+function voler(t){
+  requestAnimationFrame(voler);
+  if($('accueil').classList.contains('hide')){$('essaim').style.display='none';return}
+  $('essaim').style.display='';
+  const dt=Math.min(3,(t-derT)/16.7||1);derT=t;
+  for(const a of essaim){
+    a.t+=.03*dt;
+    if(a.pause>0){a.pause-=dt;a.el.style.opacity=a.butine?Math.max(.15,Math.min(1,a.pause/40)):1;continue}
+    a.el.style.opacity=1;
+    const dx=a.cx-a.x,dy=a.cy-a.y,dist=Math.hypot(dx,dy);
+    if(dist<12){a.pause=a.butine?90+Math.random()*80:20+Math.random()*60;nouvelleCible(a);continue}
+    a.vx+=(dx/dist*a.v-a.vx)*.04*dt+Math.cos(a.t*3.1)*.05;
+    a.vy+=(dy/dist*a.v-a.vy)*.04*dt+Math.sin(a.t*4.3)*.07;
+    a.x+=a.vx*2*dt;a.y+=a.vy*2*dt;
+    if(Math.abs(a.vx)>.15)a.sens=a.vx>0?1:-1;
+    a.el.style.transform=`translate(${a.x-10}px,${a.y-7+Math.sin(a.t*4)*3}px) scaleX(${a.sens}) rotate(${Math.max(-12,Math.min(12,a.vy*20))*a.sens}deg)`;
+  }
+}
+creerEssaim(8);requestAnimationFrame(voler);
+
+/* ---------- Prairie (herbe et fleurs) ---------- */
+(function(){
+  const P=$('prairie');let o=`<defs><linearGradient id="h0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd27a"/><stop offset="1" stop-color="#6fb45a"/></linearGradient>
+  <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86c95f"/><stop offset="1" stop-color="#559c45"/></linearGradient>
+  <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bb84f"/><stop offset="1" stop-color="#3f8536"/></linearGradient></defs>`;
+  o+=`<path class="herbe0" d="M0 70 Q80 35 170 62 T340 50 T400 56 V200 H0z" fill="url(#h0)" opacity=".9"/>`;
+  o+=`<path class="herbe1" d="M0 105 Q90 70 190 98 T400 88 V200 H0z" fill="url(#h1)"/>`;
+  let brins='';for(let x=2;x<400;x+=9){const y=96+Math.sin(x/34)*8+Math.cos(x/90)*6;const h=7+Math.random()*10;brins+=`<path class="brin tige" d="M${x.toFixed(1)} ${y+8} q${(Math.random()*2-1).toFixed(1)} -${(h/2).toFixed(1)} ${(Math.random()*4-2).toFixed(1)} -${h.toFixed(1)}" stroke="#4e9a3e" stroke-width="1" fill="none" stroke-linecap="round" style="animation-delay:-${(Math.random()*3).toFixed(2)}s"/>`}
+  o+=brins;
+  o+=`<path class="herbe2" d="M0 142 Q120 112 240 140 T400 130 V200 H0z" fill="url(#h2)"/>`;
+  const coul=[['#ffffff','#e9e2f0'],['#f7a8c4','#e27ea3'],['#ffd75e','#eeb52c'],['#c7b4ea','#a48ad6'],['#f58a7d','#de6456'],['#9cc9f2','#6fa8e0']];
+  let f='';for(let i=0;i<12;i++){
+    const x=6+Math.random()*388,y=118+Math.random()*78,t=12+Math.random()*16,r=2.6+Math.random()*2.6,[c,c2]=coul[i%coul.length];
+    f+=`<g class="tige" style="animation-delay:-${(Math.random()*3).toFixed(2)}s"><path d="M${x.toFixed(1)} ${y.toFixed(1)} q2 -${(t/2).toFixed(1)} 0 -${t.toFixed(1)}" stroke="#3f7f33" stroke-width="1.1" fill="none"/>
+      <path d="M${x.toFixed(1)} ${(y-t*.4).toFixed(1)} q5 -2 6 -6 q-5 0 -6 6z" fill="#4f9a3e"/>
+      <g transform="translate(${x.toFixed(1)} ${(y-t).toFixed(1)})">${[0,60,120,180,240,300].map(a=>`<ellipse cx="0" cy="-${(r*.85).toFixed(2)}" rx="${(r*.5).toFixed(2)}" ry="${(r*.85).toFixed(2)}" fill="${c}" stroke="${c2}" stroke-width=".5" transform="rotate(${a})"/>`).join('')}<circle r="${(r*.42).toFixed(2)}" fill="${c==='#ffd75e'?'#c77a12':'#f5c430'}"/></g></g>`}
+  o+=`<g class="fleurs">${f}</g>`;
+  P.innerHTML=o;
+})();
+
+/* ---------- Météo réelle (Open-Meteo, gratuit, sans compte) ---------- */
+function appliquerMeteo(mode,txt){
+  document.body.classList.remove('nuageux','gris','pluie','neige','orage','nuit');
+  mode.split(' ').filter(m=>['nuageux','gris','pluie','neige','orage','nuit'].includes(m)).forEach(m=>document.body.classList.add(m));
+  const pr=$('precip');pr.innerHTML='';
+  if(/pluie|orage/.test(mode))for(let i=0;i<70;i++){const d=document.createElement('i');d.className='goutte';d.style.left=(Math.random()*110)+'%';d.style.animationDuration=(.6+Math.random()*.5)+'s';d.style.animationDelay=(-Math.random()*2)+'s';pr.appendChild(d)}
+  if(/neige/.test(mode))for(let i=0;i<55;i++){const d=document.createElement('i');d.className='flocon';const t=5+Math.random()*7;d.style.width=d.style.height=t+'px';d.style.left=(Math.random()*100)+'%';d.style.animationDuration=(7+Math.random()*7)+'s';d.style.animationDelay=(-Math.random()*14)+'s';pr.appendChild(d)}
+  const et=$('etoiles');et.innerHTML='';
+  if(/nuit/.test(mode)&&!/pluie|neige|orage|gris/.test(mode))for(let i=0;i<40;i++){const d=document.createElement('i');d.className='etoile';d.style.left=Math.random()*100+'%';d.style.top=Math.random()*55+'%';d.style.animationDelay=(-Math.random()*3)+'s';et.appendChild(d)}
+  if(txt){$('meteo').textContent=txt;$('meteo').classList.remove('hide')}
+}
+function modeDepuisCode(c,jour){
+  let m='',ic='☀️';
+  if(c<=1){m='';ic=jour?'☀️':'🌙'}
+  else if(c===2){m='nuageux';ic='⛅'}
+  else if(c===3||c===45||c===48){m='gris';ic='☁️'}
+  else if((c>=51&&c<=67)||(c>=80&&c<=82)){m='pluie';ic='🌧️'}
+  else if((c>=71&&c<=77)||c===85||c===86){m='neige';ic='❄️'}
+  else if(c>=95){m='orage';ic='⛈️'}
+  if(!jour)m+=' nuit';
+  return [m.trim(),ic];
+}
+async function meteo(){
+  const forcé=new URLSearchParams(location.search).get('meteo');
+  if(forcé){appliquerMeteo(forcé.replace(/,/g,' '),'');return}
+  let pos=null;try{pos=JSON.parse(localStorage.getItem('rucher-pos'))}catch(e){}
+  const charger=async p=>{
+    try{
+      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=weather_code,is_day,temperature_2m&timezone=auto`);
+      const j=await r.json(),c=j.current;const [m,ic]=modeDepuisCode(c.weather_code,c.is_day);
+      appliquerMeteo(m,ic+' '+Math.round(c.temperature_2m)+'°');
+    }catch(e){}
+  };
+  if(pos)charger(pos);
+  if('geolocation' in navigator)navigator.geolocation.getCurrentPosition(g=>{
+    const p={lat:g.coords.latitude.toFixed(3),lon:g.coords.longitude.toFixed(3)};
+    try{localStorage.setItem('rucher-pos',JSON.stringify(p))}catch(e){}
+    if(!pos||p.lat!==pos.lat||p.lon!==pos.lon)charger(p);
+  },()=>{if(!pos)charger({lat:48.75,lon:1.92})},{maximumAge:36e5,timeout:15000});
+  else if(!pos)charger({lat:48.75,lon:1.92});
+}
+meteo();setInterval(meteo,30*60*1000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
