@@ -27,7 +27,7 @@ h1{margin:0;font-size:clamp(28px,7.5vw,40px);line-height:1.05;font-weight:800;le
 #menuB{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:22px;line-height:1;flex:none}
 .kpis{display:flex;gap:10px;margin-top:14px}
 .kpi{flex:1;background:var(--card);border-radius:16px;padding:10px 14px}
-.kpi b{display:block;font-size:24px;line-height:1.1;font-weight:800}
+.kpi{padding:10px 12px}.kpi b{display:block;font-size:22px;line-height:1.1;font-weight:800}
 .kpi span{font-size:13px;color:var(--soft)}
 .tools{position:sticky;top:0;z-index:5;background:var(--bg)}
 .tools .in{padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -45,6 +45,7 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 110px}
 .cov img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
 .ph{position:absolute;inset:0;display:grid;place-items:center}
 .ph.v{background:radial-gradient(circle,var(--lab) 0 22%,#000 22.5% 24%,#1a1a1a 24.5%,#2b2b2b 40%,#141414 41%,#262626 60%,#111 61%,#232323 69%,#0c0c0c 70%)}
+.ph.k{background:radial-gradient(circle at 33% 50%,#d9d9d9 0 7%,#3a3a3a 7.5% 13%,transparent 13.5%),radial-gradient(circle at 67% 50%,#d9d9d9 0 7%,#3a3a3a 7.5% 13%,transparent 13.5%),linear-gradient(#2c2c31,#1c1c20)}
 .ph.c{background:radial-gradient(circle,#0e0e10 0 7%,#9ea3ab 7.5% 15%,transparent 15.5%),conic-gradient(#d9dde3,#f7f8fa,#b9c0ca,#e9ecf0,#c8ced6,#d9dde3)}
 .ph span{font-weight:800;font-size:22px;color:#fff;text-shadow:0 1px 2px #0006}
 .ph.c span{color:#22252b;text-shadow:none;background:#ffffffcc;border-radius:6px;padding:2px 8px}
@@ -167,6 +168,12 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 #plDisc.v{background:none}
 #plDisc.v #plLab{display:none}
 #plSvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#plWrap.k{aspect-ratio:1.6;border-radius:12px;width:min(80vw,40vh*1.3,380px)}
+#plDisc.k{animation:none;border-radius:12px;background:none}
+#plDisc.k #plLab{display:none}
+#plDisc.k .reel{animation:spin 2.4s linear infinite;animation-play-state:paused}
+#plDisc.k.on .reel{animation-play-state:running}
+#plGlare.k{display:none}
 #plDisc.c #plLab{inset:0;background:none;-webkit-mask:radial-gradient(circle,transparent 0 27.6%,#000 28% 98.4%,transparent 98.7%);mask:radial-gradient(circle,transparent 0 27.6%,#000 28% 98.4%,transparent 98.7%)}
 #plDisc.c #plLab::after{display:none}
 #plCdTxt{display:none}
@@ -201,7 +208,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 <body>
 <header><div class="in">
   <div class="hrow"><h1>Ma discothèque</h1><button id="menuB" aria-label="Menu">⋯</button></div>
-  <div class="kpis"><div class="kpi"><b id="kCd">0</b><span>CD</span></div><div class="kpi"><b id="kVi">0</b><span>vinyles</span></div></div>
+  <div class="kpis"><div class="kpi"><b id="kCd">0</b><span>CD</span></div><div class="kpi"><b id="kVi">0</b><span>vinyles</span></div><div class="kpi"><b id="kK7">0</b><span>cassettes</span></div></div>
 </div></header>
 
 <div class="tools"><div class="in">
@@ -210,6 +217,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
     <button class="chip" data-f="" aria-pressed="true">Tous</button>
     <button class="chip" data-f="CD" aria-pressed="false">CD</button>
     <button class="chip" data-f="Vinyle" aria-pressed="false">Vinyles</button>
+    <button class="chip" data-f="Cassette" aria-pressed="false">K7</button>
   </div>
   <select id="sort" aria-label="Tri">
     <option value="artiste">Artiste</option>
@@ -232,7 +240,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <button id="manBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter à la main</button>
   <button id="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Sauvegarder la collection</button>
   <button id="impB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Restaurer une sauvegarde</button>
-  <p>Collection gardée sur ce téléphone · version 24</p>
+  <p>Collection gardée sur ce téléphone · version 25</p>
   <input type="file" id="imp" accept=".json,application/json" class="hide">
 </div></div>
 
@@ -257,7 +265,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 <div id="ftrks" class="hide"></div>
   <p id="msg" aria-live="polite"></p>
   <div class="row">
-    <label>Format<select id="format"><option>CD</option><option>Vinyle</option></select></label>
+    <label>Format<select id="format"><option>CD</option><option>Vinyle</option><option>Cassette</option></select></label>
     <label id="vitL">Vitesse<select id="vit"><option value="33">33 tours</option><option value="45">45 tours</option></select></label>
     <label>Année<input id="annee" inputmode="numeric"></label>
   </div>
@@ -328,8 +336,8 @@ const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
 const ini=s=>(s||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const okUrl=u=>/^(https:\/\/|data:image\/)/.test(u||'');
 function cover(d){
-  const v=d.format==='Vinyle';
-  const ph=`<div class="ph ${v?'v':'c'}" style="--lab:hsl(${hue(d.artiste||d.titre||'')} 70% 45%)"><span>${esc(ini(d.artiste||d.titre))}</span></div>`;
+  const v=d.format==='Vinyle',k=d.format==='Cassette';
+  const ph=`<div class="ph ${k?'k':v?'v':'c'}" style="--lab:hsl(${hue(d.artiste||d.titre||'')} 70% 45%)"><span>${esc(ini(d.artiste||d.titre))}</span></div>`;
   const src=d.coverData||d.cover;
   return ph+(okUrl(src)?`<img loading="lazy" src="${esc(src)}" alt="" onerror="this.remove()">`:'');
 }
@@ -340,7 +348,7 @@ function render(){
   $('grid').innerHTML=L.map(d=>`<button class="disc" data-id="${esc(d.id)}" style="--cc:${d.cc||`hsl(${hue(d.artiste||d.titre||'')} 45% 40%)`}"><div class="cov">${cover(d)}</div><div class="t">${esc(d.titre||'Sans titre')}</div><div class="a">${esc(d.artiste||'')}${d.annee?' · '+esc(d.annee):''}</div><span class="badge">${esc(d.format||'')}</span></button>`).join('');
   colorGrid();
   const cd=all.filter(d=>d.format==='CD').length,vi=all.filter(d=>d.format==='Vinyle').length;
-  $('kCd').textContent=cd;$('kVi').textContent=vi;
+  $('kCd').textContent=cd;$('kVi').textContent=vi;$('kK7').textContent=all.filter(d=>d.format==='Cassette').length;
   $('empty').classList.toggle('hide',all.length>0);
 }
 function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),3000)}
@@ -357,7 +365,7 @@ async function deezerUpc(code){
 async function mbBarcode(code){
   try{const r=await fetch('https://musicbrainz.org/ws/2/release/?fmt=json&limit=5&query=barcode:'+encodeURIComponent(code));if(!r.ok)return null;const j=await r.json();return (j.releases||[]).find(x=>x.barcode===code)||j.releases?.[0]||null}catch(e){return null}
 }
-const fmtOf=s=>/vinyl/i.test(s||'')?'Vinyle':/cd/i.test(s||'')?'CD':'';
+const fmtOf=s=>/vinyl/i.test(s||'')?'Vinyle':/cassette/i.test(s||'')?'Cassette':/cd/i.test(s||'')?'CD':'';
 async function lookup(code){
   const [dz,mb]=await Promise.all([deezerUpc(code),mbBarcode(code)]);
   if(!dz&&!mb)return null;
@@ -492,7 +500,7 @@ function node(i){
   const d=shown[i],v=d.format==='Vinyle';
   el=document.createElement('div');el.className='it';el.dataset.i=i;
   el.style.setProperty('--dl',(-(i*0.7)%3.6).toFixed(2)+'s');
-  el.innerHTML=`<div class="fl"><div class="rec ${v?'v':'c'}" style="--lab:${d.cc||`hsl(${hue(d.artiste||d.titre||'')} 60% 45%)`}"></div><div class="sl"><div class="cov">${cover(d)}</div></div></div><div class="shd"></div>`;
+  el.innerHTML=`<div class="fl">${d.format==='Cassette'?'':`<div class="rec ${v?'v':'c'}" style="--lab:${d.cc||`hsl(${hue(d.artiste||d.titre||'')} 60% 45%)`}"></div>`}<div class="sl"><div class="cov">${cover(d)}</div></div></div><div class="shd"></div>`;
   ring.appendChild(el);nodes.set(i,el);return el;
 }
 function draw(){
@@ -631,11 +639,30 @@ function vinylSvg(d){
   $('plDisc').style.animationDuration=big?'1.33s':'1.8s';
   const m=`radial-gradient(circle,transparent 0 ${lr+1.5}%,#000 ${lr+2}%)`;$('plGlare').style.webkitMask=m;$('plGlare').style.mask=m;
 }
+function k7Svg(d){
+  const src=d.coverData||d.cover,col=d.cc||`hsl(${hue(d.artiste||d.titre||'')} 55% 45%)`;
+  const reel=(x)=>`<g class="reel" style="transform-origin:${x}px 112px"><circle cx="${x}" cy="112" r="17" fill="#e9e9e6"/><circle cx="${x}" cy="112" r="7" fill="#2b2b2b"/>${[0,60,120,180,240,300].map(a=>`<rect x="${x-1.6}" y="${112-6.5}" width="3.2" height="4" fill="#e9e9e6" transform="rotate(${a} ${x} 112)"/>`).join('')}</g>`;
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='plSvg';s.setAttribute('viewBox','0 0 320 200');
+  s.innerHTML=`<defs><clipPath id="k7c"><rect x="30" y="22" width="260" height="58" rx="4"/></clipPath></defs>
+  <rect x="4" y="4" width="312" height="192" rx="12" fill="#1f1f23"/><rect x="4" y="4" width="312" height="192" rx="12" fill="none" stroke="#38383e" stroke-width="2"/>
+  <rect x="22" y="16" width="276" height="122" rx="6" fill="${col}"/>
+  ${okUrl(src)?`<image href="${esc(src)}" x="30" y="22" width="260" height="58" preserveAspectRatio="xMidYMid slice" clip-path="url(#k7c)" opacity=".95"/>`:''}
+  <rect x="30" y="22" width="260" height="58" rx="4" fill="none" stroke="#0004"/>
+  <rect x="86" y="90" width="148" height="44" rx="22" fill="#141416"/>
+  <path d="M120 112 Q160 ${'128'} 200 112" stroke="#5a3a24" stroke-width="10" fill="none" opacity=".9"/>
+  <circle cx="122" cy="112" r="21" fill="#4a3020"/><circle cx="198" cy="112" r="15" fill="#4a3020"/>
+  ${reel(122)}${reel(198)}
+  <path d="M70 196 L86 160 L234 160 L250 196 Z" fill="#2a2a2f"/>
+  ${[100,130,190,220].map(x=>`<circle cx="${x}" cy="180" r="4" fill="#111"/>`).join('')}
+  <circle cx="18" cy="182" r="5" fill="#111"/><circle cx="302" cy="182" r="5" fill="#111"/>`;
+  $('plDisc').prepend(s);$('plDisc').style.animationDuration='';
+}
 function openPlayer(d,L,i){
-  pl={d,L,i:-1};const v=d.format==='Vinyle';
+  pl={d,L,i:-1};const v=d.format==='Vinyle',k=d.format==='Cassette';
+  $('plWrap').classList.toggle('k',k);
   $('player').style.setProperty('--pc',d.cc||`hsl(${hue(d.artiste||d.titre||'')} 45% 40%)`);
   const src=d.coverData||d.cover;$('plBg').innerHTML=okUrl(src)?`<img src="${esc(src)}" alt="">`:'';
-  $('plDisc').className=v?'v':'c';$('plSvg')?.remove();if(v)vinylSvg(d);$('plCdTxt').innerHTML=v?'':`${esc(d.artiste||'')}<small>${esc(d.titre||'')}</small>`;$('plGlare').className=v?'v':'c';$('plLab').innerHTML=`<div class="cov">${cover(d)}</div>`;
+  $('plDisc').className=k?'k':v?'v':'c';$('plSvg')?.remove();if(v)vinylSvg(d);if(k)k7Svg(d);$('plCdTxt').innerHTML=(v||k)?'':`${esc(d.artiste||'')}<small>${esc(d.titre||'')}</small>`;$('plGlare').className=k?'k':v?'v':'c';$('plLab').innerHTML=`<div class="cov">${cover(d)}</div>`;
   $('plList').innerHTML=L.map((x,k)=>`<button type="button" data-i="${k}"><b>${k+1}</b><span>${esc(x.title)}</span><em>${fmt(x.duration)}</em></button>`).join('');
   $('plFill').style.width='0';$('plCur').textContent='0:00';
   $('player').classList.remove('hide');$('player').scrollTop=0;
