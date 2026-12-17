@@ -85,7 +85,7 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 110px}
 .top{display:flex;gap:14px;align-items:flex-start}
 .top .cov{width:120px;flex:none}
 .topb{display:flex;flex-direction:column;gap:8px;flex:1}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}
 label{display:block;font-size:14px;color:var(--soft);margin-top:10px}
 label input,label select,label textarea{display:block;width:100%;margin-top:3px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)}
 #msg{min-height:22px;margin:4px 0 0;font-size:15px}
@@ -164,6 +164,9 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 #plLab .cov img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover;border-radius:50%}
 #plLab .ph{border-radius:50%}
 #plLab::after{content:'';position:absolute;left:45%;top:45%;width:10%;height:10%;border-radius:50%;background:#0b0b0d;box-shadow:0 0 0 1px #ffffff30}
+#plDisc.v{background:none}
+#plDisc.v #plLab{display:none}
+#plSvg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #plDisc.c #plLab{inset:0;background:none;-webkit-mask:radial-gradient(circle,transparent 0 27.6%,#000 28% 98.4%,transparent 98.7%);mask:radial-gradient(circle,transparent 0 27.6%,#000 28% 98.4%,transparent 98.7%)}
 #plDisc.c #plLab::after{display:none}
 #plCdTxt{display:none}
@@ -229,7 +232,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <button id="manBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter à la main</button>
   <button id="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Sauvegarder la collection</button>
   <button id="impB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Restaurer une sauvegarde</button>
-  <p>Collection gardée sur ce téléphone · version 23</p>
+  <p>Collection gardée sur ce téléphone · version 24</p>
   <input type="file" id="imp" accept=".json,application/json" class="hide">
 </div></div>
 
@@ -255,6 +258,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <p id="msg" aria-live="polite"></p>
   <div class="row">
     <label>Format<select id="format"><option>CD</option><option>Vinyle</option></select></label>
+    <label id="vitL">Vitesse<select id="vit"><option value="33">33 tours</option><option value="45">45 tours</option></select></label>
     <label>Année<input id="annee" inputmode="numeric"></label>
   </div>
   <label>Artiste<input id="artiste"></label>
@@ -306,7 +310,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 <script>
 {
 const $=i=>document.getElementById(i);
-const F=['format','annee','artiste','titre','label','genre','ean','notes'];
+const F=['format','vit','annee','artiste','titre','label','genre','ean','notes'];
 let all=[],shown=[],filt='',editId=null,cur={cover:'',coverData:'',dz:''},stream=null,zx=null,scanning=false,track=null;
 
 /* ---------- stockage IndexedDB ---------- */
@@ -358,7 +362,7 @@ async function lookup(code){
   const [dz,mb]=await Promise.all([deezerUpc(code),mbBarcode(code)]);
   if(!dz&&!mb)return null;
   const r={};
-  if(mb){r.artiste=(mb['artist-credit']||[]).map(a=>a.name+(a.joinphrase||'')).join('').trim();r.titre=mb.title;r.annee=(mb.date||'').slice(0,4);r.label=mb['label-info']?.[0]?.label?.name||'';r.format=fmtOf(mb.media?.[0]?.format);if(mb.id)r.cover='https://coverartarchive.org/release/'+mb.id+'/front-500'}
+  if(mb){r.artiste=(mb['artist-credit']||[]).map(a=>a.name+(a.joinphrase||'')).join('').trim();r.titre=mb.title;r.annee=(mb.date||'').slice(0,4);r.label=mb['label-info']?.[0]?.label?.name||'';r.format=fmtOf(mb.media?.[0]?.format);if(/7"|7''|7 ?inch|45/i.test(mb.media?.[0]?.format||''))r.vit='45';if(mb.id)r.cover='https://coverartarchive.org/release/'+mb.id+'/front-500'}
   if(dz){r.dz=dz.id;r.artiste=r.artiste||dz.artist?.name;r.titre=r.titre||dz.title;r.annee=r.annee||(dz.release_date||'').slice(0,4);r.label=r.label||dz.label||'';r.genre=dz.genres?.data?.[0]?.name||'';if(dz.cover_xl)r.cover=dz.cover_xl}
   return r;
 }
@@ -398,7 +402,7 @@ async function found(code){
   const r=await lookup(code);
   if(!r){msg('Disque non trouvé en ligne. Remplissez les champs, puis « Chercher la pochette ».','err');return}
   for(const k of ['artiste','titre','annee','label','genre'])if(r[k])$(k).value=r[k];
-  if(r.format)$('format').value=r.format;
+  if(r.format)$('format').value=r.format;if(r.vit)$('vit').value=r.vit;vitShow();
   if(r.cover)cur.cover=r.cover;if(r.dz)cur.dz=r.dz;showCov();
   const dup=dupOf();msg(dup?`Attention, déjà dans votre collection : ${esc(dup.artiste)} – ${esc(dup.titre)} (${esc(dup.format)}).`:'Disque trouvé. Vérifiez puis enregistrez.',dup?'warn':'');
 }
@@ -410,6 +414,7 @@ function open(d){
   $('ftitle').textContent=d?'Modifier le disque':'Ajouter un disque';
   for(const f of F)$(f).value=d?.[f]??'';
   if(!d){let last='CD';try{last=localStorage.getItem('fmt')||'CD'}catch(e){}$('format').value=last}
+  if(!$('vit').value)$('vit').value='33';vitShow();
   $('bDel').classList.toggle('hide',!d);$('confirm').classList.add('hide');msg('');showCov();
   const ft=$('ftrks');ft.classList.toggle('hide',!d);
   if(d){ft.innerHTML='<small>Chargement des extraits…</small>';loadTracks(d,'ftrks',()=>editId===d.id&&!$('ov').classList.contains('hide'))}
@@ -438,6 +443,7 @@ $('findCov').onclick=async()=>{
 $('photoCov').onclick=()=>$('fPhoto').click();
 $('fPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;cur.coverData=await shrink(f,700);showCov()};
 ['format','artiste','titre'].forEach(i=>$(i).addEventListener('change',showCov));
+const vitShow=()=>$('vitL').classList.toggle('hide',$('format').value!=='Vinyle');$('format').addEventListener('change',vitShow);
 $('bCancel').onclick=close;$('fX').onclick=close;
 $('ov').onclick=e=>{if(e.target===$('ov'))close()};
 $('bDel').onclick=()=>$('confirm').classList.remove('hide');
@@ -614,11 +620,22 @@ function plGo(i){
   $('plList').children[i]?.scrollIntoView({block:'nearest',behavior:'smooth'});
   try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:pl.d.artiste||'',album:pl.d.titre||'',artwork:okUrl(pl.d.cover)?[{src:pl.d.cover,sizes:'500x500'}]:[]})}}catch(e){}
 }
+function vinylSvg(d){
+  const big=d.vit==='45',lr=big?51:34,hole=big?21.8:2.6,src=d.coverData||d.cover;
+  let g='';for(let r=lr+3;r<96.5;r+=1.1)g+=`<circle cx="100" cy="100" r="${r.toFixed(1)}" fill="none" stroke="${Math.round(r*10)%2?'#ffffff0d':'#00000040'}" stroke-width=".55"/>`;
+  const gaps=[.48,.62,.78].map(k=>lr+3+(96-lr-3)*k).map(r=>`<circle cx="100" cy="100" r="${r.toFixed(1)}" fill="none" stroke="#3a3a3a" stroke-width="1.1"/>`).join('');
+  const lab=okUrl(src)?`<image href="${esc(src)}" x="${100-lr}" y="${100-lr}" width="${2*lr}" height="${2*lr}" preserveAspectRatio="xMidYMid slice" clip-path="url(#plLc)"/>`:`<circle cx="100" cy="100" r="${lr}" fill="${d.cc||`hsl(${hue(d.artiste||d.titre||'')} 60% 45%)`}"/>`;
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='plSvg';s.setAttribute('viewBox','0 0 200 200');
+  s.innerHTML=`<defs><clipPath id="plLc"><circle cx="100" cy="100" r="${lr}"/></clipPath><mask id="plMk"><rect width="200" height="200" fill="#fff"/><circle cx="100" cy="100" r="${hole}" fill="#000"/></mask></defs><g mask="url(#plMk)"><circle cx="100" cy="100" r="99.5" fill="#141414"/><circle cx="100" cy="100" r="98.6" fill="none" stroke="#050505" stroke-width="1.6"/>${g}${gaps}${lab}<circle cx="100" cy="100" r="${lr}" fill="none" stroke="#00000066" stroke-width=".8"/><circle cx="100" cy="100" r="${lr+1.6}" fill="none" stroke="#262626" stroke-width="1.6"/>${big?`<circle cx="100" cy="100" r="${hole+.8}" fill="none" stroke="#000a" stroke-width="1.6"/>`:''}</g>`;
+  $('plDisc').prepend(s);
+  $('plDisc').style.animationDuration=big?'1.33s':'1.8s';
+  const m=`radial-gradient(circle,transparent 0 ${lr+1.5}%,#000 ${lr+2}%)`;$('plGlare').style.webkitMask=m;$('plGlare').style.mask=m;
+}
 function openPlayer(d,L,i){
   pl={d,L,i:-1};const v=d.format==='Vinyle';
   $('player').style.setProperty('--pc',d.cc||`hsl(${hue(d.artiste||d.titre||'')} 45% 40%)`);
   const src=d.coverData||d.cover;$('plBg').innerHTML=okUrl(src)?`<img src="${esc(src)}" alt="">`:'';
-  $('plDisc').className=v?'v':'c';$('plCdTxt').innerHTML=v?'':`${esc(d.artiste||'')}<small>${esc(d.titre||'')}</small>`;$('plGlare').className=v?'v':'c';$('plLab').innerHTML=`<div class="cov">${cover(d)}</div>`;
+  $('plDisc').className=v?'v':'c';$('plSvg')?.remove();if(v)vinylSvg(d);$('plCdTxt').innerHTML=v?'':`${esc(d.artiste||'')}<small>${esc(d.titre||'')}</small>`;$('plGlare').className=v?'v':'c';$('plLab').innerHTML=`<div class="cov">${cover(d)}</div>`;
   $('plList').innerHTML=L.map((x,k)=>`<button type="button" data-i="${k}"><b>${k+1}</b><span>${esc(x.title)}</span><em>${fmt(x.duration)}</em></button>`).join('');
   $('plFill').style.width='0';$('plCur').textContent='0:00';
   $('player').classList.remove('hide');$('player').scrollTop=0;
