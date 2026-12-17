@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#1d1f24">
+<meta name="theme-color" content="#0e0e10">
 <title>Ma discothèque</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#17181b,#f1f1ee);--soft:light-dark(#62656d,#a4a7ae);--line:light-dark(#e3e3e0,#2a2c31);--card:light-dark(#f3f3f0,#1b1d21);--red:#e0312b;--band:#1d1f24}
+:root{color-scheme:dark;--bg:#0e0e10;--ink:#f2f2f0;--soft:#8b8b92;--line:#26262b;--card:#1a1a1e;--red:#ff5a36;--band:#0e0e10}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -20,38 +20,55 @@ button{cursor:pointer}
 .btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
 .btn.main{background:var(--red);border-color:var(--red);color:#fff}
 .hide{display:none!important}
-header{background:var(--band);color:#f4f4f1;padding:20px 16px 18px}
-header .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
-h1{margin:0;font-size:clamp(30px,7vw,46px);line-height:1.05;font-weight:800}
-.count{margin:6px 0 0;color:#c9cbd1;font-size:15px}
-.count b{color:#fff}
-.hb{display:flex;gap:8px;flex-wrap:wrap}
-#scanBtn{font-size:17px;min-height:52px;padding:0 20px;display:flex;align-items:center;gap:8px}
-#scanBtn svg{width:24px;height:24px}
-#manBtn{background:#2c2f36;border-color:#3a3d45;color:#fff}
-.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.tools .in{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#q{flex:1 1 220px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card)}
+header{padding:20px 16px 6px}
+header .in,.tools .in{max-width:1240px;margin:0 auto}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:clamp(28px,7.5vw,40px);line-height:1.05;font-weight:800;letter-spacing:-.03em}
+#menuB{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:22px;line-height:1;flex:none}
+.kpis{display:flex;gap:10px;margin-top:14px}
+.kpi{flex:1;background:var(--card);border-radius:16px;padding:10px 14px}
+.kpi b{display:block;font-size:24px;line-height:1.1;font-weight:800}
+.kpi span{font-size:13px;color:var(--soft)}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg)}
+.tools .in{padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#q{flex:1 1 100%;min-height:46px;font-size:16px;border:0;border-radius:14px;padding:0 16px;background:var(--card)}
+#q::placeholder{color:#6f6f77}
 .chips{display:flex;gap:6px}
-.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:none;font-weight:600}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#sort{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 8px;font-size:16px}
-main{max-width:1240px;margin:0 auto;padding:16px 16px 40px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px}
-.disc{background:none;border:0;padding:0;text-align:start;display:flex;flex-direction:column;gap:6px}
-.cov{aspect-ratio:1;width:100%;border-radius:6px;overflow:hidden;position:relative;background:var(--card)}
+.chip{min-height:38px;padding:0 13px;border-radius:20px;border:0;background:var(--card);font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--red);color:#fff}
+#sort{margin-left:auto;max-width:118px;min-height:38px;border-radius:20px;border:0;background:var(--card);padding:0 6px;font-size:14px;color:var(--soft)}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 110px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.disc{border:0;padding:8px 8px 10px;text-align:start;display:flex;flex-direction:column;gap:2px;border-radius:18px;color:#fff;background:color-mix(in srgb,var(--cc,#3a3a42) 50%,#0e0e10);transition:transform .15s}
+.disc:active{transform:scale(.97)}
+.cov{aspect-ratio:1;width:100%;border-radius:10px;overflow:hidden;position:relative;background:var(--card)}
 .cov img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
 .ph{position:absolute;inset:0;display:grid;place-items:center}
 .ph.v{background:radial-gradient(circle,var(--lab) 0 22%,#000 22.5% 24%,#1a1a1a 24.5%,#2b2b2b 40%,#141414 41%,#262626 60%,#111 61%,#232323 69%,#0c0c0c 70%)}
-.ph.c{background:radial-gradient(circle,var(--bg) 0 7%,#9ea3ab 7.5% 15%,transparent 15.5%),conic-gradient(#d9dde3,#f7f8fa,#b9c0ca,#e9ecf0,#c8ced6,#d9dde3)}
+.ph.c{background:radial-gradient(circle,#0e0e10 0 7%,#9ea3ab 7.5% 15%,transparent 15.5%),conic-gradient(#d9dde3,#f7f8fa,#b9c0ca,#e9ecf0,#c8ced6,#d9dde3)}
 .ph span{font-weight:800;font-size:22px;color:#fff;text-shadow:0 1px 2px #0006}
 .ph.c span{color:#22252b;text-shadow:none;background:#ffffffcc;border-radius:6px;padding:2px 8px}
 .tag{position:absolute;top:6px;left:6px;z-index:2;font-size:12px;font-weight:600;background:#000b;color:#fff;border-radius:5px;padding:1px 7px}
-.t{font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.a{color:var(--soft);font-size:14px;line-height:1.3;margin-top:-2px}
+.disc .t{margin-top:6px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.disc .a{color:#ffffffbf;font-size:13px;line-height:1.3}
+.badge{align-self:flex-start;margin-top:6px;font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px;background:color-mix(in srgb,var(--cc,#555) 75%,#000);color:#ffffffe6}
 .empty{text-align:center;padding:50px 10px;color:var(--soft)}
 .empty b{display:block;color:var(--ink);font-size:22px;margin-bottom:6px}
-footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;display:flex;gap:10px;flex-wrap:wrap;color:var(--soft);font-size:14px;align-items:center}
+/* barre du bas */
+#bnav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#16161a;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 0 calc(10px + env(safe-area-inset-bottom))}
+#bnav button{background:none;border:0;color:var(--soft);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:80px;min-height:44px}
+#bnav svg{width:24px;height:24px}
+#bnav .on{color:var(--red)}
+#bnav #scanBtn{color:var(--ink)}
+#scanBtn .rd{width:60px;height:60px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;margin-top:-30px;box-shadow:0 0 0 6px var(--bg)}
+#scanBtn .rd svg{width:28px;height:28px}
+/* menu */
+#menu{position:fixed;inset:0;z-index:22;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+#menuS{background:#1a1a1e;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:10px 12px calc(18px + env(safe-area-inset-bottom))}
+#menuS button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;background:none;border:0;border-radius:12px;padding:0 12px;font-size:16px;text-align:start}
+#menuS button:active{background:#26262b}
+#menuS svg{width:22px;height:22px;flex:none;color:var(--soft)}
+#menuS p{margin:8px 12px 2px;color:var(--soft);font-size:13px}
 /* scanner */
 #scan{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column}
 #scan video{flex:1;width:100%;object-fit:cover;min-height:0}
@@ -121,16 +138,12 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 </head>
 <body>
 <header><div class="in">
-  <div><h1>Ma discothèque</h1><p class="count" id="count">&nbsp;</p></div>
-  <div class="hb">
-    <button class="btn main" id="scanBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Scanner</button>
-    <button class="btn" id="manBtn">Saisie manuelle</button>
-    <button class="btn" id="feuil">Étagère</button>
-  </div>
+  <div class="hrow"><h1>Ma discothèque</h1><button id="menuB" aria-label="Menu">⋯</button></div>
+  <div class="kpis"><div class="kpi"><b id="kCd">0</b><span>CD</span></div><div class="kpi"><b id="kVi">0</b><span>vinyles</span></div></div>
 </div></header>
 
 <div class="tools"><div class="in">
-  <input id="q" type="search" placeholder="Chercher un artiste, un titre, un label…" aria-label="Recherche">
+  <input id="q" type="search" placeholder="Artiste, titre, label" aria-label="Recherche">
   <div class="chips" role="group" aria-label="Format">
     <button class="chip" data-f="" aria-pressed="true">Tous</button>
     <button class="chip" data-f="CD" aria-pressed="false">CD</button>
@@ -148,12 +161,18 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <div id="grid"></div>
   <div id="empty" class="empty hide"><b>Aucun disque pour l'instant</b>Touchez « Scanner » et visez le code-barres au dos du CD ou du vinyle.</div>
 </main>
-<footer>
-  <span>Collection gardée sur ce téléphone · version 13</span>
-  <button class="btn" id="exp">Sauvegarder</button>
-  <button class="btn" id="impB">Restaurer</button>
+<nav id="bnav">
+  <button class="on" id="navC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>Collection</button>
+  <button id="scanBtn"><span class="rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></span>Scanner</button>
+  <button id="feuil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3v16H5zM10 4h3v16h-3zM15.5 5l2.8-.8 3.2 15.4-2.8.6z"/></svg>Étagère</button>
+</nav>
+<div id="menu" class="hide"><div id="menuS">
+  <button id="manBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter à la main</button>
+  <button id="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Sauvegarder la collection</button>
+  <button id="impB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Restaurer une sauvegarde</button>
+  <p>Collection gardée sur ce téléphone · version 14</p>
   <input type="file" id="imp" accept=".json,application/json" class="hide">
-</footer>
+</div></div>
 
 <div id="scan" class="hide">
   <video id="vid" playsinline muted></video>
@@ -240,9 +259,10 @@ function render(){
   const q=norm($('q').value),s=$('sort').value,k=(d,f)=>norm(d[f]);
   let L=shown=all.filter(d=>(!filt||d.format===filt)&&(!q||norm([d.artiste,d.titre,d.label,d.genre,d.annee,d.ean,d.notes].join(' ')).includes(q)));
   L.sort(s==='recent'?(a,b)=>(b.ajoute||0)-(a.ajoute||0):s==='annee'?(a,b)=>(+a.annee||9999)-(+b.annee||9999)||k(a,'artiste').localeCompare(k(b,'artiste')):s==='titre'?(a,b)=>k(a,'titre').localeCompare(k(b,'titre')):(a,b)=>k(a,'artiste').localeCompare(k(b,'artiste'))||(+a.annee||0)-(+b.annee||0));
-  $('grid').innerHTML=L.map(d=>`<button class="disc" data-id="${esc(d.id)}"><div class="cov">${cover(d)}<span class="tag">${esc(d.format||'')}</span></div><div class="t">${esc(d.titre||'Sans titre')}</div><div class="a">${esc(d.artiste||'')}${d.annee?' · '+esc(d.annee):''}</div></button>`).join('');
+  $('grid').innerHTML=L.map(d=>`<button class="disc" data-id="${esc(d.id)}" style="--cc:${d.cc||`hsl(${hue(d.artiste||d.titre||'')} 45% 40%)`}"><div class="cov">${cover(d)}</div><div class="t">${esc(d.titre||'Sans titre')}</div><div class="a">${esc(d.artiste||'')}${d.annee?' · '+esc(d.annee):''}</div><span class="badge">${esc(d.format||'')}</span></button>`).join('');
+  colorGrid();
   const cd=all.filter(d=>d.format==='CD').length,vi=all.filter(d=>d.format==='Vinyle').length;
-  $('count').innerHTML=`<b>${all.length}</b> disque${all.length>1?'s':''} · ${cd} CD · ${vi} vinyle${vi>1?'s':''}`+(L.length!==all.length?` · ${L.length} affiché${L.length>1?'s':''}`:'');
+  $('kCd').textContent=cd;$('kVi').textContent=vi;
   $('empty').classList.toggle('hide',all.length>0);
 }
 function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),3000)}
@@ -331,7 +351,11 @@ async function shrink(file,max){
 $('scanBtn').onclick=startScan;
 $('scanStop').onclick=stopScan;
 $('torch').onclick=async()=>{try{const on=!track._t;await track.applyConstraints({advanced:[{torch:on}]});track._t=on}catch(e){}};
-$('manBtn').onclick=()=>open(null);
+const menuClose=()=>$('menu').classList.add('hide');
+$('menuB').onclick=()=>$('menu').classList.remove('hide');
+$('menu').onclick=e=>{if(e.target===$('menu'))menuClose()};
+$('manBtn').onclick=()=>{menuClose();open(null)};
+$('navC').onclick=()=>{if(bacOn)bacClose();scrollTo({top:0,behavior:'smooth'})};
 $('findCov').onclick=async()=>{
   const a=$('artiste').value.trim(),t=$('titre').value.trim();if(!a&&!t)return msg('Indiquez l\'artiste et le titre.','err');
   msg('<span class="spin"></span>Recherche de la pochette…');
@@ -351,7 +375,7 @@ $('form').onsubmit=async e=>{
   if(!d.artiste&&!d.titre)return msg('Indiquez au moins l\'artiste ou le titre.','err');
   const old=all.find(x=>x.id===editId);
   d.id=editId||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));
-  d.ajoute=old?.ajoute||Date.now();d.cover=cur.cover;d.coverData=cur.coverData;d.dz=cur.dz||'';if(old&&old.cover===d.cover&&old.coverData===d.coverData&&old.sp)d.sp=old.sp;
+  d.ajoute=old?.ajoute||Date.now();d.cover=cur.cover;d.coverData=cur.coverData;d.dz=cur.dz||'';if(old&&old.cover===d.cover&&old.coverData===d.coverData){if(old.sp)d.sp=old.sp;if(old.cc)d.cc=old.cc}
   try{await put(d)}catch(err){return msg('Enregistrement impossible.','err')}
   try{localStorage.setItem('fmt',d.format)}catch(e){}
   close();await load();toast(old?'Modifié.':'Ajouté à la collection.');
@@ -361,12 +385,12 @@ $('q').oninput=render;$('sort').onchange=render;
 document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{filt=c.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));render()});
 
 /* ---------- sauvegarde ---------- */
-$('exp').onclick=()=>{
+$('exp').onclick=()=>{menuClose();
   const b=new Blob([JSON.stringify({app:'discotheque',date:new Date().toLocaleDateString('fr-FR'),disques:all})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);const n=new Date();
   a.download=`discotheque-${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
-$('impB').onclick=()=>$('imp').click();
+$('impB').onclick=()=>{menuClose();$('imp').click()};
 $('imp').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());const L=(j.disques||[]).filter(d=>d&&d.id);for(const d of L)await put(d);await load();toast(L.length+' disques restaurés.')}catch(err){toast('Fichier de sauvegarde illisible.')}
@@ -396,22 +420,35 @@ function coverColor(src){return new Promise(res=>{
   const t=setTimeout(()=>res(null),8000);
   im.onload=()=>{clearTimeout(t);try{
     const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');x.drawImage(im,0,0,40,40);
-    const p=x.getImageData(0,0,6,40).data;let r=0,g=0,b=0,n=0;
-    for(let i=0;i<p.length;i+=4){r+=p[i];g+=p[i+1];b+=p[i+2];n++}
-    r=Math.round(r/n);g=Math.round(g/n);b=Math.round(b/n);
-    const lum=(0.299*r+0.587*g+0.114*b);
-    res({bg:`rgb(${r},${g},${b})`,fg:lum>150?'#15161a':'#ffffff'});
+    const avg=(w)=>{const p=x.getImageData(0,0,w,40).data;let r=0,g=0,b=0,n=0;for(let i=0;i<p.length;i+=4){r+=p[i];g+=p[i+1];b+=p[i+2];n++}return [r/n,g/n,b/n].map(Math.round)};
+    const [r,g,b]=avg(6),lum=(0.299*r+0.587*g+0.114*b);
+    let [R,G,B]=avg(40);const mx=Math.max(R,G,B),mn=Math.min(R,G,B);
+    if(mx-mn>20){const k=1.35;const m=(R+G+B)/3;[R,G,B]=[R,G,B].map(v=>Math.max(0,Math.min(255,Math.round(m+(v-m)*k))))}
+    res({bg:`rgb(${r},${g},${b})`,fg:lum>150?'#15161a':'#ffffff',cc:`rgb(${R},${G},${B})`});
   }catch(e){res(null)}};
   im.onerror=()=>{clearTimeout(t);res(null)};
   im.src=src;
 })}
+let gcol=false;
+async function colorGrid(){
+  if(gcol)return;gcol=true;
+  for(const d of all){
+    if(d.cc||d.ccTried||!(d.coverData||d.cover))continue;
+    const c=await coverColor(d.coverData||d.cover);
+    const nd={...d};if(c){nd.cc=c.cc;if(!nd.sp)nd.sp={bg:c.bg,fg:c.fg}}else nd.ccTried=1;
+    try{await put(nd)}catch(e){}
+    Object.assign(d,nd);
+    if(c){const el=[...document.querySelectorAll('.disc')].find(x=>x.dataset.id===d.id);el?.style.setProperty('--cc',c.cc)}
+  }
+  gcol=false;
+}
 let coloring=false;
 async function colorize(){
   if(coloring)return;coloring=true;
   for(let i=0;i<shown.length&&bacOn;i++){
     const d=shown[i];if(d.sp||!(d.coverData||d.cover)||d.spTried)continue;
     const c=await coverColor(d.coverData||d.cover);
-    const nd={...d};if(c)nd.sp=c;else nd.spTried=1;
+    const nd={...d};if(c){nd.sp={bg:c.bg,fg:c.fg};nd.cc=c.cc}else nd.spTried=1;
     try{await put(nd)}catch(e){}
     Object.assign(d,nd);const el=flow.children[i];if(el&&c){el.style.setProperty('--sp',c.bg);el.style.color=c.fg}
   }
