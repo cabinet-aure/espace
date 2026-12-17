@@ -136,6 +136,8 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 .trk em{font-style:normal;color:#9a9da4;font-size:12px}
 .verso b{color:#fff;font-size:15px}
 .verso small{color:#9a9da4;margin-bottom:4px}
+#pullC{position:relative}
+#pullX2{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:#ffffff1a;color:#fff;font-size:22px;line-height:1;z-index:2}
 #pullC h3{margin:0 0 4px;font-size:22px;line-height:1.15}
 #pullC p{margin:0 0 12px;color:var(--soft)}
 #feuil{background:#2c2f36;border-color:#3a3d45;color:#fff}
@@ -176,7 +178,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <button id="manBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter à la main</button>
   <button id="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Sauvegarder la collection</button>
   <button id="impB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Restaurer une sauvegarde</button>
-  <p>Collection gardée sur ce téléphone · version 15</p>
+  <p>Collection gardée sur ce téléphone · version 16</p>
   <input type="file" id="imp" accept=".json,application/json" class="hide">
 </div></div>
 
@@ -231,7 +233,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <span id="bacN"></span>
   <button id="bacX">Fermer</button>
   <div id="cap"><span id="capT"></span><span id="capA"></span></div>
-  <div id="pull" class="hide"><div id="pullC"><div class="flip" id="flip"><div class="fin" id="fin"><div class="cov" id="pullCov"></div><div class="verso" id="verso"></div></div></div><div><h3 id="pullT"></h3><p id="pullA"></p><p style="font-size:14px;margin-top:-6px">Touchez la pochette pour retourner le disque et écouter des extraits.</p><button class="btn main" id="pullE">Voir la fiche</button></div></div></div>
+  <div id="pull" class="hide"><div id="pullC"><button id="pullX2" aria-label="Fermer">×</button><div class="flip" id="flip"><div class="fin" id="fin"><div class="cov" id="pullCov"></div><div class="verso" id="verso"></div></div></div><div><h3 id="pullT"></h3><p id="pullA"></p><p style="font-size:14px;margin-top:-6px">Touchez la pochette pour retourner le disque et écouter des extraits.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn main" id="pullE">Voir la fiche</button><button class="btn" id="pullX">Fermer</button></div></div></div></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" defer></script>
@@ -519,6 +521,8 @@ function pullOut(i){
   setTimeout(()=>$('pull').classList.remove('hide'),180);
 }
 $('pull').onclick=e=>{if(e.target===$('pull')){stopPlay();$('pull').classList.add('hide')}};
+const pullClose=()=>{stopPlay();$('pull').classList.add('hide')};
+$('pullX').onclick=pullClose;$('pullX2').onclick=pullClose;
 let flipped=false,flipping=false;
 function setFlip(to){
   const f=$('fin');if(flipping)return;flipped=to;
