@@ -117,6 +117,14 @@ h1{margin:6px 0 0;font-size:38px;font-weight:800;color:#fff;letter-spacing:-.01e
 .btn.mini{min-height:40px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
 .ligne.rl{color:#7a5410}.ligne.rl.urgent{color:#c2412b;font-weight:700}
 .ligne.enplace{color:#5e2d7e}.ligne.enplace b{color:#5e2d7e}
+.bilan{background:var(--card);backdrop-filter:blur(8px);border-radius:22px;padding:14px 16px;margin:4px 0 6px;box-shadow:0 8px 24px rgba(40,70,100,.14);border:1px solid rgba(255,255,255,.8)}
+.bilan h3{margin:0 0 8px;font-size:19px}
+.bilan .an{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:8px 0;border-top:1px solid #efe4cc}
+.bilan .an>b{font-size:18px;min-width:48px}.bilan .sais{display:flex;flex-wrap:wrap;gap:4px 14px;flex:1;color:var(--soft)}.bilan .sais b{color:var(--ink)}
+.bilan .tot{font-weight:800;color:#a8690a}
+.ligne.essaim{color:#b0451f}.ligne.essaim b{color:#b0451f}
+.dessin.avec-essaim{width:110px}
+.ligne.remis,.ligne.remis b{color:#2e6b37}
 </style>
 </head>
 <body>
@@ -139,6 +147,7 @@ h1{margin:6px 0 0;font-size:38px;font-weight:800;color:#fff;letter-spacing:-.01e
   <button class="gros" id="go">🎙 Commencer la visite</button>
   <div id="rappels"></div>
   <div id="liste"></div>
+  <div id="bilan"></div>
   <div class="bas">
     <button class="btn" id="sauve">Sauvegarder</button>
     <button class="btn" id="restaure">Restaurer</button>
@@ -207,7 +216,10 @@ function analyser(p){
   else if(/reine (vue|presente|trouvee|ok)|vu (la )?reine|(la )?reine est la/.test(n))t.reine='vue';
   if(/(pas d|aucun|sans) ?oeufs?/.test(n))t.oeufs='non';
   else if(/oeufs?|ponte/.test(n))t.oeufs='oui';
-  if(/cellules? royales?|essaim|essaimage/.test(n))t.alerte=(n.match(/cellules? royales?|essaimage|essaim/)||[''])[0];
+  if(/(a |ont |vient d )?essaime(e|es)?\b|est partie en essaim|parti(e)? en essaim/.test(n)&&!/pas essaime|risque|va essaimer/.test(n))t.essaime=true;
+  if(/essaim (recupere|capture|recolte)|recupere (un |l )?essaim/.test(n)){t.essaimRecup=true;delete t.essaime}
+  if(/(remis|remet|mis|mets|introduit|enruche|installe|rentre)\w* (un |l |le |mon )?essaim|essaim (remis|introduit|enruche|installe|rentre)/.test(n)){t.essaimRemis=true;delete t.essaime;delete t.essaimRecup}
+  if(/cellules? royales?|risque d essaimage|va essaimer/.test(n))t.alerte=(n.match(/cellules? royales?|risque d essaimage|va essaimer/)||[''])[0];
   // Couvain
   if(/couvain/.test(n)){m=p.toLowerCase().replace(/[’']/g,' ').match(/(?:([\p{L}]+) )?couvain(?: ([\p{L}]+(?: [\p{L}]+)?))?/u);
     const STOP=/^(et|ruche|reine|calme|douce|agressive|nerveuse|candy|sirop|traitement|hausse|hausses|cadres?|oeufs?|œufs?|miel|recolte|récolte|mais|avec|la|les|des|pas|il|elle|j|on)$/;
@@ -241,6 +253,7 @@ function analyser(p){
   else if((m=n.match(/(pose|mis|ajoute|rajoute|retire|enleve)\w* (?:(\w+) )?hausses?/))){const k=nombre(m[2])||1;t.hausse=(/retir|enlev/.test(m[1])?'-':'+')+k}
   // Récolte
   if(/recolt|miel|extrait|extraction/.test(n)&&(m=n.match(new RegExp(NUM+' ?(kilos?|kg)'))))t.recolte=nombre(m[1]);
+  if(t.recolte!=null&&(m=n.match(/printemps|ete|automne/)))t.saison=m[0]==='ete'?'été':m[0];
   // Commandes
   if(/^(fin|termine|terminer|arret|stop)( de| la| de la)? visite/.test(n)||/fin de (la )?visite/.test(n))t.cmd='fin';
   else if(/^(annule|annuler|efface|effacer|supprime)\b/.test(n))t.cmd='annule';
@@ -264,12 +277,15 @@ function libelles(t){
   if(t.force)L.push(['Colonie '+t.force,t.force==='forte'?'ok':'ko']);
   if(t.humeur)L.push([t.humeur==='calme'?'Calme':'Agressive',t.humeur==='calme'?'ok':'ko']);
   if(t.alerte)L.push(['⚠ '+t.alerte,'ko']);
+  if(t.essaime)L.push(['A essaimé','ko']);
+  if(t.essaimRecup)L.push(['Essaim récupéré','ok']);
+  if(t.essaimRemis)L.push(['Essaim remis dans la ruche','ok']);
   if(t.nourri)L.push(['Nourri : '+t.nourri]);
   if(t.traitement)L.push(['Traitement : '+t.traitement]);
   if(t.retrait)L.push(['Traitement retiré','ok']);
   if(t.varroa!=null)L.push([t.varroa+' varroas']);
   if(t.hausse)L.push([(t.hausse[0]==='+'?'Hausse posée':'Hausse retirée')+(Math.abs(+t.hausse)>1?' ×'+Math.abs(+t.hausse):'')]);
-  if(t.recolte!=null)L.push(['Récolte '+String(t.recolte).replace('.',',')+' kg','ok']);
+  if(t.recolte!=null)L.push(['Récolte'+(t.saison?' de '+t.saison:'')+' '+String(t.recolte).replace('.',',')+' kg','ok']);
   return L;
 }
 const puces=t=>libelles(t).map(([l,c])=>`<span class="puce ${c||''}">${esc(l)}</span>`).join('');
@@ -281,6 +297,7 @@ function ajouterPhrase(r,txt){
   const t=analyser(txt);
   if(t.cmd)return t.cmd;
   if(!txt.trim())return null;
+  if(t.recolte!=null)r=0; // la récolte se note pour tout le rucher
   V.notes.push({r,txt:txt.trim(),t,h:Date.now()});sauverEnCours();afficherNotes();
   return t;
 }
@@ -379,7 +396,7 @@ $('ok').onclick=()=>{const v=$('txt').value.trim();if(v&&V){$('txt').value='';tr
 $('txt').onkeydown=e=>{if(e.key==='Enter')$('ok').click()};
 
 /* ---------- Dessin de ruche (les hausses posées s'empilent) ---------- */
-function dessinRuche(h,n,trt){
+function dessinRuche(h,n,trt,essaim){
   h=Math.max(0,Math.min(4,h||0));
   const C=[['#e3b878','#c99a5c','#b07f43'],['#c08850','#a36e3a','#875628'],['#8a5a32','#734626','#5a361b'],['#d6a868','#b98a4c','#9c6f36']][((n||1)-1)%4];
   const id='g'+n+'_'+h;
@@ -408,7 +425,13 @@ function dessinRuche(h,n,trt){
   o+=`<ellipse cx="50" cy="${y+1}" rx="44" ry="3.2" fill="#6b4a22" opacity=".18"/>`;
   const fl=(x,c,c2,t)=>`<path d="M${x} ${y+1} q1 -${t/2} 0 -${t}" stroke="#4f8f3e" stroke-width="1"/><path d="M${x} ${y-t*.4} q4 -1 5 -4 q-4 0 -5 4z" fill="#5b9a45"/><g transform="translate(${x} ${y+1-t})">${[0,60,120,180,240,300].map(a=>`<ellipse cy="-2.6" rx="1.5" ry="2.6" fill="${c}" stroke="${c2}" stroke-width=".4" transform="rotate(${a})"/>`).join('')}<circle r="1.2" fill="#f5c430"/></g>`;
   o+=fl(5,'#ffffff','#e2d9ea',11)+fl(11,'#f7a8c4','#e27ea3',7)+fl(93,'#c7b4ea','#a48ad6',10);
-  return `<svg class="dessin" viewBox="0 0 100 ${y+5}" aria-hidden="true">${o}</svg>`;
+  if(essaim){
+    let g='';const pts=[];for(let i=0;i<46;i++){const a=Math.random()*Math.PI*2,rr=Math.sqrt(Math.random());const yy=22+rr*Math.sin(a)*13*(1-.0)+(Math.random()*8);const lx=10*(1-Math.max(0,(yy-22)/22)*.6);pts.push([111+Math.cos(a)*rr*lx,yy])}
+    pts.sort((a,b)=>a[1]-b[1]).forEach(([x,yy])=>{const r=Math.random()*40-20;g+=`<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) rotate(${r.toFixed(0)})"><ellipse rx="2.3" ry="1.4" fill="#d9951c"/><path d="M-.6 -1.3v2.6M.7 -1.3v2.6" stroke="#2b1a07" stroke-width=".55"/><ellipse cx="1.9" rx=".9" ry=".9" fill="#2b1a07"/></g>`});
+    o+=`<path d="M92 12 Q105 9 124 13" stroke="#6b4a22" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M118 12 q3 -5 7 -5 q-3 4 -7 5z" fill="#5b9a45"/><path d="M101 10.5 q-2 -5 -6 -6 q2 5 6 6z" fill="#5b9a45"/>
+      <path d="M103 15 Q98 26 103 37 Q111 47 119 37 Q124 26 119 15 Q111 11 103 15Z" fill="#a8690f" opacity=".9"/>${g}`;
+  }
+  return `<svg class="dessin${essaim?' avec-essaim':''}" viewBox="0 0 ${essaim?128:100} ${y+5}" aria-hidden="true">${o}</svg>`;
 }
 
 const STYLE_RUCHE=(new URLSearchParams(location.search).get('style'))||'face';
@@ -490,26 +513,39 @@ function afficherRappels(){
 function notesRuche(n){
   return D.visites.flatMap(v=>v.notes.filter(x=>x.r===n).map(x=>({...x,v})));
 }
+const SAISONS=['printemps','été','automne'];
+function saisonDe(x){if(x.t.saison)return x.t.saison;const m=new Date(x.h).getMonth();return m<=5?'printemps':m<=7?'été':'automne'}
+function recoltes(notes,an){const r={};notes.forEach(x=>{if(x.t.recolte==null)return;const a=new Date(x.h).getFullYear();if(an&&a!==an)return;const k=a+'|'+saisonDe(x);r[k]=(r[k]||0)+x.t.recolte});return r}
+const kgTxt=v=>String(Math.round(v*10)/10).replace('.',',')+' kg';
+function afficherBilan(){
+  const toutes=D.visites.flatMap(v=>v.notes),r=recoltes(toutes);
+  const ans=[...new Set(Object.keys(r).map(k=>+k.split('|')[0]))].sort((a,b)=>b-a);
+  $('bilan').innerHTML=ans.length?`<div class="bilan"><h3>🍯 Mes récoltes de miel</h3>${ans.map(a=>{
+    const ss=SAISONS.filter(s=>r[a+'|'+s]),tot=ss.reduce((t,s)=>t+r[a+'|'+s],0);
+    return `<div class="an"><b>${a}</b><div class="sais">${ss.map(s=>`<span>${s[0].toUpperCase()+s.slice(1)} : <b>${kgTxt(r[a+'|'+s])}</b></span>`).join('')}</div><span class="tot">Total ${kgTxt(tot)}</span></div>`}).join('')}</div>`:'';
+}
 function accueil(){
+  afficherBilan();
   const RP=afficherRappels();
   const an=new Date().getFullYear();
   let tot=0;D.visites.forEach(v=>v.notes.forEach(x=>{if(x.t.recolte&&new Date(x.h).getFullYear()===an)tot+=x.t.recolte}));
   const der=D.visites.length?D.visites[D.visites.length-1].debut:null;
-  $('resume').textContent=(der?'Dernière visite '+joursDepuis(der):'Aucune visite pour l’instant')+(tot?' · '+String(tot).replace('.',',')+' kg de miel en '+an:'');
+  $('resume').textContent=(der?'Dernière visite '+joursDepuis(der):'Aucune visite pour l’instant')+(tot?' · '+kgTxt(tot)+' de miel en '+an:'');
   $('liste').innerHTML=D.ruches.map(r=>{
     const N=notesRuche(r.n),cum={};N.forEach(x=>Object.assign(cum,x.t));
     const dv=N.length?N[N.length-1].h:null;
-    const rp=RP.find(p=>p.r===r.n),tr=N.filter(x=>x.t.traitement).pop(),nr=N.filter(x=>x.t.nourri).pop(),re=N.filter(x=>x.t.reine).pop();
+    const evE=N.filter(x=>(x.t.essaime||x.t.essaimRemis||x.t.essaimRecup)&&Date.now()-x.h<90*864e5).pop(),es=evE&&evE.t.essaime?evE:null,er=evE&&evE.t.essaimRemis?evE:null,rp=RP.find(p=>p.r===r.n),tr=N.filter(x=>x.t.traitement).pop(),nr=N.filter(x=>x.t.nourri).pop(),re=N.filter(x=>x.t.reine).pop();
     const h=N.reduce((s,x)=>s+(x.t.hausse?+x.t.hausse:0),0);
-    const kg=N.filter(x=>x.t.recolte&&new Date(x.h).getFullYear()===an).reduce((s,x)=>s+x.t.recolte,0);
-    return `<button class="ruche" data-n="${r.n}">${STYLE_RUCHE==='profil'?dessinRucheProfil(h,r.n):dessinRuche(h,r.n,null)}<div class="txt"><h2>${esc(r.nom)}<span>${dv?joursDepuis(dv):'pas encore visitée'}</span></h2>
+    const rr=recoltes(N,an),kg=Object.values(rr).reduce((a,b)=>a+b,0),kgS=SAISONS.filter(s=>rr[an+'|'+s]).map(s=>s+' '+kgTxt(rr[an+'|'+s])).join(', ');
+    return `<button class="ruche" data-n="${r.n}">${STYLE_RUCHE==='profil'?dessinRucheProfil(h,r.n):dessinRuche(h,r.n,null,!!es)}<div class="txt"><h2>${esc(r.nom)}<span>${dv?joursDepuis(dv):'pas encore visitée'}</span></h2>
       ${re?`<p class="ligne">Reine : <b>${esc(re.t.reine)}</b> (${joursDepuis(re.h)})</p>`:''}
       ${nr?`<p class="ligne">Nourrie : <b>${esc(nr.t.nourri)}</b> (${joursDepuis(nr.h)})</p>`:''}
       ${tr&&!rp?`<p class="ligne">Traitement : <b>${esc(tr.t.traitement)}</b> (${joursDepuis(tr.h)})</p>`:''}
+      ${es?`<p class="ligne essaim">🐝 <b>A essaimé</b> ${joursDepuis(es.h)}</p>`:''}
+      ${er?`<p class="ligne remis">🐝 <b>Essaim remis</b> ${joursDepuis(er.h)}</p>`:''}
       ${rp?`<p class="ligne enplace">🟣 <b>${esc(nomProduit(rp))} en place</b> depuis ${joursDepuis(rp.depuis).replace('il y a ','')}</p>`:''}
       ${rp?`<p class="ligne rl ${rp.jours<=0?'urgent':''}">⏰ ${esc(rp.quoi)} : <b>${rp.ech.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</b> (${quand(rp.jours)})</p>`:''}
       ${h>0?`<p class="ligne">Hausses en place : <b>${h}</b></p>`:''}
-      ${kg?`<p class="ligne">Récolte ${an} : <b>${String(kg).replace('.',',')} kg</b></p>`:''}
       ${!N.length?'<p class="ligne">Dites « '+esc(r.nom.toLowerCase())+' » pendant la visite.</p>':''}
     </div></button>`}).join('');
   document.querySelectorAll('.ruche').forEach(b=>b.onclick=()=>histo(+b.dataset.n));
