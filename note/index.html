@@ -149,17 +149,23 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 #plIn{position:relative;z-index:1;max-width:560px;height:100%;margin:0 auto;padding:10px 20px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
 #plHead{flex:none}
 #plList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 30px),transparent);padding:10px 0 24px}
-@media (orientation:landscape) and (max-height:700px){#plIn{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:28px}#plTop{grid-column:1/-1}#plHead{grid-row:2;display:flex;flex-direction:column;justify-content:center}#plList{grid-row:2}#plTop{min-height:40px}#plDisc{width:min(28vw,34vh)!important;margin-top:0!important}#plT{margin-top:6px!important;font-size:18px!important}#plBar{margin-top:8px!important}#plCtl{margin:4px 0 0!important;gap:20px!important}#plCtl #plP{width:62px!important;height:62px!important}#plNote{display:none}}
+@media (orientation:landscape) and (max-height:700px){#plIn{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:28px}#plTop{grid-column:1/-1}#plHead{grid-row:2;display:flex;flex-direction:column;justify-content:center}#plList{grid-row:2}#plTop{min-height:40px}#plWrap{width:min(28vw,34vh)!important;margin-top:0!important}#plT{margin-top:6px!important;font-size:18px!important}#plBar{margin-top:8px!important}#plCtl{margin:4px 0 0!important;gap:20px!important}#plCtl #plP{width:62px!important;height:62px!important}#plNote{display:none}}
 #plTop{display:flex;align-items:center;justify-content:space-between;min-height:48px}
 #plTop span{font-size:13px;color:#ffffffa8;letter-spacing:.02em}
 #plX{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;font-size:24px;line-height:1}
-#plDisc{width:min(62vw,30vh,300px);aspect-ratio:1;margin:6px auto 0;border-radius:50%;position:relative;animation:spin 3.2s linear infinite;animation-play-state:paused;box-shadow:0 24px 50px #000a}
+#plWrap{width:min(62vw,30vh,300px);aspect-ratio:1;margin:6px auto 0;position:relative;border-radius:50%;box-shadow:0 24px 50px #000a}
+#plDisc{position:absolute;inset:0;border-radius:50%;animation:spin 1.8s linear infinite;animation-play-state:paused}
 #plDisc.on{animation-play-state:running}
-#plDisc.v{background:radial-gradient(circle,transparent 0 34%,#0a0a0a 34.5% 36%,#1c1c1c 36.5%,#2a2a2a 50%,#141414 51%,#262626 66%,#111 67%,#222 80%,#0b0b0b 81% 100%)}
-#plDisc.c{background:radial-gradient(circle,transparent 0 34%,#cfd3da 34.5% 36%,transparent 36.5%),conic-gradient(#e8ebef,#fafbfc,#aeb5c0,#f0f2f5,#c3c9d2,#e8ebef)}
-#plLab{position:absolute;inset:17%;border-radius:50%;overflow:hidden;background:#333}
+#plDisc.v{background:radial-gradient(circle,transparent 0 52%,#2e2e2e 52.3% 52.9%,transparent 53.2% 64%,#2e2e2e 64.3% 64.9%,transparent 65.2% 77%,#2e2e2e 77.3% 77.9%,transparent 78.2% 96.5%,#070707 96.8%),repeating-radial-gradient(circle,#101010 0 1.2px,#1c1c1c 1.2px 2.4px)}
+#plDisc.c{background:radial-gradient(circle,transparent 0 6.6%,#c9ced5 6.7% 7.6%,#e3e7ecb3 7.7% 12.6%,#aab0b9 12.7% 13.4%,#eef1f4a0 13.5% 26.4%,#b8bec7 26.5% 27.4%,transparent 27.6% 98.6%,#c2c8d0 98.8%),conic-gradient(#d4d9e0,#f6f8fa,#bfcde3,#e6d3ef,#f6efcd,#cfeee0,#dce2e9,#f7f8fa,#c4ccd8,#e9d2ee,#f3edc8,#d2ebe0,#d4d9e0)}
+#plLab{position:absolute;inset:33.5%;border-radius:50%;overflow:hidden;background:#333}
 #plLab .cov{width:100%;height:100%;border-radius:0}
-#plLab::after{content:'';position:absolute;left:46%;top:46%;width:8%;height:8%;border-radius:50%;background:#0b0b0d}
+#plLab::after{content:'';position:absolute;left:45%;top:45%;width:10%;height:10%;border-radius:50%;background:#0b0b0d;box-shadow:0 0 0 1px #ffffff30}
+#plDisc.c #plLab{display:none}
+#plDisc.c::after{content:'';position:absolute;inset:16%;border-radius:50%;background:repeating-conic-gradient(#ffffff00 0 3deg,#ffffff12 3deg 4deg);-webkit-mask:radial-gradient(circle,transparent 0 33%,#000 34%);mask:radial-gradient(circle,transparent 0 33%,#000 34%)}
+#plGlare{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+#plGlare.v{background:conic-gradient(from 25deg,transparent 0 6%,#ffffff1c 11%,transparent 16% 50%,#ffffff14 61%,transparent 66%);-webkit-mask:radial-gradient(circle,transparent 0 33.6%,#000 34%);mask:radial-gradient(circle,transparent 0 33.6%,#000 34%)}
+#plGlare.c{background:conic-gradient(from 35deg,transparent 0 4%,#ffffffa0 9%,transparent 15% 50%,#ffffff80 59%,transparent 65%);mix-blend-mode:soft-light;-webkit-mask:radial-gradient(circle,transparent 0 6.6%,#000 7%);mask:radial-gradient(circle,transparent 0 6.6%,#000 7%)}
 @keyframes spin{to{transform:rotate(360deg)}}
 #plT{margin:16px 0 2px;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.2;text-align:center}
 #plA{margin:0;text-align:center;color:#ffffffb3;font-size:15px}
@@ -216,7 +222,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <button id="manBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter à la main</button>
   <button id="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Sauvegarder la collection</button>
   <button id="impB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Restaurer une sauvegarde</button>
-  <p>Collection gardée sur ce téléphone · version 19</p>
+  <p>Collection gardée sur ce téléphone · version 20</p>
   <input type="file" id="imp" accept=".json,application/json" class="hide">
 </div></div>
 
@@ -268,7 +274,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 <div id="toast" class="hide"></div>
 <div id="player" class="hide" aria-label="Lecteur"><div id="plBg"></div><div id="plIn">
   <div id="plTop"><span>EN ÉCOUTE · EXTRAITS DE 30 S</span><button id="plX" aria-label="Fermer le lecteur">×</button></div>
-  <div id="plHead"><div id="plDisc"><div id="plLab"></div></div>
+  <div id="plHead"><div id="plWrap"><div id="plDisc"><div id="plLab"></div></div><div id="plGlare"></div></div>
   <p id="plT"></p><p id="plA"></p>
   <div id="plBar"><i id="plFill"></i></div>
   <div id="plTime"><span id="plCur">0:00</span><span>0:30</span></div>
@@ -605,7 +611,7 @@ function openPlayer(d,L,i){
   pl={d,L,i:-1};const v=d.format==='Vinyle';
   $('player').style.setProperty('--pc',d.cc||`hsl(${hue(d.artiste||d.titre||'')} 45% 40%)`);
   const src=d.coverData||d.cover;$('plBg').innerHTML=okUrl(src)?`<img src="${esc(src)}" alt="">`:'';
-  $('plDisc').className=v?'v':'c';$('plLab').innerHTML=`<div class="cov">${cover(d)}</div>`;
+  $('plDisc').className=v?'v':'c';$('plGlare').className=v?'v':'c';$('plLab').innerHTML=`<div class="cov">${cover(d)}</div>`;
   $('plList').innerHTML=L.map((x,k)=>`<button type="button" data-i="${k}"><b>${k+1}</b><span>${esc(x.title)}</span><em>${fmt(x.duration)}</em></button>`).join('');
   $('plFill').style.width='0';$('plCur').textContent='0:00';
   $('player').classList.remove('hide');$('player').scrollTop=0;
