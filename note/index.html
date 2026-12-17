@@ -142,15 +142,18 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 #pullC p{margin:0 0 12px;color:var(--soft)}
 #feuil{background:#2c2f36;border-color:#3a3d45;color:#fff}
 /* lecteur plein écran */
-#player{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--pc,#3a3a42) 55%,#0e0e10),#0b0b0d 75%);color:#fff;overflow-y:auto;overscroll-behavior:contain}
+#player{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--pc,#3a3a42) 55%,#0e0e10),#0b0b0d 75%);color:#fff;overflow:hidden}
 #plBg{position:fixed;inset:-40px;z-index:0;pointer-events:none}
 #plBg img{width:100%;height:100%;object-fit:cover;filter:blur(18px) saturate(1.3);opacity:.5}
 #plBg::after{content:'';position:absolute;inset:0;background:linear-gradient(#0b0b0d55,#0b0b0dcc 60%,#0b0b0d)}
-#plIn{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:12px 20px calc(30px + env(safe-area-inset-bottom))}
+#plIn{position:relative;z-index:1;max-width:560px;height:100%;margin:0 auto;padding:10px 20px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+#plHead{flex:none}
+#plList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 30px),transparent);padding:10px 0 24px}
+@media (orientation:landscape) and (max-height:700px){#plIn{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:28px}#plTop{grid-column:1/-1}#plHead{grid-row:2;display:flex;flex-direction:column;justify-content:center}#plList{grid-row:2}#plTop{min-height:40px}#plDisc{width:min(28vw,34vh)!important;margin-top:0!important}#plT{margin-top:6px!important;font-size:18px!important}#plBar{margin-top:8px!important}#plCtl{margin:4px 0 0!important;gap:20px!important}#plCtl #plP{width:62px!important;height:62px!important}#plNote{display:none}}
 #plTop{display:flex;align-items:center;justify-content:space-between;min-height:48px}
 #plTop span{font-size:13px;color:#ffffffa8;letter-spacing:.02em}
 #plX{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;font-size:24px;line-height:1}
-#plDisc{width:min(72vw,40vh,330px);aspect-ratio:1;margin:14px auto 0;border-radius:50%;position:relative;animation:spin 3.2s linear infinite;animation-play-state:paused;box-shadow:0 24px 50px #000a}
+#plDisc{width:min(62vw,30vh,300px);aspect-ratio:1;margin:6px auto 0;border-radius:50%;position:relative;animation:spin 3.2s linear infinite;animation-play-state:paused;box-shadow:0 24px 50px #000a}
 #plDisc.on{animation-play-state:running}
 #plDisc.v{background:radial-gradient(circle,transparent 0 34%,#0a0a0a 34.5% 36%,#1c1c1c 36.5%,#2a2a2a 50%,#141414 51%,#262626 66%,#111 67%,#222 80%,#0b0b0b 81% 100%)}
 #plDisc.c{background:radial-gradient(circle,transparent 0 34%,#cfd3da 34.5% 36%,transparent 36.5%),conic-gradient(#e8ebef,#fafbfc,#aeb5c0,#f0f2f5,#c3c9d2,#e8ebef)}
@@ -158,12 +161,12 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 #plLab .cov{width:100%;height:100%;border-radius:0}
 #plLab::after{content:'';position:absolute;left:46%;top:46%;width:8%;height:8%;border-radius:50%;background:#0b0b0d}
 @keyframes spin{to{transform:rotate(360deg)}}
-#plT{margin:22px 0 2px;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.2;text-align:center}
+#plT{margin:16px 0 2px;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.2;text-align:center}
 #plA{margin:0;text-align:center;color:#ffffffb3;font-size:15px}
-#plBar{margin:20px 0 4px;height:6px;border-radius:3px;background:#ffffff26;overflow:hidden}
+#plBar{margin:14px 0 4px;height:6px;border-radius:3px;background:#ffffff26;overflow:hidden}
 #plBar i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
 #plTime{display:flex;justify-content:space-between;font-size:12px;color:#ffffff99}
-#plCtl{display:flex;align-items:center;justify-content:center;gap:28px;margin:14px 0 22px}
+#plCtl{display:flex;align-items:center;justify-content:center;gap:28px;margin:8px 0 4px}
 #plCtl button{border:0;background:none;color:#fff;display:grid;place-items:center;width:56px;height:56px;border-radius:50%}
 #plCtl svg{width:32px;height:32px}
 #plCtl #plP{width:78px;height:78px;background:#fff;color:#0e0e10}
@@ -174,7 +177,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 #plList button em{font-style:normal;color:#ffffff80;font-size:13px}
 #plList button.on{color:var(--red);font-weight:700}
 #plList button.on b{color:var(--red)}
-#plNote{font-size:12px;color:#ffffff80;text-align:center;margin-top:14px}
+#plNote{display:none}
 .listen{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--red);color:#fff;font-size:17px;font-weight:700;margin:6px 0 8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -213,7 +216,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <button id="manBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter à la main</button>
   <button id="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Sauvegarder la collection</button>
   <button id="impB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Restaurer une sauvegarde</button>
-  <p>Collection gardée sur ce téléphone · version 18</p>
+  <p>Collection gardée sur ce téléphone · version 19</p>
   <input type="file" id="imp" accept=".json,application/json" class="hide">
 </div></div>
 
@@ -265,7 +268,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 <div id="toast" class="hide"></div>
 <div id="player" class="hide" aria-label="Lecteur"><div id="plBg"></div><div id="plIn">
   <div id="plTop"><span>EN ÉCOUTE · EXTRAITS DE 30 S</span><button id="plX" aria-label="Fermer le lecteur">×</button></div>
-  <div id="plDisc"><div id="plLab"></div></div>
+  <div id="plHead"><div id="plDisc"><div id="plLab"></div></div>
   <p id="plT"></p><p id="plA"></p>
   <div id="plBar"><i id="plFill"></i></div>
   <div id="plTime"><span id="plCur">0:00</span><span>0:30</span></div>
@@ -273,6 +276,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
     <button id="plPrev" aria-label="Morceau précédent"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
     <button id="plP" aria-label="Lecture ou pause"><svg viewBox="0 0 24 24" fill="currentColor"><path id="plIco" d="M8 5v14l11-7z"/></svg></button>
     <button id="plNext" aria-label="Morceau suivant"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  </div>
   </div>
   <div id="plList"></div>
   <p id="plNote">Extraits Deezer de 30 secondes par morceau.</p>
