@@ -159,12 +159,11 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 #plDisc.v{background:radial-gradient(circle,transparent 0 52%,#2e2e2e 52.3% 52.9%,transparent 53.2% 64%,#2e2e2e 64.3% 64.9%,transparent 65.2% 77%,#2e2e2e 77.3% 77.9%,transparent 78.2% 96.5%,#070707 96.8%),repeating-radial-gradient(circle,#101010 0 1.2px,#1c1c1c 1.2px 2.4px)}
 #plDisc.c{background:radial-gradient(circle,transparent 0 6.6%,#c9ced5 6.7% 7.6%,#e3e7ecb3 7.7% 12.6%,#aab0b9 12.7% 13.4%,#eef1f4a0 13.5% 26.4%,#b8bec7 26.5% 27.4%,transparent 27.6% 98.6%,#c2c8d0 98.8%),conic-gradient(#d4d9e0,#f6f8fa,#bfcde3,#e6d3ef,#f6efcd,#cfeee0,#dce2e9,#f7f8fa,#c4ccd8,#e9d2ee,#f3edc8,#d2ebe0,#d4d9e0)}
 #plLab{position:absolute;z-index:1;inset:27%;border-radius:50%;overflow:hidden;background:#333}
-#plLab .cov{width:100%;height:100%;border-radius:0}
+#plLab{clip-path:circle(50%);-webkit-clip-path:circle(50%)}
+#plLab .cov{position:absolute!important;inset:0;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important}
+#plLab .cov img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover;border-radius:50%}
+#plLab .ph{border-radius:50%}
 #plLab::after{content:'';position:absolute;left:45%;top:45%;width:10%;height:10%;border-radius:50%;background:#0b0b0d;box-shadow:0 0 0 1px #ffffff30}
-#plDisc.v{background:radial-gradient(circle,#1a1a1a 0 96%,#2a2a2a 96.5%,#0a0a0a 98%)!important}
-#plDisc.v #plLab{inset:2.2%}
-#plDisc.v::before{content:'';position:absolute;z-index:2;inset:2.2%;border-radius:50%;background:radial-gradient(circle,transparent 0 52%,#00000059 52.3% 53%,transparent 53.3% 64%,#00000059 64.3% 65%,transparent 65.3% 77%,#00000059 77.3% 78%,transparent 78.3%),repeating-radial-gradient(circle,#0000001f 0 1px,#ffffff0d 1px 2.2px);-webkit-mask:radial-gradient(circle,transparent 0 30%,#000 31%);mask:radial-gradient(circle,transparent 0 30%,#000 31%)}
-#plDisc.v #plLab::after{width:4%;height:4%;left:48%;top:48%}
 #plDisc.c #plLab{inset:0;background:none;-webkit-mask:radial-gradient(circle,transparent 0 27.6%,#000 28% 98.4%,transparent 98.7%);mask:radial-gradient(circle,transparent 0 27.6%,#000 28% 98.4%,transparent 98.7%)}
 #plDisc.c #plLab::after{display:none}
 #plCdTxt{display:none}
@@ -172,7 +171,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
 #plDisc.c #plCdTxt small{display:block;font-weight:600;font-size:.8em;opacity:.9}
 #plDisc.c::after{content:'';position:absolute;z-index:2;inset:16%;border-radius:50%;background:repeating-conic-gradient(#ffffff00 0 3deg,#ffffff12 3deg 4deg);-webkit-mask:radial-gradient(circle,transparent 0 33%,#000 34%);mask:radial-gradient(circle,transparent 0 33%,#000 34%)}
 #plGlare{position:absolute;inset:0;border-radius:50%;pointer-events:none}
-#plGlare.v{background:conic-gradient(from 25deg,transparent 0 6%,#ffffff2e 11%,transparent 16% 50%,#ffffff24 61%,transparent 66%);-webkit-mask:radial-gradient(circle,transparent 0 30%,#000 31%);mask:radial-gradient(circle,transparent 0 30%,#000 31%)}
+#plGlare.v{background:conic-gradient(from 25deg,transparent 0 6%,#ffffff24 11%,transparent 16% 50%,#ffffff1a 61%,transparent 66%);-webkit-mask:radial-gradient(circle,transparent 0 46%,#000 46.5%);mask:radial-gradient(circle,transparent 0 46%,#000 46.5%)}
 #plGlare.c{background:conic-gradient(from 35deg,transparent 0 4%,#ffffffa0 9%,transparent 15% 50%,#ffffff80 59%,transparent 65%);mix-blend-mode:soft-light;-webkit-mask:radial-gradient(circle,transparent 0 6.6%,#000 7%);mask:radial-gradient(circle,transparent 0 6.6%,#000 7%)}
 @keyframes spin{to{transform:rotate(360deg)}}
 #plT{margin:16px 0 2px;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.2;text-align:center}
@@ -230,7 +229,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:3px;
   <button id="manBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter à la main</button>
   <button id="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Sauvegarder la collection</button>
   <button id="impB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Restaurer une sauvegarde</button>
-  <p>Collection gardée sur ce téléphone · version 22</p>
+  <p>Collection gardée sur ce téléphone · version 23</p>
   <input type="file" id="imp" accept=".json,application/json" class="hide">
 </div></div>
 
