@@ -406,7 +406,7 @@ function controle(src){ const im=new Image(); im.onload=()=>{ try{
   for(let y=1;y<h-1;y++) for(let X=1;X<w-1;X++){ const i=y*w+X; hist[Math.min(1023,Math.abs(4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w])|0)]++; n++; }
   let acc=0, p=0; const lim=n*0.995; while(p<1023 && (acc+=hist[p])<lim) p++;
   const net=p*140/Math.max(lum,1);
-  let msg=''; if(lum<70) msg='Photo trop sombre : rapprochez-vous de la lumière et reprenez-la.'; else if(net<50) msg='Photo floue : reprenez-la pour qu’elle soit lisible.';
+  let msg=''; if(lum<70) msg='La photo semble trop sombre. Nous vous conseillons de la reprendre dans un endroit mieux éclairé.'; else if(net<50) msg='La photo semble floue. Nous vous conseillons de la reprendre afin de garantir la lisibilité du ticket.';
   if(msg && $('out').src===src){ $('qual').textContent=msg; $('qual').classList.remove('hide'); $('s3').classList.add('douteux'); }
 }catch(e){} }; im.src=src; }
 function preview(){ // la photo s'affiche tout de suite, le détourage suit
