@@ -89,8 +89,8 @@ small{color:var(--mute);font-size:14px;font-weight:500}
 #shut{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));width:78px;height:78px;margin-left:-39px;border-radius:50%;border:5px solid rgba(255,255,255,.55);background:#fff;background-clip:padding-box;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.4)}
 #shut:active{transform:scale(.93)}
 #s1{min-height:calc(100svh - 92px);display:flex;flex-direction:column;padding:28px 24px 22px}
-#s1 .hero{cursor:pointer;-webkit-tap-highlight-color:transparent;grid-template-columns:minmax(0,1fr);text-align:center;margin:auto 0 32px;gap:20px}
-#s1 .hero svg{order:-1;width:84px;margin:0 auto;cursor:pointer}
+#s1 .hero{grid-template-columns:minmax(0,1fr);text-align:center;margin:auto 0 32px;gap:20px}
+#s1 .hero svg{order:-1;width:84px;margin:0 auto}
 body.haslot #s1 .hero svg{display:none}
 #s1 .hero svg{order:-1;width:min(150px,40vw);margin:0 auto}
 #s1 .hero h1{font-size:21px;line-height:1.3;letter-spacing:-.2px;font-weight:700;margin:0}
@@ -244,7 +244,6 @@ function preview(){ // la photo s'affiche tout de suite, le détourage suit
   window.scrollTo({top:0});
 }
 $('go').addEventListener('click',openCam);
-document.querySelector('#s1 .hero').addEventListener('click',openCam); // le dessin et le titre ouvrent aussi l'appareil photo
 $('more').addEventListener('click',openCam);
 $('shut').addEventListener('click',shoot);
 $('camx').addEventListener('click',closeCam);
