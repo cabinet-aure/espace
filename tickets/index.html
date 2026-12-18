@@ -315,7 +315,7 @@ $('go').classList.add('hide'); document.querySelector('.soc').classList.add('hid
   try{ const d=await appel({action:'infos',jeton:JETON}); st.textContent='';
     if(d.connexion) return login();
     if(!d.ok) return bloquer(d.erreur||'Le service n’a pas pu être ouvert.');
-    demarrer(d);
+    demarrer(d); setTimeout(reprendreAttente,500);
   }catch(e){ st.textContent=''; bloquer('Connexion impossible. Vérifiez le réseau et rechargez la page.'); }
 })();
 // ===== Mes derniers envois (groupes seulement, 48 heures, sur ce téléphone) =====
@@ -633,16 +633,43 @@ async function poster(o){
     try{ const d=await appel(o);
       if(d.ok) return d; if(d.connexion){ const e=new Error('Merci de vous reconnecter.'); e.fin=true; e.cx=true; throw e; }
       if(!d.occupe||n>=2) throw new Error(d.erreur||'Erreur'); }
-    catch(e){ if(e.fin||n>=2) throw e; }
+    catch(e){ if(e instanceof TypeError) e.reseau=true; if(e.fin||n>=2) throw e; }
     await new Promise(r=>setTimeout(r,(n+1)*4000));
   }
 }
+// ===== Petit son « whoosh » à la fin de l'envoi =====
+let AC=null;
+function sonPret(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){} }
+function whoosh(){ try{ if(!AC) return; const t=AC.currentTime, d=0.45, n=Math.round(AC.sampleRate*d), b=AC.createBuffer(1,n,AC.sampleRate), x=b.getChannelData(0);
+  for(let i=0;i<n;i++) x[i]=Math.random()*2-1;
+  const s=AC.createBufferSource(); s.buffer=b; const f=AC.createBiquadFilter(); f.type='bandpass'; f.Q.value=1.2;
+  f.frequency.setValueAtTime(350,t); f.frequency.exponentialRampToValueAtTime(3200,t+d);
+  const g=AC.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.5,t+0.12); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t); s.stop(t+d); }catch(e){} }
+// ===== Sans réseau : les tickets restent sur le téléphone et partent tout seuls au retour du réseau =====
+const idb=()=>new Promise(r=>{ try{ const q=indexedDB.open('tickets_aure',1); q.onupgradeneeded=()=>q.result.createObjectStore('attente',{keyPath:'k',autoIncrement:true}); q.onsuccess=()=>r(q.result); q.onerror=()=>r(null); }catch(e){ r(null); } });
+async function garderAttente(l){ const db=await idb(); if(!db) return; await new Promise(r=>{ const tx=db.transaction('attente','readwrite'), st=tx.objectStore('attente'); st.clear(); l.forEach(t=>st.add({src:t.src,note:t.note,soc:t.soc})); tx.oncomplete=r; tx.onerror=r; }); }
+async function lireAttente(){ const db=await idb(); if(!db) return []; return new Promise(r=>{ const q=db.transaction('attente').objectStore('attente').getAll(); q.onsuccess=()=>r(q.result||[]); q.onerror=()=>r([]); }); }
+async function reprendreAttente(){
+  if(busy||!JETON||!navigator.onLine) return; const l=await lireAttente(); if(!l.length) return;
+  l.forEach(t=>{ if(!lot.some(x=>x.src===t.src)) lot.push({src:t.src,note:t.note,soc:SOCS.find(s=>s.code===t.soc.code)||t.soc}); });
+  render(); $('send').click();
+}
+addEventListener('online',reprendreAttente);
+function horsLigne(){
+  garderAttente(lot); busy=false; render(); ['art','bar'].forEach(i=>$(i).classList.add('hide'));
+  $('ovT').textContent='Pas de réseau';
+  $('ovP').textContent=(lot.length>1?'Vos '+lot.length+' tickets sont gardés sur le téléphone. Ils partiront':'Votre ticket est gardé sur le téléphone. Il partira')+' tout seul'+(lot.length>1?'s':'')+' dès que le réseau revient.';
+  $('ok').classList.remove('hide');
+}
 $('send').addEventListener('click',async()=>{
+  sonPret();
   busy=true; $('ok').onclick=null; const n=lot.length; $('ov').classList.remove('hide');
   ['art','bar'].forEach(i=>$(i).classList.remove('hide')); $('check').classList.add('hide');
   $('ok').classList.add('hide'); $('ovX').classList.add('hide');
   $('ovT').textContent='Ne quittez pas cet écran';
   $('ovP').textContent=n>1?`Envoi de vos ${n} tickets au cabinet`:'Envoi de votre ticket au cabinet';
+  if(!navigator.onLine){ $('ov').classList.remove('hide'); return horsLigne(); }
   const bi=$('barI'); let pc=4; bi.style.width='4%';
   const prog=setInterval(()=>{ pc+=(94-pc)*0.06; bi.style.width=pc.toFixed(1)+'%'; },150); // la barre avance en continu pendant l'envoi const lotId='T'+Date.now().toString(36);
   try{
@@ -658,18 +685,19 @@ $('send').addEventListener('click',async()=>{
       }catch(e){ if(!err||e.cx) err=e; }
     }));
     clearInterval(prog); if(err) throw err;
-    bi.style.width='100%';
+    bi.style.width='100%'; garderAttente([]); whoosh();
     busy=false; render(); ['art','bar'].forEach(i=>$(i).classList.add('hide')); $('check').classList.remove('hide');
     $('ovT').textContent="C'est envoyé !"; $('ovP').textContent=n>1?`Vos ${n} tickets sont bien arrivés au cabinet.`:'Votre ticket est bien arrivé au cabinet.';
     $('ok').classList.remove('hide'); $('ok').focus();
   }catch(e){
-    clearInterval(prog); busy=false; render(); ['art','bar'].forEach(i=>$(i).classList.add('hide'));
+    clearInterval(prog); if(e.reseau||!navigator.onLine) return horsLigne();
+    busy=false; render(); ['art','bar'].forEach(i=>$(i).classList.add('hide'));
     $('ovT').textContent='L’envoi n’a pas pu se terminer';
     $('ovP').textContent=(e.message||'Réseau indisponible.')+(lot.length?` ${lot.length>1?'Les '+lot.length+' tickets restants sont gardés':'Le ticket restant est gardé'} : réessayez avec « Envoyer au cabinet ».`:'');
     $('ok').classList.remove('hide'); if(e.cx) $('ok').onclick=()=>{ $('ov').classList.add('hide'); login(); };
   }
 });
-$('ok').addEventListener('click',()=>{ $('ov').classList.add('hide'); render(); $('s1').querySelector('h1').textContent='Prenez vos tickets en photo'; });
+$('ok').addEventListener('click',()=>{ $('ov').classList.add('hide'); render(); $('s1').querySelector('h1').innerHTML='Prenez vos tickets<br>en photo'; });
 }
 </script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
