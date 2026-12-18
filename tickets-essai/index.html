@@ -88,6 +88,12 @@ small{color:var(--mute);font-size:14px;font-weight:500}
 #camh{position:absolute;left:0;right:0;top:calc(22px + env(safe-area-inset-top));margin:0;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 #shut{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));width:78px;height:78px;margin-left:-39px;border-radius:50%;border:5px solid rgba(255,255,255,.55);background:#fff;background-clip:padding-box;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.4)}
 #shut:active{transform:scale(.93)}
+#s1{min-height:calc(100svh - 92px);display:flex;flex-direction:column}
+#s1 .hero{flex:1;grid-template-columns:minmax(0,1fr);text-align:center;align-content:center;gap:28px;margin:0}
+#s1 .hero svg{order:-1;width:min(220px,58vw);margin:0 auto}
+#s1 .hero h1{font-size:32px}
+#s1 #go{margin-top:20px;min-height:64px;font-size:18px}
+body.haslot #s1{min-height:0}body.haslot #s1 .hero svg{width:110px}
 @media (prefers-reduced-motion:reduce){.spk,.scanl,.scan{animation:none}}
 @media (prefers-reduced-motion:no-preference){.btn{transition:transform .12s}.btn:active{transform:scale(.97)}}
 </style>
@@ -367,7 +373,7 @@ $('add').addEventListener('click',()=>{
   window.scrollTo({top:0});
 });
 function render(){
-  $('lot').classList.toggle('hide',!lot.length);
+  $('lot').classList.toggle('hide',!lot.length); document.body.classList.toggle('haslot',lot.length>0);
   $('lotT').textContent=lot.length+(lot.length>1?' tickets prêts':' ticket prêt');
   $('thumbs').innerHTML=lot.map((t,i)=>`<figure><img src="${t.src}" alt="Ticket ${i+1}"><button data-i="${i}" aria-label="Retirer">×</button><figcaption></figcaption><em></em></figure>`).join('');
   $('thumbs').querySelectorAll('figcaption').forEach((f,i)=>f.textContent=lot[i].note||'Ticket '+(i+1));
