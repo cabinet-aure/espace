@@ -614,12 +614,18 @@ $('send').addEventListener('click',async()=>{
   $('ovP').textContent=n>1?`Envoi de vos ${n} tickets au cabinet`:'Envoi de votre ticket au cabinet';
   const bi=$('barI'); bi.style.width='4%'; const lotId='T'+Date.now().toString(36);
   try{
-    for(let i=0;i<lot.length;){
-      const t=lot[i]; if(!t.fin) t.fin=await detoure(t.src,t.note); const [w,h]=await taille(t.fin);
-      const d=await poster({action:'depot',jeton:JETON,code:t.soc.code,base64:pdfDepuisJpeg(t.fin,w,h),precision:t.note});
-      if(d.annulation&&d.id){ const l=envoisLoc(); l.push({id:d.id,n:t.soc.nom,t:Date.now(),m:await mini(t.fin)}); garder(l); }
-      lot.splice(i,1); bi.style.width=Math.round((n-lot.length)/n*100)+'%'; // un ticket envoyé sort de la liste : rien n'est envoyé deux fois
-    }
+    // tous les tickets partent en même temps ; chaque ticket arrivé sort de la liste (rien n'est envoyé deux fois)
+    let err=null;
+    await Promise.all(lot.slice().map(async t=>{
+      try{
+        if(!t.fin) t.fin=t.note?avecNote(await new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.src=t.src; }),t.note):t.src; // photo brute : le détourage se fait au cabinet
+        const [w,h]=await taille(t.fin);
+        const d=await poster({action:'depot',jeton:JETON,code:t.soc.code,base64:pdfDepuisJpeg(t.fin,w,h),precision:t.note});
+        if(d.annulation&&d.id){ const l=envoisLoc(); l.push({id:d.id,n:t.soc.nom,t:Date.now(),m:await mini(t.fin)}); garder(l); }
+        lot.splice(lot.indexOf(t),1); bi.style.width=Math.round((n-lot.length)/n*100)+'%';
+      }catch(e){ if(!err||e.cx) err=e; }
+    }));
+    if(err) throw err;
     busy=false; render(); ['art','bar'].forEach(i=>$(i).classList.add('hide')); $('check').classList.remove('hide');
     $('ovT').textContent="C'est envoyé !"; $('ovP').textContent=n>1?`Vos ${n} tickets sont bien arrivés au cabinet.`:'Votre ticket est bien arrivé au cabinet.';
     $('ok').classList.remove('hide'); $('ok').focus();
