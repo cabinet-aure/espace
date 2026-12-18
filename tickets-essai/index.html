@@ -83,10 +83,11 @@ small{color:var(--mute);font-size:14px;font-weight:500}
 #camv{position:fixed;inset:0;background:#000;z-index:8}
 #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #live{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#live polygon{fill:rgba(255,154,60,.18);stroke:#ff9a3c;stroke-width:4;stroke-linejoin:round;transition:all .15s}
+#live polygon{fill:rgba(255,255,255,.22);stroke:#fff;stroke-width:3;stroke-linejoin:round;transition:all .15s}
+#live circle{fill:#fff;stroke:#1a73e8;stroke-width:4;transition:all .15s}
 #camx{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:28px;line-height:1;cursor:pointer}
 #camh{position:absolute;left:0;right:0;top:calc(22px + env(safe-area-inset-top));margin:0;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-#shut{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));width:78px;height:78px;margin-left:-39px;border-radius:50%;border:6px solid #fff;background:linear-gradient(135deg,var(--a),var(--a2));cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+#shut{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));width:78px;height:78px;margin-left:-39px;border-radius:50%;border:5px solid rgba(255,255,255,.55);background:#fff;background-clip:padding-box;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.4)}
 #shut:active{transform:scale(.93)}
 @media (prefers-reduced-motion:reduce){.spk,.scanl,.scan{animation:none}}
 @media (prefers-reduced-motion:no-preference){.btn{transition:transform .12s}.btn:active{transform:scale(.97)}}
@@ -116,7 +117,7 @@ small{color:var(--mute);font-size:14px;font-weight:500}
 
   <section id="s2" class="hide">
     <h1>Un instant…</h1>
-    <div id="stage"><canvas id="cv"></canvas><svg id="poly"><polygon fill="rgba(255,154,60,.22)" stroke="#ff9a3c" stroke-width="3" pathLength="100"/></svg></div>
+    <div id="stage"><canvas id="cv"></canvas><svg id="poly"><polygon fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="3" pathLength="100"/></svg></div>
   </section>
 
   <section id="s3" class="hide">
@@ -136,7 +137,7 @@ small{color:var(--mute);font-size:14px;font-weight:500}
 </main>
 <div id="camv" class="hide">
   <video id="vid" playsinline muted autoplay></video>
-  <svg id="live"><polygon/></svg>
+  <svg id="live"><polygon/><circle r="0"/><circle r="0"/><circle r="0"/><circle r="0"/></svg>
   <button id="camx" type="button" aria-label="Fermer">×</button>
   <p id="camh">Cadrez le ticket</p>
   <button id="shut" type="button" aria-label="Prendre la photo"></button>
@@ -200,11 +201,14 @@ function liveDetect(){
   small.getContext('2d').drawImage(v,0,0,small.width,small.height);
   const q=findQuad(small);
   const pg=$('live').querySelector('polygon');
-  if(!q){ pg.setAttribute('points',''); $('camh').textContent='Cadrez le ticket'; return; }
+  const cs=$('live').querySelectorAll('circle');
+  if(!q){ pg.setAttribute('points',''); cs.forEach(c=>c.setAttribute('r',0)); $('camh').textContent='Cadrez le ticket'; return; }
   // passage des coordonnées vidéo à l'écran (object-fit: cover)
   const W=innerWidth,H=innerHeight, sc=Math.max(W/v.videoWidth,H/v.videoHeight), ox=(W-v.videoWidth*sc)/2, oy=(H-v.videoHeight*sc)/2;
   $('live').setAttribute('viewBox',`0 0 ${W} ${H}`);
-  pg.setAttribute('points',q.map(p=>(p.x/k*sc+ox)+','+(p.y/k*sc+oy)).join(' '));
+  const P=q.map(p=>[p.x/k*sc+ox,p.y/k*sc+oy]);
+  pg.setAttribute('points',P.map(p=>p.join(',')).join(' '));
+  cs.forEach((c,i)=>{ c.setAttribute('cx',P[i][0]); c.setAttribute('cy',P[i][1]); c.setAttribute('r',9); });
   $('camh').textContent='Ticket repéré';
 }
 function shoot(){
