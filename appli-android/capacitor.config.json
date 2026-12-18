@@ -1,6 +1,6 @@
 {
   "appId": "fr.cabinetaure.tickets",
-  "appName": "Mes tickets",
+  "appName": "Tickets AURE",
   "webDir": "www",
   "android": { "backgroundColor": "#ff5a36" }
 }
