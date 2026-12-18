@@ -204,7 +204,7 @@ $('cam').addEventListener('change',e=>{
   im.src=u;
 });
 
-let stream=null, loop=null;
+let stream=null, loop=null, liveQ=null, liveT=0, shotQ=null;
 const small=document.createElement('canvas');
 async function openCam(){
   try{
@@ -219,20 +219,24 @@ function liveDetect(){
   const k=Math.min(1,320/Math.max(v.videoWidth,v.videoHeight));
   small.width=Math.round(v.videoWidth*k); small.height=Math.round(v.videoHeight*k);
   small.getContext('2d').drawImage(v,0,0,small.width,small.height);
-  const q=findQuad(small);
-  const pg=$('live').querySelector('polygon');
-  if(!q){ pg.setAttribute('points',''); $('camh').textContent='Cadrez le ticket'; return; }
+  let q=findQuad(small);
+  const pg=$('live').querySelector('polygon'), now=Date.now();
+  if(q){ q=q.map(p=>({x:p.x/k,y:p.y/k})); // en pixels vidéo
+    if(liveQ) q=q.map((p,i)=>({x:liveQ[i].x*0.45+p.x*0.55,y:liveQ[i].y*0.45+p.y*0.55})); // lissage, contour plus stable
+    liveQ=q; liveT=now; }
+  else if(liveQ && now-liveT<700) q=liveQ; // on garde le dernier contour un court instant
+  else { liveQ=null; pg.setAttribute('points',''); $('camh').textContent='Cadrez le ticket'; return; }
   // passage des coordonnées vidéo à l'écran (object-fit: cover)
   const W=innerWidth,H=innerHeight, sc=Math.max(W/v.videoWidth,H/v.videoHeight), ox=(W-v.videoWidth*sc)/2, oy=(H-v.videoHeight*sc)/2;
   $('live').setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const P=q.map(p=>[p.x/k*sc+ox,p.y/k*sc+oy]);
+  const P=q.map(p=>[p.x*sc+ox,p.y*sc+oy]);
   pg.setAttribute('points',P.map(p=>p.join(',')).join(' '));
   $('camh').textContent='Ticket repéré';
 }
 function shoot(){
   const v=$('vid'); if(!v.videoWidth) return;
   const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight;
-  c.getContext('2d').drawImage(v,0,0); closeCam();
+  c.getContext('2d').drawImage(v,0,0); shotQ=(liveQ && Date.now()-liveT<700)?liveQ.map(p=>({...p})):null; closeCam(); liveQ=null;
   const im=new Image(); im.onload=()=>{ img=im; preview(); const go=()=>{ if(!ready) return setTimeout(go,300); detect(); }; go(); };
   im.src=c.toDataURL('image/jpeg',0.92);
 }
@@ -270,12 +274,27 @@ function findQuad(cnv){
   let sum=0; for(let t=0;t<256;t++) sum+=t*hist[t];
   let sB=0,wB=0,best=0,th=128; for(let t=0;t<256;t++){ wB+=hist[t]; if(!wB) continue; const wF=N-wB; if(!wF) break; sB+=t*hist[t]; const mB=sB/wB, mF=(sum-sB)/wF, v=wB*wF*(mB-mF)*(mB-mF); if(v>best){best=v;th=t;} }
   let res=null;
-  for(const bright of [true,false]){
-    const m=new Uint8Array(N); for(let i=0;i<N;i++) m[i]=(bright?g[i]>th:g[i]<=th)?1:0;
+  for(const bright of [true,false]) for(const dt of [0,-18,18]){
+    const t=th+dt, m=new Uint8Array(N); for(let i=0;i<N;i++) m[i]=(bright?g[i]>t:g[i]<=t)?1:0;
+    closeMask(m,W,H); fillHoles(m,W,H);
     const q=largestQuad(m,W,H); if(q && (!res || q.score>res.score)) res=q;
   }
   if(!res) return null;
   return order(res.pts.map(p=>({x:p.x/k,y:p.y/k})));
+}
+// referme les petites coupures du bord (3x3 : dilatation puis érosion)
+function closeMask(m,W,H){
+  const t=new Uint8Array(m.length);
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ let v=0; for(let dy=-1;dy<=1&&!v;dy++) for(let dx=-1;dx<=1;dx++){ const xx=x+dx,yy=y+dy; if(xx>=0&&yy>=0&&xx<W&&yy<H&&m[yy*W+xx]){v=1;break;} } t[y*W+x]=v; }
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ let v=1; for(let dy=-1;dy<=1&&v;dy++) for(let dx=-1;dx<=1;dx++){ const xx=x+dx,yy=y+dy; if(xx>=0&&yy>=0&&xx<W&&yy<H&&!t[yy*W+xx]){v=0;break;} } m[y*W+x]=v; }
+}
+// bouche les trous laissés par le texte imprimé à l'intérieur du ticket
+function fillHoles(m,W,H){
+  const N=W*H, seen=new Uint8Array(N), st=new Int32Array(N); let sp=0;
+  const push=i=>{ if(!m[i]&&!seen[i]){ seen[i]=1; st[sp++]=i; } };
+  for(let x=0;x<W;x++){ push(x); push((H-1)*W+x); } for(let y=0;y<H;y++){ push(y*W); push(y*W+W-1); }
+  while(sp){ const j=st[--sp], x=j%W; if(x>0) push(j-1); if(x<W-1) push(j+1); if(j>=W) push(j-W); if(j<N-W) push(j+W); }
+  for(let i=0;i<N;i++) if(!m[i]&&!seen[i]) m[i]=1;
 }
 function largestQuad(m,W,H){
   const N=W*H, lab=new Int32Array(N), st=new Int32Array(N); let id=0, best=null;
@@ -293,10 +312,10 @@ function largestQuad(m,W,H){
       if(y<H-1&&m[j+W]&&!lab[j+W]){lab[j+W]=id;st[sp++]=j+W;}
     }
     if(cnt<N*0.05||cnt>N*0.92) continue;
-    if(edge>(W+H)*0.6) continue; // c'est le fond, pas le ticket
+    if(edge>(W+H)*0.9) continue; // c'est le fond, pas le ticket
     const P=[a,b,c2,e]; let ar=0; for(let t=0;t<4;t++){ const p=P[t],q=P[(t+1)%4]; ar+=p.x*q.y-q.x*p.y; } ar=Math.abs(ar)/2;
     const fill=cnt/Math.max(1,ar); // proche de 1 si la forme est bien un quadrilatère
-    if(fill<0.75||fill>1.25) continue;
+    if(fill<0.82||fill>1.18) continue;
     const score=cnt*(1-Math.abs(1-fill));
     if(!best||score>best.score) best={pts:P.map(p=>({x:p.x+.5,y:p.y+.5})),score};
   }
@@ -316,7 +335,10 @@ function homography(src,dst){ // matrice qui envoie dst -> src
 function detect(){
   st.textContent='';
   const [c,s]=fullCanvas(900);
-  const W=c.width,H=c.height; const q=findQuad(c)||[{x:W*.04,y:H*.03},{x:W*.96,y:H*.03},{x:W*.96,y:H*.97},{x:W*.04,y:H*.97}];
+  const W=c.width,H=c.height; let q=findQuad(c);
+  if(!q && shotQ) q=shotQ.map(p=>({x:p.x*s,y:p.y*s})); // contour vu juste avant la photo
+  if(!q) q=[{x:W*.04,y:H*.03},{x:W*.96,y:H*.03},{x:W*.96,y:H*.97},{x:W*.04,y:H*.97}];
+  shotQ=null;
   pts=q.map(p=>({x:p.x/s,y:p.y/s})); // coordonnées image d'origine
   show('s2'); drawStage();
   const pl=$('poly'); pl.classList.remove('go'); void pl.offsetWidth; pl.classList.add('go');
