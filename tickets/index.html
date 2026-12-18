@@ -612,7 +612,8 @@ $('send').addEventListener('click',async()=>{
   $('ok').classList.add('hide'); $('ovX').classList.add('hide');
   $('ovT').textContent='Ne quittez pas cet écran';
   $('ovP').textContent=n>1?`Envoi de vos ${n} tickets au cabinet`:'Envoi de votre ticket au cabinet';
-  const bi=$('barI'); bi.style.width='4%'; const lotId='T'+Date.now().toString(36);
+  const bi=$('barI'); let pc=4; bi.style.width='4%';
+  const prog=setInterval(()=>{ pc+=(94-pc)*0.06; bi.style.width=pc.toFixed(1)+'%'; },150); // la barre avance en continu pendant l'envoi const lotId='T'+Date.now().toString(36);
   try{
     // tous les tickets partent en même temps ; chaque ticket arrivé sort de la liste (rien n'est envoyé deux fois)
     let err=null;
@@ -622,15 +623,16 @@ $('send').addEventListener('click',async()=>{
         const [w,h]=await taille(t.fin);
         const d=await poster({action:'depot',jeton:JETON,code:t.soc.code,base64:pdfDepuisJpeg(t.fin,w,h),precision:t.note});
         if(d.annulation&&d.id){ const l=envoisLoc(); l.push({id:d.id,n:t.soc.nom,t:Date.now(),m:await mini(t.fin)}); garder(l); }
-        lot.splice(lot.indexOf(t),1); bi.style.width=Math.round((n-lot.length)/n*100)+'%';
+        lot.splice(lot.indexOf(t),1); pc=Math.max(pc,(n-lot.length)/n*94);
       }catch(e){ if(!err||e.cx) err=e; }
     }));
-    if(err) throw err;
+    clearInterval(prog); if(err) throw err;
+    bi.style.width='100%';
     busy=false; render(); ['art','bar'].forEach(i=>$(i).classList.add('hide')); $('check').classList.remove('hide');
     $('ovT').textContent="C'est envoyé !"; $('ovP').textContent=n>1?`Vos ${n} tickets sont bien arrivés au cabinet.`:'Votre ticket est bien arrivé au cabinet.';
     $('ok').classList.remove('hide'); $('ok').focus();
   }catch(e){
-    busy=false; render(); ['art','bar'].forEach(i=>$(i).classList.add('hide'));
+    clearInterval(prog); busy=false; render(); ['art','bar'].forEach(i=>$(i).classList.add('hide'));
     $('ovT').textContent='L’envoi n’a pas pu se terminer';
     $('ovP').textContent=(e.message||'Réseau indisponible.')+(lot.length?` ${lot.length>1?'Les '+lot.length+' tickets restants sont gardés':'Le ticket restant est gardé'} : réessayez avec « Envoyer au cabinet ».`:'');
     $('ok').classList.remove('hide'); if(e.cx) $('ok').onclick=()=>{ $('ov').classList.add('hide'); login(); };
