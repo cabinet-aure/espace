@@ -130,6 +130,28 @@ body.haslot #s1{min-height:0;padding:22px 18px}body.haslot #go{width:96px;height
 #mesL .an{border:1.5px solid #f3c2c2;color:#d33;background:none;border-radius:10px;padding:7px 10px;font:700 13px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10;display:grid;place-items:center;padding:16px}
 #zoom img{max-width:100%;max-height:100%;border-radius:6px;background:#fff}
+/* ===== Accueil plein écran (proposition A, validée le 18/12/2026) ===== */
+.sheet{display:contents}
+body:has(#s1:not(.hide)):not(.haslot){background:linear-gradient(165deg,#ff5a36 0%,#ff7a3a 45%,#ff9a3c 100%);min-height:100svh;display:flex;flex-direction:column}
+body:has(#s1:not(.hide)):not(.haslot) header{background:none;padding-bottom:0}
+body:has(#s1:not(.hide)):not(.haslot) main{max-width:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column}
+body:has(#s1:not(.hide)):not(.haslot) #s1{background:none;box-shadow:none;border-radius:0;padding:0;min-height:0;flex:1}
+body:has(#s1:not(.hide)):not(.haslot) .sheet .sub1{display:block}
+.sub1{display:none;font-size:13px;color:var(--mute);margin:4px 0 0}
+body:has(#s1:not(.hide)):not(.haslot) #s1 .hero{flex:1;margin:0;padding:18px 24px 70px;justify-content:center;align-content:center;gap:24px}
+body:has(#s1:not(.hide)):not(.haslot) #s1 .hero svg{width:104px}
+body:has(#s1:not(.hide)):not(.haslot) #s1 .hero h1{color:#fff;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.3px}
+body:has(#s1:not(.hide)):not(.haslot) .soc{margin:-40px 24px 66px;text-align:center}
+body:has(#s1:not(.hide)):not(.haslot) .soc b{color:#fff}
+body:has(#s1:not(.hide)):not(.haslot) .chips{justify-content:center}
+body:has(#s1:not(.hide)):not(.haslot) .chips button{background:rgba(255,255,255,.2);border-color:transparent;color:#fff}
+body:has(#s1:not(.hide)):not(.haslot) .chips button[aria-pressed=true]{background:#fff;color:#ff5a36}
+body:has(#s1:not(.hide)):not(.haslot) .sheet{display:flex;flex-direction:column;align-items:center;background:var(--card);border-radius:34px 34px 0 0;padding:0 24px calc(26px + env(safe-area-inset-bottom));min-height:300px;position:relative}
+body:has(#s1:not(.hide)):not(.haslot) #go{margin-top:-58px;width:116px;height:116px;border:6px solid var(--card);box-shadow:0 16px 36px rgba(255,90,54,.45)}
+body:has(#s1:not(.hide)):not(.haslot) #go .halo{inset:-16px;border:2px solid rgba(255,255,255,.7)}
+body:has(#s1:not(.hide)):not(.haslot) .golab{font-size:17px;font-weight:700;color:var(--ink);margin-top:14px}
+body:has(#s1:not(.hide)):not(.haslot) .brand{padding-top:36px}
+body:has(#s1:not(.hide)):not(.haslot) #cx{padding-top:30px}
 </style>
 </head>
 <body>
@@ -179,18 +201,21 @@ body.haslot #s1{min-height:0;padding:22px 18px}body.haslot #go{width:96px;height
         <g class="scan"><rect x="26" y="26" width="68" height="3" rx="1.5" fill="#ff9a3c"/></g>
         <g fill="none" stroke="#ff9a3c" stroke-width="3" stroke-linecap="round"><path d="M30 34v-8h8M90 34v-8h-8M30 112v8h8M90 112v8h-8"/></g>
       </svg>
-      <div><h1>Prenez vos tickets en photo</h1></div>
+      <div><h1>Prenez vos tickets<br>en photo</h1></div>
     </div>
     <div class="soc"><b>Société</b>
     <div class="chips" id="socs"></div></div>
+    <div class="sheet">
     <button id="go" type="button" aria-label="Prendre une photo"><span class="halo"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <div id="cx" class="hide" style="text-align:center"><p class="lead" id="cxT"></p><a class="btn" id="cxL" href="#" style="text-decoration:none">Me connecter à mon espace</a></div>
     <p class="golab">Prendre une photo</p>
+    <p class="sub1">Un ticket par photo</p>
     <button class="lien hide" id="mesB" type="button">Mes derniers envois</button>
     <p class="brand">CABINET <span>AURE</span></p>
     <p class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Envoi sécurisé à votre cabinet</p>
     <input id="cam" type="file" accept="image/*" capture="environment">
     <div id="status"></div>
+    </div>
   </section>
 
   <section id="s2" class="hide">
