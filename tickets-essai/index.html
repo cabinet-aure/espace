@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#111214);--card:light-dark(#ffffff,#1c1d21);--ink:light-dark(#15161a,#f2f3f5);--mute:light-dark(#6b6e78,#a3a6b0);--line:light-dark(#e6e7eb,#2c2e34);--a:#ff5a36;--a2:#ff9a3c;--ok:#16b47a}
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#111214);--card:light-dark(#ffffff,#1c1d21);--ink:light-dark(#15161a,#f2f3f5);--mute:light-dark(#6b6e78,#a3a6b0);--line:light-dark(#e6e7eb,#2c2e34);--a:#ff5a36;--a2:#ff9a3c;--ok:#16b47a;--soft-a:light-dark(#fff1eb,#2a1d18);--line2:light-dark(#d9dbe1,#3a3d45)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
@@ -35,7 +35,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .steps li{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:16px;padding:10px 12px;font-size:15px;font-weight:500}
 .steps i{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:light-dark(#ffe7df,#3a1f18);color:var(--a);font:800 15px "Plus Jakarta Sans",sans-serif;font-style:normal}
 .scan{animation:scan 2.2s ease-in-out infinite}
-@keyframes scan{0%,100%{transform:translateY(0)}50%{transform:translateY(74px)}}
+@keyframes scan{0%,100%{transform:translateY(0)}50%{transform:translateY(64px)}}
 #stage{position:relative;margin:14px 0 0;touch-action:none;user-select:none;background:#222;border-radius:18px;overflow:hidden}
 #stage canvas{display:block;width:100%;height:auto}
 #stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -90,8 +90,8 @@ small{color:var(--mute);font-size:14px;font-weight:500}
 #shut:active{transform:scale(.93)}
 #s1{min-height:calc(100svh - 92px);display:flex;flex-direction:column}
 #s1 .hero{flex:1;grid-template-columns:minmax(0,1fr);text-align:center;align-content:center;gap:28px;margin:0}
-#s1 .hero svg{order:-1;width:min(220px,58vw);margin:0 auto}
-#s1 .hero h1{font-size:32px}
+#s1 .hero svg{order:-1;width:min(150px,40vw);margin:0 auto}
+#s1 .hero h1{font-size:28px}
 #s1 #go{margin-top:20px;min-height:64px;font-size:18px}
 body.haslot #s1{min-height:0}body.haslot #s1 .hero svg{width:110px}
 @media (prefers-reduced-motion:reduce){.spk,.scanl,.scan{animation:none}}
@@ -104,13 +104,13 @@ body.haslot #s1{min-height:0}body.haslot #s1 .hero svg{width:110px}
   <section id="s1">
     <div class="hero">
       <div><h1>Prenez votre ticket en photo</h1></div>
-      <svg viewBox="0 0 120 150" aria-hidden="true">
-        <rect x="14" y="4" width="92" height="142" rx="16" fill="#15161a"/>
-        <rect x="22" y="18" width="76" height="112" rx="6" fill="#2a2c33"/>
-        <path d="M36 28h48v88l-6-4-6 4-6-4-6 4-6-4-6 4-6-4-6 4z" fill="#ffffff"/>
-        <g fill="#c5c8d0"><rect x="42" y="38" width="30" height="4" rx="2"/><rect x="42" y="50" width="36" height="3" rx="1.5"/><rect x="42" y="58" width="28" height="3" rx="1.5"/><rect x="42" y="66" width="34" height="3" rx="1.5"/><rect x="42" y="80" width="36" height="5" rx="2" fill="#ff5a36"/></g>
-        <g class="scan"><rect x="26" y="26" width="68" height="3" rx="1.5" fill="#ff9a3c"/></g>
-        <g fill="none" stroke="#ff9a3c" stroke-width="3" stroke-linecap="round"><path d="M30 34v-8h8M90 34v-8h-8M30 112v8h8M90 112v8h-8"/></g>
+      <svg viewBox="0 0 160 160" aria-hidden="true">
+        <circle cx="80" cy="80" r="76" fill="var(--soft-a)"/>
+        <rect x="50" y="22" width="60" height="112" rx="12" fill="var(--card)" stroke="var(--line2)" stroke-width="3"/>
+        <path d="M62 38h36v66l-4.5-3-4.5 3-4.5-3-4.5 3-4.5-3-4.5 3-4.5-3-4.5 3z" fill="var(--soft-a)"/>
+        <g fill="var(--line2)"><rect x="68" y="46" width="20" height="4" rx="2"/><rect x="68" y="56" width="24" height="3" rx="1.5"/><rect x="68" y="63" width="18" height="3" rx="1.5"/><rect x="68" y="70" width="22" height="3" rx="1.5"/></g>
+        <rect x="68" y="82" width="24" height="4" rx="2" fill="var(--a)" opacity=".7"/>
+        <g class="scan"><rect x="57" y="34" width="46" height="2.5" rx="1.25" fill="var(--a)" opacity=".8"/></g>
       </svg>
     </div>
     <div class="soc"><b>Société</b>
