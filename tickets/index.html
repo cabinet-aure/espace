@@ -639,11 +639,10 @@ async function poster(o){
 }
 // ===== Petit son « whoosh » à la fin de l'envoi =====
 let AC=null;
-function sonPret(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){} }
-function whoosh(){ try{ if(!AC) return; const t=AC.currentTime; // deux petites notes douces, type carillon
-  [[659.25,0],[987.77,0.13]].forEach(([fq,dt])=>{ const o=AC.createOscillator(), g=AC.createGain(); o.type='sine'; o.frequency.value=fq;
-    g.gain.setValueAtTime(0.0001,t+dt); g.gain.exponentialRampToValueAtTime(0.12,t+dt+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dt+0.6);
-    o.connect(g); g.connect(AC.destination); o.start(t+dt); o.stop(t+dt+0.65); }); }catch(e){} }
+let SON=null; const sonBrut=fetch('envoi.mp3').then(r=>r.arrayBuffer()).catch(()=>null); // son 17 « Lettre et ding (doux) », validé le 18/12/2026
+function sonPret(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
+  if(!SON) sonBrut.then(ab=>{ if(ab&&!SON) AC.decodeAudioData(ab.slice(0),b=>{ SON=b; },()=>{}); }); }catch(e){} }
+function whoosh(){ try{ if(!AC||!SON) return; const s=AC.createBufferSource(); s.buffer=SON; s.connect(AC.destination); s.start(); }catch(e){} }
 // ===== Sans réseau : les tickets restent sur le téléphone et partent tout seuls au retour du réseau =====
 const idb=()=>new Promise(r=>{ try{ const q=indexedDB.open('tickets_aure',1); q.onupgradeneeded=()=>q.result.createObjectStore('attente',{keyPath:'k',autoIncrement:true}); q.onsuccess=()=>r(q.result); q.onerror=()=>r(null); }catch(e){ r(null); } });
 async function garderAttente(l){ const db=await idb(); if(!db) return; await new Promise(r=>{ const tx=db.transaction('attente','readwrite'), st=tx.objectStore('attente'); st.clear(); l.forEach(t=>st.add({src:t.src,note:t.note,soc:t.soc})); tx.oncomplete=r; tx.onerror=r; }); }
