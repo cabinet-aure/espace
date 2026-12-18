@@ -211,15 +211,15 @@ async function openCam(){
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
   }catch(e){ stream=null; $('cam').click(); return; }
   const v=$('vid'); v.srcObject=stream; $('camv').classList.remove('hide'); await v.play().catch(()=>{});
-  loop=setInterval(liveDetect,200);
+  const tick=()=>{ if(!stream) return; const t0=performance.now(); try{ liveDetect(); }catch(e){} loop=setTimeout(tick,Math.max(120,(performance.now()-t0)*2)); }; tick();
 }
-function closeCam(){ clearInterval(loop); loop=null; if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null; $('camv').classList.add('hide'); }
+function closeCam(){ clearTimeout(loop); loop=null; if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null; $('camv').classList.add('hide'); }
 function liveDetect(){
   const v=$('vid'); if(!v.videoWidth) return;
   const k=Math.min(1,320/Math.max(v.videoWidth,v.videoHeight));
   small.width=Math.round(v.videoWidth*k); small.height=Math.round(v.videoHeight*k);
   small.getContext('2d').drawImage(v,0,0,small.width,small.height);
-  let q=findQuad(small);
+  let q=findQuad(small,true);
   const pg=$('live').querySelector('polygon'), now=Date.now();
   if(q){ q=q.map(p=>({x:p.x/k,y:p.y/k})); // en pixels vidéo
     if(liveQ){ const sz=Math.max(v.videoWidth,v.videoHeight), mv=Math.max(...q.map((p,i)=>Math.hypot(p.x-liveQ[i].x,p.y-liveQ[i].y)));
@@ -265,9 +265,9 @@ function order(p){ // tl,tr,br,bl
 }
 
 // --- Détourage maison (sans bibliothèque) ---
-function findQuad(cnv){
-  // travail sur une petite image (~240 px)
-  const k=Math.min(1,240/Math.max(cnv.width,cnv.height)), W=Math.max(8,Math.round(cnv.width*k)), H=Math.max(8,Math.round(cnv.height*k));
+function findQuad(cnv,fast){
+  // travail sur une petite image (~240 px, 160 px en visée)
+  const k=Math.min(1,(fast?160:240)/Math.max(cnv.width,cnv.height)), W=Math.max(8,Math.round(cnv.width*k)), H=Math.max(8,Math.round(cnv.height*k));
   const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d',{willReadFrequently:true});
   x.filter='blur(1.5px)'; x.drawImage(cnv,0,0,W,H);
   const d=x.getImageData(0,0,W,H).data, N=W*H, g=new Uint8Array(N), hist=new Array(256).fill(0);
@@ -279,7 +279,7 @@ function findQuad(cnv){
   // 2e seuil : sépare le papier blanc d'un fond clair (on ignore l'encre)
   let th2=th; { let n=0,sm=0; for(let t=th;t<256;t++){n+=hist[t];sm+=t*hist[t];}
     let b2=0,w=0,sb=0; for(let t=th;t<256;t++){ w+=hist[t]; if(!w) continue; const wf=n-w; if(!wf) break; sb+=t*hist[t]; const mb=sb/w, mf=(sm-sb)/wf, v=w*wf*(mb-mf)*(mb-mf); if(v>b2){b2=v;th2=t;} } }
-  for(const [bright,t0] of [[true,th],[false,th],[true,th2]]) for(const dt of [0,-12,12]){ const th=t0;
+  for(const [bright,t0] of [[true,th],[false,th],[true,th2]]) for(const dt of (fast?[0]:[0,-12,12])){ const th=t0;
     const t=th+dt, m=new Uint8Array(N); for(let i=0;i<N;i++) m[i]=(bright?g[i]>t:g[i]<=t)?1:0;
     closeMask(m,W,H); fillHoles(m,W,H);
     const q=largestQuad(m,W,H); if(q && (!res || q.score>res.score)) res=q;
@@ -289,9 +289,10 @@ function findQuad(cnv){
     for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ const i=y*W+x;
       const gx=g[i-W+1]+2*g[i+1]+g[i+W+1]-g[i-W-1]-2*g[i-1]-g[i+W-1], gy=g[i+W-1]+2*g[i+W]+g[i+W+1]-g[i-W-1]-2*g[i-W]-g[i-W+1];
       const v=Math.abs(gx)+Math.abs(gy); mag[i]=v; if(v>mx) mx=v; }
-    const sorted=Array.from(mag).sort((a,b)=>a-b);
-    for(const pc of [0.60,0.72,0.84]){
-      const t=Math.max(10,sorted[Math.floor(N*pc)]), m=new Uint8Array(N);
+    const hb=new Uint32Array(2048); for(let i=0;i<N;i++) hb[Math.min(2047,mag[i]|0)]++;
+    const pct=f=>{ let c=0; for(let v=0;v<2048;v++){ c+=hb[v]; if(c>=N*f) return v; } return 2047; };
+    for(const pc of (fast?[0.72]:[0.60,0.72,0.84])){
+      const t=Math.max(10,pct(pc)), m=new Uint8Array(N);
       for(let i=0;i<N;i++) m[i]=mag[i]>t?1:0;
       closeMask(m,W,H); closeMask(m,W,H); fillHoles(m,W,H);
       const q=largestQuad(m,W,H); if(q && (!res || q.score>res.score*1.05)) res=q;
