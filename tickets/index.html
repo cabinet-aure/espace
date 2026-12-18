@@ -108,11 +108,60 @@ body.haslot .brand{display:none}
 body.haslot #s1{min-height:0;padding:22px 18px}body.haslot #go{width:96px;height:96px}body.haslot #go svg{width:38px;height:38px}body.haslot .secure{display:none}body.haslot #s1 .hero{margin-bottom:18px}
 @media (prefers-reduced-motion:reduce){.spk,.scanl,.scan{animation:none}}
 @media (prefers-reduced-motion:no-preference){.btn{transition:transform .12s}.btn:active{transform:scale(.97)}}
+#lg{min-height:calc(100svh - 78px - env(safe-area-inset-bottom));display:flex;flex-direction:column;padding:28px 22px 20px}
+#lg h1,#mes h1{font-size:22px;margin:0 0 6px}
+#lg label{margin:14px 0 6px;font-size:14px}
+#lg input{width:100%;font:16px "Plus Jakarta Sans",sans-serif;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#lg input.code{letter-spacing:10px;text-align:center;font-size:22px;font-weight:700}
+#lg .btn{margin-top:18px}
+.lien{display:block;width:100%;background:none;border:0;color:var(--a);font:700 14px "Plus Jakarta Sans",sans-serif;margin-top:14px;cursor:pointer;text-align:center;padding:8px}
+.err{color:#d33;font-size:14px;font-weight:600;min-height:20px;margin-top:10px;text-align:center}
+.tip{background:var(--soft-a);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:14px}
+#mesL .it{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px}
+#mesL img{width:46px;height:60px;object-fit:cover;object-position:top;border-radius:6px;background:#fff;cursor:zoom-in}
+#mesL .x{flex:1;font-size:13px;line-height:1.35}#mesL .x b{display:block;font-size:14px}
+#mesL .an{border:1.5px solid #f3c2c2;color:#d33;background:none;border-radius:10px;padding:7px 10px;font:700 13px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10;display:grid;place-items:center;padding:16px}
+#zoom img{max-width:100%;max-height:100%;border-radius:6px;background:#fff}
 </style>
 </head>
 <body>
 <header><div><b>Tickets AURE</b><span id="hs"></span></div></header>
 <main>
+  <section id="lg" class="hide">
+    <div id="lg1">
+      <h1>Bienvenue</h1><p class="lead">Entrez l’adresse mail communiquée au cabinet.</p>
+      <label for="lgM">Adresse mail</label><input id="lgM" type="email" autocomplete="username" inputmode="email">
+      <label for="lgP">Mot de passe</label><input id="lgP" type="password" autocomplete="current-password">
+      <button class="btn" id="lgGo" type="button">Se connecter</button>
+      <button class="lien" id="lgNew" type="button">Première connexion ou mot de passe oublié ?</button>
+    </div>
+    <div id="lg2" class="hide">
+      <h1>Recevoir un code</h1><p class="lead">Nous allons vous envoyer un code par mail pour choisir votre mot de passe.</p>
+      <label for="lgM2">Adresse mail</label><input id="lgM2" type="email" autocomplete="username" inputmode="email">
+      <button class="btn" id="lgSend" type="button">Recevoir le code</button>
+      <button class="lien" id="lgBack" type="button">Retour</button>
+    </div>
+    <div id="lg3" class="hide">
+      <h1>Code reçu par mail</h1><p class="lead" id="lg3T"></p>
+      <label for="lgC">Code</label><input id="lgC" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <label for="lgP2">Choisissez votre mot de passe <small>(6 caractères minimum)</small></label><input id="lgP2" type="password" autocomplete="new-password">
+      <button class="btn" id="lgOk" type="button">Valider</button>
+      <button class="lien" id="lgRe" type="button">Renvoyer le code</button>
+    </div>
+    <div id="lg4" class="hide">
+      <h1>C’est fait !</h1><p class="lead">Ce téléphone reste connecté. Vous n’aurez plus à saisir votre mot de passe.</p>
+      <div class="tip" id="ios"><b>Sur iPhone :</b> touchez le bouton Partager de Safari, puis « Sur l’écran d’accueil ». L’appli aura sa propre icône.</div>
+      <button class="btn" id="lgCont" type="button">Continuer</button>
+    </div>
+    <p class="err" id="lgE"></p>
+    <p class="brand">CABINET <span>AURE</span></p>
+  </section>
+  <section id="mes" class="hide">
+    <h1>Mes derniers envois</h1><p class="lead">Une erreur de société ? Vous pouvez annuler un ticket pendant 48 heures.</p>
+    <div id="mesL"></div>
+    <button class="btn alt" id="mesX" type="button" style="margin-top:16px">Retour</button>
+  </section>
   <section id="s1">
     <div class="hero">
       <svg viewBox="0 0 120 150" aria-hidden="true">
@@ -130,6 +179,7 @@ body.haslot #s1{min-height:0;padding:22px 18px}body.haslot #go{width:96px;height
     <button id="go" type="button" aria-label="Prendre une photo"><span class="halo"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <div id="cx" class="hide" style="text-align:center"><p class="lead" id="cxT"></p><a class="btn" id="cxL" href="#" style="text-decoration:none">Me connecter à mon espace</a></div>
     <p class="golab">Prendre une photo</p>
+    <button class="lien hide" id="mesB" type="button">Mes derniers envois</button>
     <p class="brand">CABINET <span>AURE</span></p>
     <p class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Envoi sécurisé à votre cabinet</p>
     <input id="cam" type="file" accept="image/*" capture="environment">
@@ -163,6 +213,7 @@ body.haslot #s1{min-height:0;padding:22px 18px}body.haslot #go{width:96px;height
   <p id="camh">Cadrez le ticket</p>
   <button id="shut" type="button" aria-label="Prendre la photo"></button>
 </div>
+<div id="zoom" class="hide"><img id="zoomI" alt="Ticket envoyé"></div>
 <div id="ov" class="hide" role="status" aria-live="polite">
   <div class="box">
     <svg id="art" viewBox="0 0 220 180" aria-hidden="true">
@@ -189,31 +240,69 @@ body.haslot #s1{min-height:0;padding:22px 18px}body.haslot #go{width:96px;height
 const $=id=>document.getElementById(id);
 const st=$('status');
 let ready=false, img=null, pts=[], scale=1, lot=[];
-// ===== Espace client : connexion et sociétés (même connexion que cabinet-aure.github.io/espace) =====
-const X='https://script.google.com/macros/s/AKfycbzvr244hWagP_E1qOxgDi29Fl8IIPMSJmukeA2eHmq7fGx5Mk0a67XbBVq4J3Dkk5Hg/exec';
-const P=new URLSearchParams(location.search), C=P.get('c')||'';
-const lit=k=>{ try{ return localStorage.getItem(k)||sessionStorage.getItem(k)||''; }catch(e){ return ''; } };
-const idDe=code=>{ const o={code}, jt=lit('aure_jeton_'+code), jc=lit('aure_cabinet'); if(jt) o.jeton=jt; if(jc) o.jc=jc; return o; };
+// ===== Tickets AURE : connexion propre à l'appli (script TICKETS AURE) =====
+const T='https://script.google.com/macros/s/AKfycbyEHWgoK_WrW3HTcfJHdB4_KMIlPl3dJwLd2JI-yT_rdEbB9SAL5W9RN9gS1BYIJJNL/exec';
+const lit=k=>{ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } };
+const ecr=(k,v)=>{ try{ v?localStorage.setItem(k,v):localStorage.removeItem(k); }catch(e){} };
+let JETON=lit('tickets_jeton'), ANNUL=false;
 let SOCS=[]; let soc=null; // [{code, nom}]
+async function appel(o){ const r=await fetch(T,{method:'POST',body:JSON.stringify(o)}); return r.json(); }
 function chips(){ $('socs').innerHTML=SOCS.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${s===soc}"></button>`).join(''); $('socs').querySelectorAll('button').forEach((b,i)=>b.textContent=SOCS[i].nom); }
 $('socs').addEventListener('click',e=>{ const i=e.target.dataset.i; if(i!==undefined){ soc=SOCS[+i]; chips(); $('hs').textContent=soc.nom; } });
-function bloquer(txt,lien){ $('go').classList.add('hide'); document.querySelector('.golab').classList.add('hide'); document.querySelector('.soc').classList.add('hide'); $('cx').classList.remove('hide'); $('cxT').textContent=txt; if(lien) $('cxL').href=lien; else $('cxL').classList.add('hide'); }
-$('go').classList.add('hide'); document.querySelector('.soc').classList.add('hide'); st.textContent='Chargement…';
-$('hs').classList.add('hide');
+function bloquer(txt){ $('go').classList.add('hide'); document.querySelector('.golab').classList.add('hide'); document.querySelector('.soc').classList.add('hide'); $('cx').classList.remove('hide'); $('cxT').textContent=txt; $('cxL').classList.add('hide'); }
+function demarrer(d){
+  SOCS=(d.societes||[]).map(x=>({code:x.code,nom:x.societe})); ANNUL=!!d.annulation;
+  if(!SOCS.length) return bloquer('Aucune société n’est rattachée à votre adresse. Contactez le cabinet.');
+  soc=SOCS[0]; $('hs').textContent=soc.nom; $('hs').classList.remove('hide'); chips();
+  document.querySelector('.soc').classList.toggle('hide',SOCS.length<2);
+  $('go').classList.remove('hide'); $('mesB').classList.toggle('hide',!ANNUL);
+}
+function vueLogin(n){ ['lg1','lg2','lg3','lg4'].forEach((k,i)=>$(k).classList.toggle('hide',i!==n-1)); $('lgE').textContent=''; }
+function login(){ ecr('tickets_jeton',''); JETON=''; $('s1').classList.add('hide'); $('lot').classList.add('hide'); $('hs').classList.add('hide'); $('lg').classList.remove('hide'); vueLogin(1); }
+function entrer(d){ JETON=d.jeton; ecr('tickets_jeton',JETON); demarrer(d); }
+async function lgCall(btn,o,ok){ $('lgE').textContent=''; btn.disabled=true; try{ const d=await appel(o); if(!d.ok) throw new Error(d.erreur||'Erreur'); ok(d); }catch(e){ $('lgE').textContent=e.message==='Failed to fetch'?'Connexion impossible. Vérifiez le réseau.':e.message; } btn.disabled=false; }
+const mailDe=id=>$(id).value.trim().toLowerCase();
+$('lgGo').onclick=()=>lgCall($('lgGo'),{action:'connexion',mail:mailDe('lgM'),mdp:$('lgP').value},d=>{ entrer(d); $('lg').classList.add('hide'); $('s1').classList.remove('hide'); });
+$('lgNew').onclick=()=>{ $('lgM2').value=$('lgM').value; vueLogin(2); };
+$('lgBack').onclick=()=>vueLogin(1);
+const envoyerCode=btn=>lgCall(btn,{action:'demanderCode',mail:mailDe('lgM2')},()=>{ vueLogin(3); $('lg3T').textContent='Nous venons d’envoyer un code à 6 chiffres à '+mailDe('lgM2')+'.'; });
+$('lgSend').onclick=()=>envoyerCode($('lgSend'));
+$('lgRe').onclick=()=>envoyerCode($('lgRe'));
+$('lgOk').onclick=()=>lgCall($('lgOk'),{action:'definirMotDePasse',mail:mailDe('lgM2'),code:$('lgC').value,mdp:$('lgP2').value},d=>{ entrer(d); vueLogin(4); $('ios').classList.toggle('hide',!(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)); });
+$('lgCont').onclick=()=>{ $('lg').classList.add('hide'); $('s1').classList.remove('hide'); };
+$('go').classList.add('hide'); document.querySelector('.soc').classList.add('hide'); $('hs').classList.add('hide');
 (async()=>{
-  if(!C){ st.textContent=''; return bloquer('Ouvrez cette page depuis votre espace client.'); }
-  try{
-    const r=await fetch(X+'?'+new URLSearchParams(idDe(C)).toString()+'&t='+Date.now(),{credentials:'omit',cache:'no-store'}); const d=await r.json();
-    st.textContent='';
-    if(d.connexion) return bloquer('Pour envoyer vos tickets, connectez-vous d’abord à votre espace, puis revenez sur cette page.','../?c='+encodeURIComponent(C));
-    if(!d.ok) return bloquer(d.erreur||'Votre espace n’a pas pu être ouvert.');
-    SOCS=[{code:C,nom:d.societe}];
-    (d.groupe||[]).forEach(g=>{ if(g.code&&g.code!==C) SOCS.push({code:g.code,nom:g.societe}); });
-    soc=SOCS[0]; $('hs').textContent=soc.nom; $('hs').classList.remove('hide'); chips();
-    if(SOCS.length>1) document.querySelector('.soc').classList.remove('hide');
-    $('go').classList.remove('hide');
+  if(!JETON) return login();
+  st.textContent='Chargement…';
+  try{ const d=await appel({action:'infos',jeton:JETON}); st.textContent='';
+    if(d.connexion) return login();
+    if(!d.ok) return bloquer(d.erreur||'Le service n’a pas pu être ouvert.');
+    demarrer(d);
   }catch(e){ st.textContent=''; bloquer('Connexion impossible. Vérifiez le réseau et rechargez la page.'); }
 })();
+// ===== Mes derniers envois (groupes seulement, 48 heures, sur ce téléphone) =====
+const H48=48*3600*1000;
+const envoisLoc=()=>{ let l=[]; try{ l=JSON.parse(lit('tickets_envois')||'[]'); }catch(e){} return l.filter(x=>Date.now()-x.t<H48); };
+const garder=l=>{ try{ localStorage.setItem('tickets_envois',JSON.stringify(l)); }catch(e){ l.shift(); if(l.length) garder(l); } };
+function mini(src){ return new Promise(r=>{ const i=new Image(); i.onload=()=>{ const w=320, h=Math.round(i.naturalHeight*w/i.naturalWidth), c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(i,0,0,w,h); r(c.toDataURL('image/jpeg',0.6)); }; i.src=src; }); }
+function mesEnvois(){
+  const l=envoisLoc().reverse(); garder(envoisLoc());
+  const fmt=t=>new Date(t).toLocaleString('fr-FR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  $('mesL').innerHTML=l.length?l.map((x,i)=>`<div class="it"><img src="${x.m}" data-z="${i}" alt="Ticket"><div class="x"><b></b>${fmt(x.t)}</div><button class="an" data-a="${i}" type="button">Annuler</button></div>`).join(''):'<p class="lead">Aucun envoi depuis 48 heures.</p>';
+  $('mesL').querySelectorAll('b').forEach((b,i)=>b.textContent=l[i].n);
+  $('mesL').onclick=async e=>{
+    const z=e.target.dataset.z, a=e.target.dataset.a;
+    if(z!==undefined){ $('zoomI').src=l[+z].m; $('zoom').classList.remove('hide'); }
+    if(a!==undefined){ const x=l[+a]; if(!confirmAnnul(e.target)) return; e.target.disabled=true; e.target.textContent='…';
+      try{ const d=await appel({action:'annuler',jeton:JETON,id:x.id}); if(!d.ok) throw new Error(d.erreur||'Erreur');
+        garder(envoisLoc().filter(y=>y.id!==x.id)); mesEnvois(); }
+      catch(er){ e.target.disabled=false; e.target.textContent='Annuler'; alert(er.message); } }
+  };
+}
+function confirmAnnul(b){ if(b.dataset.ok) return true; b.dataset.ok=1; b.textContent='Confirmer ?'; setTimeout(()=>{ if(!b.disabled){ delete b.dataset.ok; b.textContent='Annuler'; } },4000); return false; }
+$('zoom').onclick=()=>$('zoom').classList.add('hide');
+$('mesB').onclick=()=>{ $('s1').classList.add('hide'); $('lot').classList.add('hide'); $('mes').classList.remove('hide'); mesEnvois(); };
+$('mesX').onclick=()=>{ $('mes').classList.add('hide'); $('s1').classList.remove('hide'); render(); };
 const show=(...ids)=>['s1','s2','s3'].forEach(s=>$(s).classList.toggle('hide',!ids.includes(s)));
 
 ready=true; // détourage maison, rien à charger
@@ -492,15 +581,15 @@ function pdfDepuisJpeg(dataUrl,w,h){
 const taille=src=>new Promise(r=>{ const i=new Image(); i.onload=()=>r([i.naturalWidth,i.naturalHeight]); i.src=src; });
 async function poster(o){
   for(let n=0;;n++){
-    try{ const r=await fetch(X,{method:'POST',body:JSON.stringify(o)}); const d=await r.json();
-      if(d.ok) return d; if(d.connexion){ const e=new Error('Votre connexion a expiré. Reconnectez-vous à votre espace.'); e.fin=true; throw e; }
+    try{ const d=await appel(o);
+      if(d.ok) return d; if(d.connexion){ const e=new Error('Merci de vous reconnecter.'); e.fin=true; e.cx=true; throw e; }
       if(!d.occupe||n>=2) throw new Error(d.erreur||'Erreur'); }
     catch(e){ if(e.fin||n>=2) throw e; }
     await new Promise(r=>setTimeout(r,(n+1)*4000));
   }
 }
 $('send').addEventListener('click',async()=>{
-  busy=true; const n=lot.length; $('ov').classList.remove('hide');
+  busy=true; $('ok').onclick=null; const n=lot.length; $('ov').classList.remove('hide');
   ['art','bar'].forEach(i=>$(i).classList.remove('hide')); $('check').classList.add('hide');
   $('ok').classList.add('hide'); $('ovX').classList.add('hide');
   $('ovT').textContent='Ne quittez pas cet écran';
@@ -509,7 +598,8 @@ $('send').addEventListener('click',async()=>{
   try{
     for(let i=0;i<lot.length;){
       const t=lot[i], [w,h]=await taille(t.src);
-      await poster(Object.assign(idDe(t.soc.code),{rubrique:'tickets',lot:lotId,nom:'',type:'application/pdf',base64:pdfDepuisJpeg(t.src,w,h),precision:t.note}));
+      const d=await poster({action:'depot',jeton:JETON,code:t.soc.code,base64:pdfDepuisJpeg(t.src,w,h),precision:t.note});
+      if(d.annulation&&d.id){ const l=envoisLoc(); l.push({id:d.id,n:t.soc.nom,t:Date.now(),m:await mini(t.src)}); garder(l); }
       lot.splice(i,1); bi.style.width=Math.round((n-lot.length)/n*100)+'%'; // un ticket envoyé sort de la liste : rien n'est envoyé deux fois
     }
     busy=false; render(); ['art','bar'].forEach(i=>$(i).classList.add('hide')); $('check').classList.remove('hide');
@@ -519,7 +609,7 @@ $('send').addEventListener('click',async()=>{
     busy=false; render(); ['art','bar'].forEach(i=>$(i).classList.add('hide'));
     $('ovT').textContent='L’envoi n’a pas pu se terminer';
     $('ovP').textContent=(e.message||'Réseau indisponible.')+(lot.length?` ${lot.length>1?'Les '+lot.length+' tickets restants sont gardés':'Le ticket restant est gardé'} : réessayez avec « Envoyer au cabinet ».`:'');
-    $('ok').classList.remove('hide');
+    $('ok').classList.remove('hide'); if(e.cx) $('ok').onclick=()=>{ $('ov').classList.add('hide'); login(); };
   }
 });
 $('ok').addEventListener('click',()=>{ $('ov').classList.add('hide'); render(); $('s1').querySelector('h1').textContent='Prenez vos tickets en photo'; });
