@@ -130,6 +130,12 @@ body.haslot #s1{min-height:0;padding:22px 18px}body.haslot #go{width:96px;height
 #mesL .an{border:1.5px solid #f3c2c2;color:#d33;background:none;border-radius:10px;padding:7px 10px;font:700 13px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10;display:grid;place-items:center;padding:16px}
 #zoom img{max-width:100%;max-height:100%;border-radius:6px;background:#fff}
+/* ===== Écran de la photo : sans bandeau, tout remonte ===== */
+body:has(#s3:not(.hide)) header{display:none}
+body:has(#s3:not(.hide)) main{margin-top:0;padding-top:calc(10px + env(safe-area-inset-top))}
+body:has(#s3:not(.hide)) #s3{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+body:has(#s3:not(.hide)) #s3 h1{font-size:22px;margin-bottom:4px}
+body:has(#s3:not(.hide)) #result img{max-height:calc(100svh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 /* ===== Accueil plein écran (proposition A, validée le 18/12/2026) ===== */
 .sheet{display:contents}
 body:has(#s1:not(.hide)):not(.haslot){background:linear-gradient(165deg,#ff5a36 0%,#ff7a3a 45%,#ff9a3c 100%);min-height:100svh;display:flex;flex-direction:column}
