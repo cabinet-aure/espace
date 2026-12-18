@@ -318,7 +318,7 @@ $('cam').addEventListener('change',e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   if(!ready){ st.textContent='Un instant…'; }
   const u=URL.createObjectURL(f), im=new Image();
-  im.onload=()=>{ img=im; preview(); const go=()=>{ if(!ready) return setTimeout(go,300); detect(); }; go(); };
+  im.onload=()=>{ const c=document.createElement('canvas'), k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); photo(c.toDataURL('image/jpeg',0.92)); };
   im.src=u;
 });
 
@@ -329,7 +329,7 @@ async function openCam(){
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
   }catch(e){ stream=null; $('cam').click(); return; }
   const v=$('vid'); v.srcObject=stream; $('camv').classList.remove('hide'); await v.play().catch(()=>{});
-  const tick=()=>{ if(!stream) return; const t0=performance.now(); try{ liveDetect(); }catch(e){} loop=setTimeout(tick,Math.max(120,(performance.now()-t0)*2)); }; tick();
+  $('camh').textContent='Cadrez le ticket, puis appuyez';
 }
 function closeCam(){ clearTimeout(loop); loop=null; if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null; $('camv').classList.add('hide'); }
 function liveDetect(){
@@ -356,10 +356,11 @@ function liveDetect(){
 function shoot(){
   const v=$('vid'); if(!v.videoWidth) return;
   const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight;
-  c.getContext('2d').drawImage(v,0,0); shotQ=(liveQ && Date.now()-liveT<700)?liveQ.map(p=>({...p})):null; closeCam(); liveQ=null;
-  const im=new Image(); im.onload=()=>{ img=im; preview(); const go=()=>{ if(!ready) return setTimeout(go,300); detect(); }; go(); };
-  im.src=c.toDataURL('image/jpeg',0.92);
+  c.getContext('2d').drawImage(v,0,0); closeCam();
+  photo(c.toDataURL('image/jpeg',0.92));
 }
+// Photo simple : le détourage se fait au moment de l'envoi
+function photo(src){ $('out').src=src; $('note').value=''; show('s3'); window.scrollTo({top:0}); }
 function preview(){ // la photo s'affiche tout de suite, le détourage suit
   show('s2'); const cvEl=$('cv'), [c]=fullCanvas(1400);
   cvEl.width=c.width; cvEl.height=c.height; cvEl.getContext('2d').drawImage(c,0,0);
@@ -385,7 +386,7 @@ function order(p){ // tl,tr,br,bl
 // --- Détourage maison (sans bibliothèque) ---
 function findQuad(cnv,fast){
   // travail sur une petite image (~240 px, 160 px en visée)
-  const k=Math.min(1,(fast?160:240)/Math.max(cnv.width,cnv.height)), W=Math.max(8,Math.round(cnv.width*k)), H=Math.max(8,Math.round(cnv.height*k));
+  const k=Math.min(1,(fast===2?400:fast?160:240)/Math.max(cnv.width,cnv.height)), W=Math.max(8,Math.round(cnv.width*k)), H=Math.max(8,Math.round(cnv.height*k));
   const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d',{willReadFrequently:true});
   x.filter='blur(1.5px)'; x.drawImage(cnv,0,0,W,H);
   const d=x.getImageData(0,0,W,H).data, N=W*H, g=new Uint8Array(N), hist=new Array(256).fill(0);
@@ -397,7 +398,7 @@ function findQuad(cnv,fast){
   // 2e seuil : sépare le papier blanc d'un fond clair (on ignore l'encre)
   let th2=th; { let n=0,sm=0; for(let t=th;t<256;t++){n+=hist[t];sm+=t*hist[t];}
     let b2=0,w=0,sb=0; for(let t=th;t<256;t++){ w+=hist[t]; if(!w) continue; const wf=n-w; if(!wf) break; sb+=t*hist[t]; const mb=sb/w, mf=(sm-sb)/wf, v=w*wf*(mb-mf)*(mb-mf); if(v>b2){b2=v;th2=t;} } }
-  for(const [bright,t0] of [[true,th],[false,th],[true,th2]]) for(const dt of (fast?[0]:[0,-12,12])){ const th=t0;
+  for(const [bright,t0] of [[true,th],[false,th],[true,th2]]) for(const dt of (fast===2?[0,-24,-12,12,24]:fast?[0]:[0,-12,12])){ const th=t0;
     const t=th+dt, m=new Uint8Array(N); for(let i=0;i<N;i++) m[i]=(bright?g[i]>t:g[i]<=t)?1:0;
     closeMask(m,W,H); fillHoles(m,W,H);
     const q=largestQuad(m,W,H); if(q && (!res || q.score>res.score)) res=q;
@@ -409,7 +410,7 @@ function findQuad(cnv,fast){
       const v=Math.abs(gx)+Math.abs(gy); mag[i]=v; if(v>mx) mx=v; }
     const hb=new Uint32Array(2048); for(let i=0;i<N;i++) hb[Math.min(2047,mag[i]|0)]++;
     const pct=f=>{ let c=0; for(let v=0;v<2048;v++){ c+=hb[v]; if(c>=N*f) return v; } return 2047; };
-    for(const pc of (fast?[0.72]:[0.60,0.72,0.84])){
+    for(const pc of (fast===2?[0.5,0.6,0.7,0.8,0.88]:fast?[0.72]:[0.60,0.72,0.84])){
       const t=Math.max(10,pct(pc)), m=new Uint8Array(N);
       for(let i=0;i<N;i++) m[i]=mag[i]>t?1:0;
       closeMask(m,W,H); closeMask(m,W,H); fillHoles(m,W,H);
@@ -541,7 +542,7 @@ function warp(){
 
 $('back').addEventListener('click',()=>{ show('s1'); openCam(); });
 $('add').addEventListener('click',()=>{
-  const note=$('note').value.trim(); lot.push({src:note?avecNote($('out'),note):$('out').src,note,soc}); render(); show('s1');
+  const note=$('note').value.trim(); lot.push({src:$('out').src,note,soc}); render(); show('s1');
   $('s1').querySelector('h1').textContent='Un autre ticket ?';
   window.scrollTo({top:0});
 });
@@ -585,6 +586,16 @@ function pdfDepuisJpeg(dataUrl,w,h){
   const out=new Uint8Array(len); let o=0; parts.forEach(p=>{ out.set(p,o); o+=p.length; });
   let s=''; for(let i=0;i<out.length;i+=0x8000) s+=String.fromCharCode.apply(null,out.subarray(i,i+0x8000)); return btoa(s);
 }
+// Détourage précis au moment de l'envoi ; s'il échoue, on envoie la photo entière
+async function detoure(src,note){
+  const im=await new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.src=src; });
+  img=im; let out=src;
+  try{ const [c,s]=fullCanvas(1200); let q=findQuad(c,2);
+    if(q){ pts=q.map(p=>({x:p.x/s,y:p.y/s})); out=warp(); } }catch(e){}
+  if(!note) return out;
+  const o=await new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.src=out; });
+  return avecNote(o,note);
+}
 const taille=src=>new Promise(r=>{ const i=new Image(); i.onload=()=>r([i.naturalWidth,i.naturalHeight]); i.src=src; });
 async function poster(o){
   for(let n=0;;n++){
@@ -604,9 +615,9 @@ $('send').addEventListener('click',async()=>{
   const bi=$('barI'); bi.style.width='4%'; const lotId='T'+Date.now().toString(36);
   try{
     for(let i=0;i<lot.length;){
-      const t=lot[i], [w,h]=await taille(t.src);
-      const d=await poster({action:'depot',jeton:JETON,code:t.soc.code,base64:pdfDepuisJpeg(t.src,w,h),precision:t.note});
-      if(d.annulation&&d.id){ const l=envoisLoc(); l.push({id:d.id,n:t.soc.nom,t:Date.now(),m:await mini(t.src)}); garder(l); }
+      const t=lot[i]; if(!t.fin) t.fin=await detoure(t.src,t.note); const [w,h]=await taille(t.fin);
+      const d=await poster({action:'depot',jeton:JETON,code:t.soc.code,base64:pdfDepuisJpeg(t.fin,w,h),precision:t.note});
+      if(d.annulation&&d.id){ const l=envoisLoc(); l.push({id:d.id,n:t.soc.nom,t:Date.now(),m:await mini(t.fin)}); garder(l); }
       lot.splice(i,1); bi.style.width=Math.round((n-lot.length)/n*100)+'%'; // un ticket envoyé sort de la liste : rien n'est envoyé deux fois
     }
     busy=false; render(); ['art','bar'].forEach(i=>$(i).classList.add('hide')); $('check').classList.remove('hide');
