@@ -158,6 +158,9 @@ body:has(#s1:not(.hide)):not(.haslot) #go .halo{inset:-16px;border:2px solid rgb
 body:has(#s1:not(.hide)):not(.haslot) .golab{font-size:17px;font-weight:700;color:var(--ink);margin-top:14px}
 body:has(#s1:not(.hide)):not(.haslot) .brand{padding-top:36px}
 body:has(#s1:not(.hide)):not(.haslot) #cx{padding-top:30px}
+#qual{background:#fff4e5;color:#b45309;border:1px solid #fcd9a8;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin:6px 0 10px;text-align:center}
+#s3.douteux #back{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;border-color:transparent}
+#s3.douteux #add{background:var(--bg);border:1px solid var(--line2);color:var(--ink);box-shadow:none}
 </style>
 </head>
 <body>
@@ -231,6 +234,7 @@ body:has(#s1:not(.hide)):not(.haslot) #cx{padding-top:30px}
 
   <section id="s3" class="hide">
     <h1>Votre ticket</h1>
+    <p id="qual" class="hide"></p>
     <div id="result"><img id="out" alt="Ticket détouré"></div>
     <label for="note">Invités ou précision <small>(facultatif)</small></label>
     <input id="note" type="text" placeholder="Ex. M. Durand, société Martin">
@@ -391,7 +395,20 @@ function shoot(){
   photo(c.toDataURL('image/jpeg',0.92));
 }
 // Photo simple : le détourage se fait au moment de l'envoi
-function photo(src){ $('out').src=src; $('note').value=''; show('s3'); window.scrollTo({top:0}); }
+function photo(src){ $('out').src=src; $('note').value=''; $('qual').classList.add('hide'); $('s3').classList.remove('douteux'); show('s3'); window.scrollTo({top:0}); controle(src); }
+// Contrôle de la photo : trop sombre ou floue → simple avertissement, jamais bloquant (seuils réglés sur des photos du soir à la lampe)
+function controle(src){ const im=new Image(); im.onload=()=>{ try{
+  const k=480/Math.max(im.naturalWidth,im.naturalHeight), w=Math.round(im.naturalWidth*k), h=Math.round(im.naturalHeight*k);
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.drawImage(im,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data, g=new Float32Array(w*h); let s=0;
+  for(let i=0;i<w*h;i++){ g[i]=0.299*d[4*i]+0.587*d[4*i+1]+0.114*d[4*i+2]; s+=g[i]; }
+  const lum=s/(w*h), hist=new Uint32Array(1024); let n=0;
+  for(let y=1;y<h-1;y++) for(let X=1;X<w-1;X++){ const i=y*w+X; hist[Math.min(1023,Math.abs(4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w])|0)]++; n++; }
+  let acc=0, p=0; const lim=n*0.995; while(p<1023 && (acc+=hist[p])<lim) p++;
+  const net=p*140/Math.max(lum,1);
+  let msg=''; if(lum<70) msg='Photo trop sombre : rapprochez-vous de la lumière et reprenez-la.'; else if(net<50) msg='Photo floue : reprenez-la pour qu’elle soit lisible.';
+  if(msg && $('out').src===src){ $('qual').textContent=msg; $('qual').classList.remove('hide'); $('s3').classList.add('douteux'); }
+}catch(e){} }; im.src=src; }
 function preview(){ // la photo s'affiche tout de suite, le détourage suit
   show('s2'); const cvEl=$('cv'), [c]=fullCanvas(1400);
   cvEl.width=c.width; cvEl.height=c.height; cvEl.getContext('2d').drawImage(c,0,0);
