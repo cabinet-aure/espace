@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff5a36">
+<title>Mes tickets – essai</title>
+<meta name="claude:search" content="Page d'essai pour photographier un ticket de caisse avec son téléphone. Le ticket est repéré et détouré tout seul, redressé et blanchi comme un scanner de poche, avec des coins à ajuster du doigt. Les tickets s'ajoutent à un lot prêt à envoyer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#111214);--card:light-dark(#ffffff,#1c1d21);--ink:light-dark(#15161a,#f2f3f5);--mute:light-dark(#6b6e78,#a3a6b0);--line:light-dark(#e6e7eb,#2c2e34);--a:#ff5a36;--a2:#ff9a3c;--ok:#16b47a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;padding:16px 18px 90px}
+header div{max-width:640px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header b{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+header b::before{content:"";width:26px;height:26px;border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff5a36' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M7 4h10v16l-2.5-1.5L12 20l-2.5-1.5L7 20z'/%3E%3Cpath d='M10 9h4M10 13h4'/%3E%3C/svg%3E") center/18px no-repeat}
+header span{background:rgba(255,255,255,.22);padding:5px 12px;border-radius:99px;font-size:13px;font-weight:700}
+main{max-width:640px;margin:-74px auto 0;padding:0 16px 40px}
+section{background:var(--card);border-radius:24px;padding:22px 18px;box-shadow:0 10px 30px rgba(20,20,40,.08)}
+h1{font-size:30px;line-height:1.08;margin:0 0 8px;font-weight:800;letter-spacing:-.5px}
+p.lead{color:var(--mute);margin:0 0 18px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:18px;font:800 17px "Plus Jakarta Sans",sans-serif;cursor:pointer;background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;padding:0 18px;box-shadow:0 10px 24px rgba(255,90,54,.35)}
+.btn.alt{background:var(--bg);color:var(--ink);font-weight:700;font-size:16px;min-height:50px;box-shadow:none}
+.btn svg{width:24px;height:24px}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.row{display:flex;gap:10px;margin-top:14px}.row>*{flex:1}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:center;margin-bottom:18px}
+.hero p{margin:0;color:var(--mute);font-size:15px}
+.hero svg{width:112px;height:auto}
+.steps{display:grid;gap:10px;margin:0 0 20px;padding:0;list-style:none}
+.steps li{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:16px;padding:10px 12px;font-size:15px;font-weight:500}
+.steps i{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:light-dark(#ffe7df,#3a1f18);color:var(--a);font:800 15px "Plus Jakarta Sans",sans-serif;font-style:normal}
+.scan{animation:scan 2.2s ease-in-out infinite}
+@keyframes scan{0%,100%{transform:translateY(0)}50%{transform:translateY(74px)}}
+#stage{position:relative;margin:14px 0 0;touch-action:none;user-select:none;background:#222;border-radius:18px;overflow:hidden}
+#stage canvas{display:block;width:100%;height:auto}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.h{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.35);border:4px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.4);touch-action:none;cursor:grab}
+#result img{display:block;max-width:100%;max-height:62vh;margin:6px auto 0;border-radius:6px;box-shadow:0 12px 30px rgba(20,20,40,.18);background:#fff}
+label{display:block;font-weight:700;margin:18px 0 6px}
+input[type=text]{width:100%;font:16px "Plus Jakarta Sans",sans-serif;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+small{color:var(--mute);font-size:14px;font-weight:500}
+#status{min-height:22px;color:var(--mute);font-size:14px;margin-top:12px;text-align:center}
+.hide{display:none!important}
+#lot{margin-top:16px}
+#lot h2{font-size:20px;margin:0 0 12px;font-weight:800;display:flex;align-items:center;gap:8px}
+#lot h2::before{content:"✓";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;font-size:14px}
+#thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
+#thumbs figure{margin:0;position:relative}
+#thumbs img{width:100%;height:124px;object-fit:cover;object-position:top;border-radius:14px;background:#fff;box-shadow:0 4px 12px rgba(20,20,40,.12)}
+#thumbs figcaption{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+#thumbs button{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(20,20,30,.65);color:#fff;font-size:17px;cursor:pointer}
+.note{background:light-dark(#e8f8f1,#13261f);color:light-dark(#0e6b49,#7fe0b8);padding:12px 14px;border-radius:14px;font-size:14px;margin-top:14px;font-weight:500}
+.soc{margin:0 0 18px}.soc b{display:block;font-weight:800;margin-bottom:8px}.soc small{display:block;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+#thumbs em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--a)}
+#poly polygon{stroke-dasharray:100;stroke-dashoffset:100}
+#poly.go polygon{animation:draw .9s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#sweep{position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,transparent,#ff9a3c,transparent);box-shadow:0 0 18px #ff9a3c;animation:sw 1.1s ease-in-out infinite alternate}
+@keyframes sw{to{top:calc(100% - 4px)}}
+#ov{position:fixed;inset:0;background:var(--card);display:grid;place-items:center;z-index:9;padding:24px}
+#ov .box{width:min(380px,100%);text-align:center}
+#art{width:min(260px,80%);display:block;margin:0 auto 26px}
+.spk{animation:tw 1.6s ease-in-out infinite alternate;transform-origin:110px 80px}
+@keyframes tw{to{opacity:.35;transform:scale(.96)}}
+.scanl{animation:sl 1.4s ease-in-out infinite alternate}
+@keyframes sl{to{transform:translateY(74px)}}
+#bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;width:min(280px,90%);margin:0 auto 26px}
+#bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--a),var(--a2));transition:width .25s}
+#ov b{display:block;font-size:26px;line-height:1.15;font-weight:800;margin-top:6px}
+#ov p{margin:4px 0 0;color:var(--mute)}
+#ov .btn{margin-top:20px}
+#ov small{display:block;margin-top:10px}
+#check{width:84px;height:84px;margin-bottom:14px!important;margin:auto;display:block;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+#camv{position:fixed;inset:0;background:#000;z-index:8}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#live{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#live polygon{fill:rgba(255,154,60,.18);stroke:#ff9a3c;stroke-width:4;stroke-linejoin:round;transition:all .15s}
+#camx{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+#camh{position:absolute;left:0;right:0;top:calc(22px + env(safe-area-inset-top));margin:0;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#shut{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));width:78px;height:78px;margin-left:-39px;border-radius:50%;border:6px solid #fff;background:linear-gradient(135deg,var(--a),var(--a2));cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+#shut:active{transform:scale(.93)}
+@media (prefers-reduced-motion:reduce){.spk,.scanl,.scan{animation:none}}
+@media (prefers-reduced-motion:no-preference){.btn{transition:transform .12s}.btn:active{transform:scale(.97)}}
+</style>
+</head>
+<body>
+<header><div><b>Mes tickets</b><span id="hs">CS CONCEPT</span></div></header>
+<main>
+  <section id="s1">
+    <div class="hero">
+      <div><h1>Prenez votre ticket en photo</h1></div>
+      <svg viewBox="0 0 120 150" aria-hidden="true">
+        <rect x="14" y="4" width="92" height="142" rx="16" fill="#15161a"/>
+        <rect x="22" y="18" width="76" height="112" rx="6" fill="#2a2c33"/>
+        <path d="M36 28h48v88l-6-4-6 4-6-4-6 4-6-4-6 4-6-4-6 4z" fill="#ffffff"/>
+        <g fill="#c5c8d0"><rect x="42" y="38" width="30" height="4" rx="2"/><rect x="42" y="50" width="36" height="3" rx="1.5"/><rect x="42" y="58" width="28" height="3" rx="1.5"/><rect x="42" y="66" width="34" height="3" rx="1.5"/><rect x="42" y="80" width="36" height="5" rx="2" fill="#ff5a36"/></g>
+        <g class="scan"><rect x="26" y="26" width="68" height="3" rx="1.5" fill="#ff9a3c"/></g>
+        <g fill="none" stroke="#ff9a3c" stroke-width="3" stroke-linecap="round"><path d="M30 34v-8h8M90 34v-8h-8M30 112v8h8M90 112v8h-8"/></g>
+      </svg>
+    </div>
+    <div class="soc"><b>Société</b>
+    <div class="chips" id="socs"></div></div>
+    <button class="btn" id="go" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Prendre une photo</button>
+    <input id="cam" type="file" accept="image/*" capture="environment">
+    <div id="status"></div>
+  </section>
+
+  <section id="s2" class="hide">
+    <h1>Détourage…</h1>
+    <div id="stage"><canvas id="cv"></canvas><svg id="poly"><polygon fill="rgba(255,154,60,.22)" stroke="#ff9a3c" stroke-width="3" pathLength="100"/></svg><div id="sweep"></div></div>
+  </section>
+
+  <section id="s3" class="hide">
+    <h1>Votre ticket</h1>
+    <div id="result"><img id="out" alt="Ticket détouré"></div>
+    <label for="note">Invités ou précision <small>(facultatif)</small></label>
+    <input id="note" type="text" placeholder="Ex. M. Durand, société Martin">
+    <div class="row"><button class="btn alt" id="back">Reprendre</button><button class="btn" id="add">Ajouter au lot</button></div>
+  </section>
+
+  <section id="lot" class="hide">
+    <h2 id="lotT">Tickets prêts</h2>
+    <div id="thumbs"></div>
+    <div class="row"><button class="btn alt" id="more" type="button">Ajouter un ticket</button></div>
+    <div class="row"><button class="btn" id="send">Envoyer au cabinet</button></div>
+  </section>
+</main>
+<div id="camv" class="hide">
+  <video id="vid" playsinline muted autoplay></video>
+  <svg id="live"><polygon/></svg>
+  <button id="camx" type="button" aria-label="Fermer">×</button>
+  <p id="camh">Cadrez le ticket</p>
+  <button id="shut" type="button" aria-label="Prendre la photo"></button>
+</div>
+<div id="ov" class="hide" role="status" aria-live="polite">
+  <div class="box">
+    <svg id="art" viewBox="0 0 220 180" aria-hidden="true">
+      <path d="M30 120c-14-34 10-70 52-74 30-3 44-26 76-20 34 6 52 44 38 78-12 30-44 46-86 46-38 0-68-6-80-30z" fill="#ffe1d6"/>
+      <g class="spk"><path d="M46 44l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#ff9a3c"/><path d="M176 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ff5a36"/><path d="M186 120l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ff9a3c"/></g>
+      <rect x="78" y="22" width="76" height="132" rx="14" fill="#15161a" transform="rotate(8 116 88)"/>
+      <g transform="rotate(8 116 88)"><rect x="85" y="34" width="62" height="108" rx="7" fill="#2a2c33"/>
+      <path d="M95 44h42v78l-5-3-5 3-5-3-5 3-5-3-5 3-5-3-7 3z" fill="#fff"/>
+      <g fill="#c5c8d0"><rect x="101" y="54" width="24" height="4" rx="2"/><rect x="101" y="64" width="30" height="3" rx="1.5"/><rect x="101" y="72" width="22" height="3" rx="1.5"/><rect x="101" y="80" width="28" height="3" rx="1.5"/></g>
+      <rect x="101" y="94" width="30" height="5" rx="2" fill="#ff5a36"/>
+      <rect class="scanl" x="90" y="44" width="52" height="3" rx="1.5" fill="#ff9a3c"/></g>
+    </svg>
+    <div id="bar"><i id="barI"></i></div>
+    <svg id="check" class="hide" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="#16b47a"/><path d="M15 27l7 7 15-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b id="ovT">Ne quittez pas cet écran</b>
+    <p id="ovP">Envoi de votre ticket au cabinet</p>
+    <button class="btn hide" id="ok">OK</button>
+    <small id="ovX" class="hide">Essai : rien n'a été envoyé.</small>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js" async id="ocv"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const st=$('status');
+let ready=false, img=null, pts=[], scale=1, lot=[];
+const SOCS=['CS CONCEPT','Autre société (exemple)']; let soc=SOCS[0];
+function chips(){ $('socs').innerHTML=SOCS.map((n,i)=>`<button type="button" data-i="${i}" aria-pressed="${n===soc}"></button>`).join(''); $('socs').querySelectorAll('button').forEach((b,i)=>b.textContent=SOCS[i]); }
+chips();
+$('socs').addEventListener('click',e=>{ const i=e.target.dataset.i; if(i!==undefined){ soc=SOCS[+i]; chips(); $('hs').textContent=soc; } });
+const show=(...ids)=>['s1','s2','s3'].forEach(s=>$(s).classList.toggle('hide',!ids.includes(s)));
+
+function onCv(){ if(ready) return; ready=true; st.textContent=''; }
+const waitCv=()=>{ if(window.cv){ if(cv.Mat) onCv(); else cv.onRuntimeInitialized=onCv; } else setTimeout(waitCv,300); };
+waitCv();
+$('ocv').addEventListener('error',()=>{st.textContent='Le détourage n\'a pas pu se charger. Vérifiez la connexion.';});
+
+$('cam').addEventListener('change',e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  if(!ready){ st.textContent='Un instant…'; }
+  const u=URL.createObjectURL(f), im=new Image();
+  im.onload=()=>{ img=im; const go=()=>{ if(!ready) return setTimeout(go,300); detect(); }; go(); };
+  im.src=u;
+});
+
+let stream=null, loop=null;
+const small=document.createElement('canvas');
+async function openCam(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+  }catch(e){ stream=null; $('cam').click(); return; }
+  const v=$('vid'); v.srcObject=stream; $('camv').classList.remove('hide'); await v.play().catch(()=>{});
+  loop=setInterval(liveDetect,280);
+}
+function closeCam(){ clearInterval(loop); loop=null; if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null; $('camv').classList.add('hide'); }
+function liveDetect(){
+  const v=$('vid'); if(!ready||!v.videoWidth) return;
+  const k=Math.min(1,420/Math.max(v.videoWidth,v.videoHeight));
+  small.width=Math.round(v.videoWidth*k); small.height=Math.round(v.videoHeight*k);
+  small.getContext('2d').drawImage(v,0,0,small.width,small.height);
+  const src=cv.imread(small); const q=findQuad(src); src.delete();
+  const pg=$('live').querySelector('polygon');
+  if(!q){ pg.setAttribute('points',''); $('camh').textContent='Cadrez le ticket'; return; }
+  // passage des coordonnées vidéo à l'écran (object-fit: cover)
+  const W=innerWidth,H=innerHeight, sc=Math.max(W/v.videoWidth,H/v.videoHeight), ox=(W-v.videoWidth*sc)/2, oy=(H-v.videoHeight*sc)/2;
+  $('live').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  pg.setAttribute('points',q.map(p=>(p.x/k*sc+ox)+','+(p.y/k*sc+oy)).join(' '));
+  $('camh').textContent='Ticket repéré';
+}
+function shoot(){
+  const v=$('vid'); if(!v.videoWidth) return;
+  const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0); closeCam();
+  const im=new Image(); im.onload=()=>{ img=im; const go=()=>{ if(!ready) return setTimeout(go,300); detect(); }; go(); };
+  im.src=c.toDataURL('image/jpeg',0.92);
+}
+$('go').addEventListener('click',openCam);
+$('more').addEventListener('click',openCam);
+$('shut').addEventListener('click',shoot);
+$('camx').addEventListener('click',closeCam);
+
+function fullCanvas(max){
+  const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*s); c.height=Math.round(img.naturalHeight*s);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height); return [c,s];
+}
+
+function order(p){ // tl,tr,br,bl
+  const s=p.map(q=>q.x+q.y), d=p.map(q=>q.y-q.x);
+  return [p[s.indexOf(Math.min(...s))],p[d.indexOf(Math.min(...d))],p[s.indexOf(Math.max(...s))],p[d.indexOf(Math.max(...d))]];
+}
+
+function quadFrom(cnt,area){
+  const peri=cv.arcLength(cnt,true), ap=new cv.Mat();
+  cv.approxPolyDP(cnt,ap,0.02*peri,true);
+  let q=null;
+  if(ap.rows===4){ q=[]; for(let i=0;i<4;i++) q.push({x:ap.data32S[i*2],y:ap.data32S[i*2+1]}); }
+  else { const r=cv.minAreaRect(cnt), v=cv.RotatedRect.points(r); q=v.map(o=>({x:o.x,y:o.y})); }
+  ap.delete(); return q;
+}
+
+function findQuad(src){
+  const W=src.cols,H=src.rows,A=W*H, g=new cv.Mat(), b=new cv.Mat(), m=new cv.Mat();
+  cv.cvtColor(src,g,cv.COLOR_RGBA2GRAY); cv.GaussianBlur(g,g,new cv.Size(5,5),0);
+  let best=null;
+  const tryMask=(mask)=>{
+    const cs=new cv.MatVector(), h=new cv.Mat();
+    cv.findContours(mask,cs,h,cv.RETR_EXTERNAL,cv.CHAIN_APPROX_SIMPLE);
+    let bi=-1,ba=0; for(let i=0;i<cs.size();i++){ const a=cv.contourArea(cs.get(i)); if(a>ba){ba=a;bi=i;} }
+    if(bi>=0 && ba>A*0.06 && ba<A*0.97) best=quadFrom(cs.get(bi),ba);
+    cs.delete(); h.delete();
+  };
+  // 1. ticket clair sur fond plus sombre
+  cv.threshold(g,b,0,255,cv.THRESH_BINARY+cv.THRESH_OTSU);
+  const k=cv.getStructuringElement(cv.MORPH_RECT,new cv.Size(9,9));
+  cv.morphologyEx(b,b,cv.MORPH_CLOSE,k); tryMask(b);
+  // 2. contours
+  if(!best){ cv.Canny(g,m,40,140); cv.dilate(m,m,k); tryMask(m); }
+  k.delete(); g.delete(); b.delete(); m.delete();
+  return best ? order(best) : null;
+}
+
+function detect(){
+  st.textContent='';
+  const [c,s]=fullCanvas(900); const src=cv.imread(c);
+  const W=src.cols,H=src.rows; const q=findQuad(src)||[{x:W*.08,y:H*.06},{x:W*.92,y:H*.06},{x:W*.92,y:H*.94},{x:W*.08,y:H*.94}]; src.delete();
+  pts=q.map(p=>({x:p.x/s,y:p.y/s})); // coordonnées image d'origine
+  show('s2'); drawStage();
+  const pl=$('poly'); pl.classList.remove('go'); void pl.offsetWidth; pl.classList.add('go');
+  setTimeout(()=>{ $('out').src=warp(); $('note').value=''; show('s3'); window.scrollTo({top:0}); },1300);
+}
+
+function drawStage(){
+  const cvEl=$('cv'), [c,s]=fullCanvas(1400); scale=s;
+  cvEl.width=c.width; cvEl.height=c.height; cvEl.getContext('2d').drawImage(c,0,0);
+  $('stage').querySelectorAll('.h').forEach(h=>h.remove());
+  place();
+}
+function place(){
+  const st=$('stage'), r=st.clientWidth/img.naturalWidth;
+  st.querySelectorAll('.h').forEach(h=>{ const p=pts[h.dataset.i]; h.style.left=p.x*r+'px'; h.style.top=p.y*r+'px'; });
+  $('poly').setAttribute('viewBox',`0 0 ${img.naturalWidth} ${img.naturalHeight}`);
+  const pg=$('poly').querySelector('polygon'); pg.setAttribute('points',pts.map(p=>p.x+','+p.y).join(' '));
+  pg.setAttribute('stroke-width',Math.max(3,img.naturalWidth/250));
+}
+function drag(h){
+  h.addEventListener('pointerdown',e=>{
+    h.setPointerCapture(e.pointerId);
+    const mv=ev=>{ const b=$('stage').getBoundingClientRect(), r=b.width/img.naturalWidth;
+      pts[h.dataset.i]={x:Math.max(0,Math.min(img.naturalWidth,(ev.clientX-b.left)/r)),y:Math.max(0,Math.min(img.naturalHeight,(ev.clientY-b.top)/r))}; place(); };
+    const up=()=>{ h.removeEventListener('pointermove',mv); h.removeEventListener('pointerup',up); };
+    h.addEventListener('pointermove',mv); h.addEventListener('pointerup',up);
+  });
+}
+window.addEventListener('resize',()=>{ if(img && !$('s2').classList.contains('hide')) place(); });
+
+function warp(){
+  const [c,s]=fullCanvas(2600); const src=cv.imread(c);
+  const p=pts.map(q=>({x:q.x*s,y:q.y*s}));
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const w=Math.round(Math.max(dist(p[0],p[1]),dist(p[3],p[2]))), h=Math.round(Math.max(dist(p[0],p[3]),dist(p[1],p[2])));
+  const a=cv.matFromArray(4,1,cv.CV_32FC2,[p[0].x,p[0].y,p[1].x,p[1].y,p[2].x,p[2].y,p[3].x,p[3].y]);
+  const b=cv.matFromArray(4,1,cv.CV_32FC2,[0,0,w,0,w,h,0,h]);
+  const M=cv.getPerspectiveTransform(a,b), dst=new cv.Mat();
+  cv.warpPerspective(src,dst,M,new cv.Size(w,h),cv.INTER_LINEAR,cv.BORDER_REPLICATE);
+  // blanchiment : on retire l'ombre et le fond gris du papier
+  const rgb=new cv.Mat(); cv.cvtColor(dst,rgb,cv.COLOR_RGBA2RGB);
+  const ks=Math.max(31,Math.round(Math.min(w,h)/12))|1;
+  const bg=new cv.Mat(), k=cv.getStructuringElement(cv.MORPH_ELLIPSE,new cv.Size(ks,ks));
+  cv.morphologyEx(rgb,bg,cv.MORPH_CLOSE,k); cv.GaussianBlur(bg,bg,new cv.Size(ks,ks),0);
+  const out=new cv.Mat(); cv.divide(rgb,bg,out,255);
+  out.convertTo(out,-1,1.25,-50); // un peu plus de contraste
+  const oc=document.createElement('canvas'); cv.imshow(oc,out);
+  [src,a,b,M,dst,rgb,bg,k,out].forEach(m=>m.delete());
+  return oc.toDataURL('image/jpeg',0.85);
+}
+
+$('back').addEventListener('click',()=>{ show('s1'); openCam(); });
+$('add').addEventListener('click',()=>{
+  lot.push({src:$('out').src,note:$('note').value.trim(),soc}); render(); show('s1');
+  $('s1').querySelector('h1').textContent='Un autre ticket ?';
+  window.scrollTo({top:0});
+});
+function render(){
+  $('lot').classList.toggle('hide',!lot.length);
+  $('lotT').textContent=lot.length+(lot.length>1?' tickets prêts':' ticket prêt');
+  $('thumbs').innerHTML=lot.map((t,i)=>`<figure><img src="${t.src}" alt="Ticket ${i+1}"><button data-i="${i}" aria-label="Retirer">×</button><figcaption></figcaption><em></em></figure>`).join('');
+  $('thumbs').querySelectorAll('figcaption').forEach((f,i)=>f.textContent=lot[i].note||'Ticket '+(i+1));
+  $('thumbs').querySelectorAll('em').forEach((f,i)=>f.textContent=lot[i].soc);
+}
+$('thumbs').addEventListener('click',e=>{ const i=e.target.dataset.i; if(i!==undefined){ lot.splice(+i,1); render(); } });
+let busy=false;
+addEventListener('beforeunload',e=>{ if(busy){ e.preventDefault(); e.returnValue=''; } });
+$('send').addEventListener('click',()=>{
+  busy=true; const n=lot.length; $('ov').classList.remove('hide');
+  ['art','bar'].forEach(i=>$(i).classList.remove('hide')); $('check').classList.add('hide');
+  $('ok').classList.add('hide'); $('ovX').classList.add('hide');
+  $('ovT').textContent='Ne quittez pas cet écran';
+  $('ovP').textContent=n>1?`Envoi de vos ${n} tickets au cabinet`:'Envoi de votre ticket au cabinet';
+  let k=0; const bi=$('barI'); bi.style.width='0';
+  const t=setInterval(()=>{ // essai : envoi simulé, un ticket après l'autre
+    k++; bi.style.width=Math.min(100,k/(n*4)*100)+'%';
+    if(k>=n*4){ clearInterval(t); setTimeout(done,300); }
+  },220);
+  function done(){
+    busy=false; ['art','bar'].forEach(i=>$(i).classList.add('hide')); $('check').classList.remove('hide');
+    $('ovT').textContent="C'est envoyé !"; $('ovP').textContent=n>1?`Vos ${n} tickets sont bien arrivés au cabinet.`:'Votre ticket est bien arrivé au cabinet.';
+    $('ok').classList.remove('hide'); $('ovX').classList.remove('hide'); $('ok').focus();
+  }
+});
+$('ok').addEventListener('click',()=>{ $('ov').classList.add('hide'); lot=[]; render(); $('s1').querySelector('h1').textContent='Prenez votre ticket en photo'; });
+}
+</script>
+</body>
+</html>
