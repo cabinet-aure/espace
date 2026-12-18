@@ -167,9 +167,9 @@ small{color:var(--mute);font-size:14px;font-weight:500}
 const $=id=>document.getElementById(id);
 const st=$('status');
 let ready=false, img=null, pts=[], scale=1, lot=[];
-const SOCS=['CS CONCEPT','Autre société (exemple)']; let soc=SOCS[0];
+const SOCS=['CS CONCEPT']; let soc=SOCS[0]; // plusieurs sociétés : le choix n'apparaît que pour un groupe
 function chips(){ $('socs').innerHTML=SOCS.map((n,i)=>`<button type="button" data-i="${i}" aria-pressed="${n===soc}"></button>`).join(''); $('socs').querySelectorAll('button').forEach((b,i)=>b.textContent=SOCS[i]); }
-chips();
+chips(); if(SOCS.length<2) document.querySelector('.soc').classList.add('hide');
 $('socs').addEventListener('click',e=>{ const i=e.target.dataset.i; if(i!==undefined){ soc=SOCS[+i]; chips(); $('hs').textContent=soc; } });
 const show=(...ids)=>['s1','s2','s3'].forEach(s=>$(s).classList.toggle('hide',!ids.includes(s)));
 
@@ -371,7 +371,7 @@ function render(){
   $('lotT').textContent=lot.length+(lot.length>1?' tickets prêts':' ticket prêt');
   $('thumbs').innerHTML=lot.map((t,i)=>`<figure><img src="${t.src}" alt="Ticket ${i+1}"><button data-i="${i}" aria-label="Retirer">×</button><figcaption></figcaption><em></em></figure>`).join('');
   $('thumbs').querySelectorAll('figcaption').forEach((f,i)=>f.textContent=lot[i].note||'Ticket '+(i+1));
-  $('thumbs').querySelectorAll('em').forEach((f,i)=>f.textContent=lot[i].soc);
+  $('thumbs').querySelectorAll('em').forEach((f,i)=>f.textContent=SOCS.length>1?lot[i].soc:'');
 }
 $('thumbs').addEventListener('click',e=>{ const i=e.target.dataset.i; if(i!==undefined){ lot.splice(+i,1); render(); } });
 let busy=false;
