@@ -196,7 +196,7 @@ body:has(#s1:not(.hide)):not(.haslot) #cx{padding-top:30px}
     <p class="brand">CABINET <span>AURE</span></p>
   </section>
   <section id="mes" class="hide">
-    <h1>Mes derniers envois</h1><p class="lead">Une erreur de société ? Vous pouvez annuler un ticket pendant 48 heures.</p>
+    <h1>Mes derniers envois</h1><p class="lead">Une erreur de société ? Vous pouvez annuler un ticket pendant 24 heures.</p>
     <div id="mesL"></div>
     <button class="btn alt" id="mesX" type="button" style="margin-top:16px">Retour</button>
   </section>
@@ -322,15 +322,15 @@ $('go').classList.add('hide'); document.querySelector('.soc').classList.add('hid
     demarrer(d); setTimeout(reprendreAttente,500);
   }catch(e){ st.textContent=''; bloquer('Connexion impossible. Vérifiez le réseau et rechargez la page.'); }
 })();
-// ===== Mes derniers envois (groupes seulement, 48 heures, sur ce téléphone) =====
-const H48=48*3600*1000;
+// ===== Mes derniers envois (groupes seulement, 24 heures, sur ce téléphone) =====
+const H48=24*3600*1000;
 const envoisLoc=()=>{ let l=[]; try{ l=JSON.parse(lit('tickets_envois')||'[]'); }catch(e){} return l.filter(x=>Date.now()-x.t<H48); };
 const garder=l=>{ try{ localStorage.setItem('tickets_envois',JSON.stringify(l)); }catch(e){ l.shift(); if(l.length) garder(l); } };
 function mini(src){ return new Promise(r=>{ const i=new Image(); i.onload=()=>{ const w=320, h=Math.round(i.naturalHeight*w/i.naturalWidth), c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(i,0,0,w,h); r(c.toDataURL('image/jpeg',0.6)); }; i.src=src; }); }
 function mesEnvois(){
   const l=envoisLoc().reverse(); garder(envoisLoc());
   const fmt=t=>new Date(t).toLocaleString('fr-FR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  $('mesL').innerHTML=l.length?l.map((x,i)=>`<div class="it"><img src="${x.m}" data-z="${i}" alt="Ticket"><div class="x"><b></b>${fmt(x.t)}</div><button class="an" data-a="${i}" type="button">Annuler</button></div>`).join(''):'<p class="lead">Aucun envoi depuis 48 heures.</p>';
+  $('mesL').innerHTML=l.length?l.map((x,i)=>`<div class="it"><img src="${x.m}" data-z="${i}" alt="Ticket"><div class="x"><b></b>${fmt(x.t)}</div><button class="an" data-a="${i}" type="button">Annuler</button></div>`).join(''):'<p class="lead">Aucun envoi depuis 24 heures.</p>';
   $('mesL').querySelectorAll('b').forEach((b,i)=>b.textContent=l[i].n);
   $('mesL').onclick=async e=>{
     const z=e.target.dataset.z, a=e.target.dataset.a;
