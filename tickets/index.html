@@ -93,9 +93,7 @@ small{color:var(--mute);font-size:14px;font-weight:500}
 #live polygon{fill:rgba(255,255,255,.25);stroke:#1a73e8;stroke-width:3;stroke-linejoin:round;transition:all .15s}
 #camx{z-index:2;position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:28px;line-height:1;cursor:pointer}
 #camh{pointer-events:none;position:absolute;left:0;right:0;top:calc(22px + env(safe-area-inset-top));margin:0;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-#shut{position:absolute;left:50%;bottom:calc(48px + env(safe-area-inset-bottom));width:92px;height:92px;margin-left:-46px;border-radius:50%;border:5px solid #fff;background:linear-gradient(135deg,#ff5a36,#ff9a3c);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 0 0 10px rgba(255,120,60,.35),0 6px 24px rgba(0,0,0,.5);z-index:2}
-#shutF{position:absolute;left:0;right:0;bottom:0;height:calc(220px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75));pointer-events:none}
-#shutT{position:absolute;left:0;right:0;bottom:calc(158px + env(safe-area-inset-bottom));margin:0;text-align:center;color:#fff;font:700 17px "Plus Jakarta Sans",sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none}
+#shut{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));width:78px;height:78px;margin-left:-39px;border-radius:50%;border:5px solid rgba(255,255,255,.55);background:#fff;background-clip:padding-box;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.4)}
 #shut:active{transform:scale(.93)}
 #s1{min-height:calc(100svh - 78px - env(safe-area-inset-bottom));display:flex;flex-direction:column;padding:28px 24px 20px}
 #s1 .hero{grid-template-columns:minmax(0,1fr);text-align:center;margin:auto 0 32px;gap:20px}
@@ -268,9 +266,7 @@ body:has(#s1:not(.hide)):not(.haslot) #cx{padding-top:30px}
   <svg id="live"><polygon/></svg>
   <button id="camx" type="button" aria-label="Fermer">×</button>
   <p id="camh">Cadrez le ticket</p>
-  <div id="shutF"></div>
-  <p id="shutT">Appuyez pour prendre la photo</p>
-  <button id="shut" type="button" aria-label="Prendre la photo"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+  <button id="shut" type="button" aria-label="Prendre la photo"></button>
 </div>
 <div id="zoom" class="hide"><img id="zoomI" alt="Ticket envoyé"></div>
 <div id="ov" class="hide" role="status" aria-live="polite">
