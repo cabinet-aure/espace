@@ -848,7 +848,17 @@ body.fetes:has(#s1:not(.hide)):not(.haslot) .voeu{display:block;position:relativ
   for(var i=0;i<45;i++){var e=document.createElement('i');var t=1.5+Math.random()*2;e.style.width=e.style.height=t+'px';e.style.left=Math.random()*100+'%';e.style.top=Math.random()*100+'%';e.style.animationDelay=(-Math.random()*3)+'s';e.style.animationDuration=(1.8+Math.random()*2)+'s';f.appendChild(e)}
   for(var j=0;j<9;j++){var g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('viewBox','0 0 20 20');var k=8+Math.random()*9;g.style.width=g.style.height=k+'px';g.style.left=Math.random()*94+'%';g.style.top=Math.random()*92+'%';g.style.animationDelay=(-Math.random()*2)+'s';g.innerHTML='<path d="M10 0C10.8 6 14 9.2 20 10 14 10.8 10.8 14 10 20 9.2 14 6 10.8 0 10 6 9.2 9.2 6 10 0Z"/>';f.appendChild(g)}
   function taille(){var sh=document.querySelector('#s1 .sheet');if(sh){f.style.height=Math.max(0,sh.getBoundingClientRect().top+window.scrollY)+'px'}}
-  taille();addEventListener('resize',taille);new MutationObserver(taille).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});
+  // Écarte les étoiles des textes, du dessin et du bouton (aucune étoile sur une lettre)
+  function placer(){
+    taille();var H=f.offsetHeight,W=f.offsetWidth;if(!H||!W)return;var fr=f.getBoundingClientRect();
+    var zones=[];document.querySelectorAll('header b,header span,.voeu b,#s1 .hero h1,#s1 .hero svg,#s1 .soc,#go').forEach(function(el){var r=el.getBoundingClientRect();if(r.width&&r.height)zones.push([r.left-fr.left-12,r.top-fr.top-12,r.right-fr.left+12,r.bottom-fr.top+12])});
+    Array.prototype.forEach.call(f.children,function(e){var t=e.offsetWidth||10,x,y,k=0,ok;
+      do{x=Math.random()*(W-t);y=Math.random()*(H-t);ok=zones.every(function(z){return x+t<z[0]||x>z[2]||y+t<z[1]||y>z[3]});k++}while(!ok&&k<60);
+      if(!ok){e.style.display='none';return}e.style.display='';e.style.left=x+'px';e.style.top=y+'px'});
+  }
+  var tp;function replacer(){clearTimeout(tp);tp=setTimeout(placer,120)}
+  placer();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placer);
+  addEventListener('resize',replacer);new MutationObserver(function(m){if(m.some(function(x){return x.target!==f&&!f.contains(x.target)}))replacer()}).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});
 })();
 </script>
 </body>
