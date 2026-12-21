@@ -204,6 +204,15 @@ body.haslot .chips button[aria-pressed=true]{background:#fff;color:#ff5a36}
 #ext #send{background:linear-gradient(180deg,#ff8a4c 0%,#ff5a36 55%,#f04a26 100%);border-bottom:5px solid #c4361a;text-shadow:0 1px 2px rgba(0,0,0,.25);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 10px 22px rgba(160,50,15,.45);min-height:62px;font-size:18px}
 #ext #send:active{transform:translateY(3px);border-bottom-width:2px}
 #ext .secure2{margin-top:10px}
+#load{display:flex;flex-direction:column;align-items:center}
+#load .spin{width:116px;height:116px;border-radius:50%;background:var(--card);border:6px solid var(--card);box-shadow:0 16px 36px rgba(255,90,54,.35);position:relative}
+#load .spin::after{content:"";position:absolute;inset:14px;border-radius:50%;border:7px solid #ffe1d6;border-top-color:#ff5a36;animation:tourne .9s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+#load p{margin:16px 0 0;font:700 17px "Plus Jakarta Sans",sans-serif;color:var(--ink)}
+#load i{font-style:normal;animation:pt 1.2s infinite;opacity:0}#load i:nth-child(2){animation-delay:.2s}#load i:nth-child(3){animation-delay:.4s}
+@keyframes pt{0%,20%{opacity:0}40%,100%{opacity:1}}
+body:has(#s1:not(.hide)):not(.haslot) #load{margin-top:-58px}
+body.charge .golab,body.charge .sub1{display:none!important}
 </style>
 </head>
 <body>
@@ -259,6 +268,7 @@ body.haslot .chips button[aria-pressed=true]{background:#fff;color:#ff5a36}
     <div class="chips" id="socs"></div></div>
     <div class="sheet">
     <button id="go" type="button" aria-label="Prendre une photo"><span class="halo"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    <div id="load" class="hide"><span class="spin"></span><p>Chargement en cours<i>.</i><i>.</i><i>.</i></p></div>
     <div id="cx" class="hide" style="text-align:center"><p class="lead" id="cxT"></p><a class="btn" id="cxL" href="#" style="text-decoration:none">Me connecter à mon espace</a></div>
     <p class="golab">Prendre une photo</p>
     <p class="sub1">Un ticket par photo</p>
@@ -288,7 +298,7 @@ body.haslot .chips button[aria-pressed=true]{background:#fff;color:#ff5a36}
   </section>
 
   <section id="lot" class="hide">
-    <div class="top3"><h1 id="lotT">Tickets prêts</h1><p>Ajouter un autre ticket</p></div>
+    <div class="top3"><h1 id="lotT">Tickets prêts</h1><p>Ajouter un autre ticket ou envoyer au cabinet</p></div>
     <div class="sh3">
     <div id="thumbs"></div>
     
@@ -364,12 +374,13 @@ $('lgCont').onclick=()=>{ $('lg').classList.add('hide'); $('s1').classList.remov
 $('go').classList.add('hide'); document.querySelector('.soc').classList.add('hide'); $('hs').classList.add('hide');
 (async()=>{
   if(!JETON) return login();
-  st.textContent='Chargement…';
-  try{ const d=await appel({action:'infos',jeton:JETON}); st.textContent='';
+  $('load').classList.remove('hide'); document.body.classList.add('charge');
+  const finCharge=()=>{ $('load').classList.add('hide'); document.body.classList.remove('charge'); };
+  try{ const d=await appel({action:'infos',jeton:JETON}); finCharge();
     if(d.connexion) return login();
     if(!d.ok) return bloquer(d.erreur||'Le service n’a pas pu être ouvert.');
     demarrer(d); setTimeout(reprendreAttente,500);
-  }catch(e){ st.textContent=''; bloquer('Connexion impossible. Vérifiez le réseau et rechargez la page.'); }
+  }catch(e){ finCharge(); bloquer('Connexion impossible. Vérifiez le réseau et rechargez la page.'); }
 })();
 // ===== Mes derniers envois (groupes seulement, 24 heures, sur ce téléphone) =====
 const H48=24*3600*1000;
