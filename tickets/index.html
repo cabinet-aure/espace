@@ -130,12 +130,6 @@ body.haslot #s1{min-height:0;padding:22px 18px}body.haslot #go{width:96px;height
 #mesL .an{border:1.5px solid #f3c2c2;color:#d33;background:none;border-radius:10px;padding:7px 10px;font:700 13px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10;display:grid;place-items:center;padding:16px}
 #zoom img{max-width:100%;max-height:100%;border-radius:6px;background:#fff}
-/* ===== Écran de la photo : sans bandeau, tout remonte ===== */
-body:has(#s3:not(.hide)) header{display:none}
-body:has(#s3:not(.hide)) main{margin-top:0;padding-top:calc(10px + env(safe-area-inset-top))}
-body:has(#s3:not(.hide)) #s3{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
-body:has(#s3:not(.hide)) #s3 h1{font-size:22px;margin-bottom:4px}
-body:has(#s3:not(.hide)) #result img{max-height:calc(100svh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 /* ===== Accueil plein écran (proposition A, validée le 18/12/2026) ===== */
 .sheet{display:contents}
 body:has(#s1:not(.hide)):not(.haslot){background:linear-gradient(165deg,#ff5a36 0%,#ff7a3a 45%,#ff9a3c 100%);min-height:100svh;display:flex;flex-direction:column}
@@ -170,7 +164,39 @@ body:has(#s1:not(.hide)):not(.haslot) #cx{padding-top:30px}
 #pg figure.on img{border-color:var(--a)}
 #pg button{width:54px;height:72px;flex:none;border:2px dashed var(--a2);border-radius:8px;color:var(--a);background:none;font:700 26px system-ui;cursor:pointer}
 #pg.hide{display:none}
-#s3 h1 span{font-size:16px;font-weight:600;color:var(--a)}
+/* ===== Écrans « Vérifiez votre photo » et « Tickets prêts » : orange en haut, feuille blanche (validé le 21/12/2026) ===== */
+body.haslot #s1 > :not(.soc){display:none}
+body.haslot #s1:has(.soc.hide){display:none}
+body:has(#s3:not(.hide)) #s1{display:none}
+body:has(#s3:not(.hide)),body.haslot:has(#lot:not(.hide)){background:linear-gradient(165deg,#ff5a36 0%,#ff7a3a 45%,#ff9a3c 100%);min-height:100svh;display:flex;flex-direction:column}
+body:has(#s3:not(.hide)) header,body.haslot:has(#lot:not(.hide)) header{background:none;padding-bottom:0}
+body:has(#s3:not(.hide)) main,body.haslot:has(#lot:not(.hide)) main{max-width:none;width:100%;margin:0;padding:0;flex:1;display:flex;flex-direction:column}
+#s3:not(.hide),#lot:not(.hide){background:none;box-shadow:none;border-radius:0;padding:0;margin:0;flex:1;display:flex;flex-direction:column}
+.top3{padding:18px 22px 20px;color:#fff}
+.top3 h1{color:#fff;font-size:28px;margin:0 0 4px}.top3 p{margin:0;opacity:.92;font-size:15px}
+#lot h2::before{content:none}
+.sh3{flex:1;display:flex;flex-direction:column;background:var(--card);border-radius:30px 30px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+#result{position:relative;flex:1;min-height:200px;display:flex;align-items:center;justify-content:center;background:light-dark(#efe9e4,#2a2a2a);border-radius:18px;overflow:hidden}
+#result img{max-height:calc(100svh - 400px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-width:100%;margin:0;border-radius:0;box-shadow:none}
+#nette{position:absolute;left:10px;top:10px;background:#fff;color:#14975f;border-radius:99px;padding:5px 11px;font-size:13px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#qual{margin:0 0 12px}
+#thumbs{grid-template-columns:1fr 1fr;gap:14px}
+#thumbs img{height:180px}
+#thumbs figure.plus{cursor:pointer}
+#thumbs .plusB{height:180px;border:2.5px dashed #ffa36e;border-radius:14px;background:light-dark(#fff8f4,#2a1f1a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--a);font-weight:800;font-size:14px;line-height:1.25;text-align:center}
+#thumbs .plusB span{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--a2));display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(255,90,54,.35)}
+#thumbs .plusB svg{width:28px;height:28px}
+#send{margin-top:auto}#thumbs{margin-bottom:22px}
+.secure2{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mute);font-size:13px;margin:12px 0 0}.secure2 svg{width:15px;height:15px}
+#lot .sh3{flex:0 0 auto;margin:0 14px;border-radius:28px;box-shadow:0 18px 40px rgba(120,40,10,.25);padding:18px 16px 16px}
+#lot #thumbs img,#lot #thumbs .plusB{height:250px}
+#lot #send{margin-top:0}
+#lot .secure2{color:var(--mute)}
+#lot::after{content:"";flex:1}
+body.haslot #s1{background:none;box-shadow:none;padding:14px 22px 0;min-height:0}
+body.haslot .soc b{color:#fff}
+body.haslot .chips button{background:rgba(255,255,255,.2);border-color:transparent;color:#fff}
+body.haslot .chips button[aria-pressed=true]{background:#fff;color:#ff5a36}
 </style>
 </head>
 <body>
@@ -243,22 +269,23 @@ body:has(#s1:not(.hide)):not(.haslot) #cx{padding-top:30px}
   </section>
 
   <section id="s3" class="hide">
-    <h1>Votre ticket</h1>
+    <div class="top3"><h1>Vérifiez votre photo</h1><p>Le montant et la date doivent être lisibles.</p></div>
+    <div class="sh3">
     <p id="qual" class="hide"></p>
-    <div id="result"><img id="out" alt="Ticket détouré"></div>
-    <div id="pg" class="hide"></div>
-    <button class="plusp" id="nextp" type="button">+ Page suivante</button>
-    <p class="hintp" id="nexth">Facture sur plusieurs pages ? Prenez la page suivante.</p>
+    <div id="result"><img id="out" alt="Ticket"><span id="nette" class="hide">✓ Photo nette</span></div>
     <label for="note">Invités ou précision <small>(facultatif)</small></label>
     <input id="note" type="text" placeholder="Ex. M. Durand, société Martin">
     <div class="row"><button class="btn alt" id="back">Reprendre</button><button class="btn" id="add">Valider</button></div>
+    </div>
   </section>
 
   <section id="lot" class="hide">
-    <h2 id="lotT">Tickets prêts</h2>
+    <div class="top3"><h1 id="lotT">Tickets prêts</h1><p>Ajoutez-en d’autres ou envoyez-les au cabinet.</p></div>
+    <div class="sh3">
     <div id="thumbs"></div>
-    <div class="row"><button class="btn alt" id="more" type="button">Ajouter un ticket</button></div>
-    <div class="row"><button class="btn" id="send">Envoyer au cabinet</button></div>
+    <button class="btn" id="send">Envoyer au cabinet</button>
+    <p class="secure2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Envoi sécurisé à votre cabinet</p>
+    </div>
   </section>
 </main>
 <div id="camv" class="hide">
@@ -422,19 +449,13 @@ async function shoot(){
 }
 // Photo simple : le détourage se fait au moment de l'envoi
 let pages=[], mode='new'; // pages du document en cours ; mode : new / next (page suivante) / redo (reprendre la dernière page)
-function pagesVue(){
-  const n=pages.length; $('s3').querySelector('h1').innerHTML=n>1?'Votre document <span>· '+n+' pages</span>':'Votre ticket';
-  $('pg').classList.toggle('hide',n<2); $('nextp').classList.toggle('hide',n>1); $('nexth').classList.toggle('hide',n>1);
-  $('pg').innerHTML=n>1?pages.map((p,i)=>`<figure class="${i===n-1?'on':''}"><img src="${p}" alt="Page ${i+1}">Page ${i+1}</figure>`).join('')+'<button type="button" id="pgAdd" aria-label="Ajouter une page">+</button>':'';
-  $('back').textContent=n>1?'Reprendre la page '+n:'Reprendre';
-}
+function pagesVue(){ $('back').textContent='Reprendre'; }
 function pageSuivante(){ mode='next'; openCam(); }
 function photo(src){
   if(mode==='next') pages.push(src); else if(mode==='redo'&&pages.length) pages[pages.length-1]=src; else { pages=[src]; $('note').value=''; }
   mode='new'; pagesVue();
-  $('out').src=src; $('qual').classList.add('hide'); $('s3').classList.remove('douteux'); show('s3'); window.scrollTo({top:0}); controle(src); }
-$('nextp').addEventListener('click',pageSuivante);
-$('pg').addEventListener('click',e=>{ if(e.target.id==='pgAdd') pageSuivante(); });
+  $('out').src=src; $('qual').classList.add('hide'); $('nette').classList.add('hide'); $('s3').classList.remove('douteux'); show('s3'); window.scrollTo({top:0}); controle(src); }
+
 // Contrôle de la photo : trop sombre ou floue → simple avertissement, jamais bloquant (seuils réglés sur des photos du soir à la lampe)
 function controle(src){ const im=new Image(); im.onload=()=>{ try{
   const k=480/Math.max(im.naturalWidth,im.naturalHeight), w=Math.round(im.naturalWidth*k), h=Math.round(im.naturalHeight*k);
@@ -446,6 +467,7 @@ function controle(src){ const im=new Image(); im.onload=()=>{ try{
   let acc=0, p=0; const lim=n*0.995; while(p<1023 && (acc+=hist[p])<lim) p++;
   const net=p*140/Math.max(lum,1);
   let msg=''; if(lum<70) msg='La photo semble trop sombre. Nous vous conseillons de la reprendre dans un endroit mieux éclairé.'; else if(net<50) msg='La photo semble floue. Nous vous conseillons de la reprendre afin de garantir la lisibilité du ticket.';
+  if(!msg && $('out').src===src) $('nette').classList.remove('hide');
   if(msg && $('out').src===src){ $('qual').textContent=msg; $('qual').classList.remove('hide'); $('s3').classList.add('douteux'); }
 }catch(e){} }; im.src=src; }
 function preview(){ // la photo s'affiche tout de suite, le détourage suit
@@ -455,7 +477,7 @@ function preview(){ // la photo s'affiche tout de suite, le détourage suit
   window.scrollTo({top:0});
 }
 $('go').addEventListener('click',openCam);
-$('more').addEventListener('click',openCam);
+
 $('shut').addEventListener('click',shoot);
 $('camx').addEventListener('click',closeCam);
 
@@ -639,8 +661,9 @@ function render(){
   $('thumbs').innerHTML=lot.map((t,i)=>`<figure><img src="${t.src}" alt="Ticket ${i+1}"><button data-i="${i}" aria-label="Retirer">×</button><figcaption></figcaption><em></em></figure>`).join('');
   $('thumbs').querySelectorAll('figcaption').forEach((f,i)=>f.textContent=(lot[i].note||'Ticket '+(i+1))+((lot[i].pages||[]).length>1?' · '+lot[i].pages.length+' pages':''));
   $('thumbs').querySelectorAll('em').forEach((f,i)=>f.textContent=SOCS.length>1?lot[i].soc.nom:'');
+  $('thumbs').insertAdjacentHTML('beforeend','<figure class="plus" id="more" role="button" tabindex="0"><div class="plusB"><span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>Photo du<br>ticket suivant</div></figure>');
 }
-$('thumbs').addEventListener('click',e=>{ const i=e.target.dataset.i; if(i!==undefined){ lot.splice(+i,1); render(); } });
+$('thumbs').addEventListener('click',e=>{ if(e.target.closest('.plus')) return openCam(); const i=e.target.dataset.i; if(i!==undefined){ lot.splice(+i,1); render(); } });
 let busy=false;
 addEventListener('beforeunload',e=>{ if(busy){ e.preventDefault(); e.returnValue=''; } });
 // Précision du client (ex. invités) recopiée en bleu sous le ticket
