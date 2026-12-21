@@ -677,7 +677,6 @@ $('noteL').addEventListener('click',()=>{ $('noteL').classList.add('hide'); $('n
 $('back').addEventListener('click',()=>{ if(pages.length>1){ mode='redo'; openCam(); } else { mode='new'; show('s1'); openCam(); } });
 $('add').addEventListener('click',()=>{
   const note=$('note').value.trim(); lot.push({src:pages[0],pages:pages.slice(),note,soc}); pages=[]; render(); show('s1');
-  $('s1').querySelector('h1').textContent='Un autre ticket ?';
   window.scrollTo({top:0});
 });
 function render(){
