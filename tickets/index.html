@@ -819,7 +819,7 @@ $('ok').addEventListener('click',()=>{ $('ov').classList.add('hide'); render(); 
 </script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 <!-- ===== Fêtes de fin d'année : étoiles + vœux sur l'accueil (s'arrête tout seul le 1er janvier 2027 à 0 h) ===== -->
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
 <style>
 #fetes{display:none}
 body.fetes:has(#s1:not(.hide)):not(.haslot) #fetes{display:block;position:absolute;left:0;right:0;top:0;pointer-events:none;z-index:3;overflow:hidden}
@@ -827,8 +827,8 @@ body.fetes:has(#s1:not(.hide)):not(.haslot) #fetes{display:block;position:absolu
 #fetes svg{position:absolute;fill:#fff;animation:fscint 1.8s ease-in-out infinite alternate;filter:drop-shadow(0 0 4px rgba(255,255,255,.9))}
 @keyframes fscint{from{opacity:.12;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 .voeu{display:none}
-body.fetes:has(#s1:not(.hide)):not(.haslot) .voeu{display:block;text-align:center;color:#fff;margin:6px 24px 0;animation:fvoeu 1.6s ease-out both}
-.voeu b{display:block;font:400 33px/1.05 "Great Vibes",cursive;background:linear-gradient(100deg,#fff 0%,#fff 40%,#ffe7a8 50%,#fff 60%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fbrille 4s ease-in-out infinite;text-shadow:0 2px 14px rgba(255,255,255,.25)}
+body.fetes:has(#s1:not(.hide)):not(.haslot) .voeu{display:block;position:relative;z-index:4;text-align:center;color:#fff;margin:6px 24px 0;animation:fvoeu 1.6s ease-out both}
+.voeu b{display:block;font:600 29px/1.2 "Dancing Script",cursive;background:linear-gradient(100deg,#fff 0%,#fff 40%,#ffe7a8 50%,#fff 60%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fbrille 4s ease-in-out infinite;text-shadow:0 2px 14px rgba(255,255,255,.25)}
 .voeu em{display:block;font:800 17px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;font-style:normal;letter-spacing:2.5px;margin-bottom:2px}
 @media (max-height:740px){body.fetes:has(#s1:not(.hide)):not(.haslot) #s1 .hero svg{display:none}}
 @keyframes fvoeu{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
