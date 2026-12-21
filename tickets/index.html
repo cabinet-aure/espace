@@ -361,7 +361,10 @@ let stream=null, loop=null, liveQ=null, liveT=0, shotQ=null;
 const small=document.createElement('canvas');
 async function openCam(){
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    // meilleure résolution possible (4K si le téléphone la donne), mise au point continue si disponible
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:4096},height:{ideal:3072}},audio:false});
+    try{ const t=stream.getVideoTracks()[0], cap=t.getCapabilities?t.getCapabilities():{};
+      if(cap.focusMode&&cap.focusMode.includes('continuous')) await t.applyConstraints({advanced:[{focusMode:'continuous'}]}); }catch(e){}
   }catch(e){ stream=null; $('cam').click(); return; }
   const v=$('vid'); v.srcObject=stream; $('camv').classList.remove('hide'); await v.play().catch(()=>{});
   $('camh').textContent='Cadrez le ticket, puis appuyez';
@@ -388,8 +391,18 @@ function liveDetect(){
   pg.setAttribute('points',P.map(p=>p.join(',')).join(' '));
   $('camh').textContent='Ticket repéré';
 }
-function shoot(){
-  const v=$('vid'); if(!v.videoWidth) return;
+// Photo : sur Android, vraie photo de l'appareil (pleine résolution) ; sinon, image de la vidéo en haute définition
+function reduire(src,cb){ const im=new Image(); im.onload=()=>{ const k=Math.min(1,3000/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas');
+  c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',0.9)); }; im.src=src; }
+let tir=false;
+async function shoot(){
+  const v=$('vid'); if(!v.videoWidth||tir) return; tir=true; setTimeout(()=>tir=false,1500);
+  const t=stream&&stream.getVideoTracks()[0];
+  if(t && window.ImageCapture){ try{
+    $('camh').textContent='Photo en cours…';
+    const blob=await new ImageCapture(t).takePhoto(); closeCam();
+    const u=URL.createObjectURL(blob); return reduire(u,src=>{ URL.revokeObjectURL(u); photo(src); });
+  }catch(e){} }
   const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight;
   c.getContext('2d').drawImage(v,0,0); closeCam();
   photo(c.toDataURL('image/jpeg',0.92));
