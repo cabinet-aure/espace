@@ -818,5 +818,38 @@ $('ok').addEventListener('click',()=>{ $('ov').classList.add('hide'); render(); 
 }
 </script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<!-- ===== Fêtes de fin d'année : étoiles + vœux sur l'accueil (s'arrête tout seul le 1er janvier 2027 à 0 h) ===== -->
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+#fetes{display:none}
+body.fetes:has(#s1:not(.hide)):not(.haslot) #fetes{display:block;position:absolute;left:0;right:0;top:0;pointer-events:none;z-index:3;overflow:hidden}
+#fetes i{position:absolute;border-radius:50%;background:#fff;animation:fscint 2.6s ease-in-out infinite alternate}
+#fetes svg{position:absolute;fill:#fff;animation:fscint 1.8s ease-in-out infinite alternate;filter:drop-shadow(0 0 4px rgba(255,255,255,.9))}
+@keyframes fscint{from{opacity:.12;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+.voeu{display:none}
+body.fetes:has(#s1:not(.hide)):not(.haslot) .voeu{display:block;text-align:center;color:#fff;margin:6px 24px 0;animation:fvoeu 1.6s ease-out both}
+.voeu b{display:block;font:400 33px/1.05 "Great Vibes",cursive;background:linear-gradient(100deg,#fff 0%,#fff 40%,#ffe7a8 50%,#fff 60%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fbrille 4s ease-in-out infinite;text-shadow:0 2px 14px rgba(255,255,255,.25)}
+.voeu em{display:block;font:800 17px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;font-style:normal;letter-spacing:2.5px;margin-bottom:2px}
+@media (max-height:740px){body.fetes:has(#s1:not(.hide)):not(.haslot) #s1 .hero svg{display:none}}
+@keyframes fvoeu{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes fbrille{0%{background-position:100% 0}60%,100%{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){#fetes i,#fetes svg{animation:none;opacity:.7}.voeu,.voeu b{animation:none}}
+</style>
+<div id="fetes" aria-hidden="true"></div>
+<script>
+(function(){
+  if(new Date()>=new Date(2027,0,1))return; // fin des fêtes : rien ne s'affiche
+  document.body.classList.add('fetes');
+  var s1=document.getElementById('s1');
+  var d=document.createElement('div');d.className='voeu';
+  d.innerHTML='<b>Nous vous souhaitons<br>de belles fêtes de fin d’année</b>';
+  s1.insertBefore(d,s1.firstChild);
+  var f=document.getElementById('fetes');
+  for(var i=0;i<45;i++){var e=document.createElement('i');var t=1.5+Math.random()*2;e.style.width=e.style.height=t+'px';e.style.left=Math.random()*100+'%';e.style.top=Math.random()*100+'%';e.style.animationDelay=(-Math.random()*3)+'s';e.style.animationDuration=(1.8+Math.random()*2)+'s';f.appendChild(e)}
+  for(var j=0;j<9;j++){var g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('viewBox','0 0 20 20');var k=8+Math.random()*9;g.style.width=g.style.height=k+'px';g.style.left=Math.random()*94+'%';g.style.top=Math.random()*92+'%';g.style.animationDelay=(-Math.random()*2)+'s';g.innerHTML='<path d="M10 0C10.8 6 14 9.2 20 10 14 10.8 10.8 14 10 20 9.2 14 6 10.8 0 10 6 9.2 9.2 6 10 0Z"/>';f.appendChild(g)}
+  function taille(){var sh=document.querySelector('#s1 .sheet');if(sh){f.style.height=Math.max(0,sh.getBoundingClientRect().top+window.scrollY)+'px'}}
+  taille();addEventListener('resize',taille);new MutationObserver(taille).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});
+})();
+</script>
 </body>
 </html>
