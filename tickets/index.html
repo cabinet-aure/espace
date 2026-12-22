@@ -150,7 +150,11 @@ body:has(#s1:not(.hide)):not(.haslot) .sheet{display:flex;flex-direction:column;
 body:has(#s1:not(.hide)):not(.haslot) #go{margin-top:-58px;width:116px;height:116px;border:6px solid var(--card);box-shadow:0 16px 36px rgba(255,90,54,.45)}
 body:has(#s1:not(.hide)):not(.haslot) #go .halo{inset:-16px;border:2px solid rgba(255,255,255,.7)}
 body:has(#s1:not(.hide)):not(.haslot) .golab{font-size:17px;font-weight:700;color:var(--ink);margin-top:14px}
-body:has(#s1:not(.hide)):not(.haslot) .brand{padding-top:36px}
+body:has(#s1:not(.hide)):not(.haslot) .brand{padding-top:14px}
+/* Lien « Importer depuis la galerie » : serré pour que l'accueil tienne sans défiler */
+body:has(#s1:not(.hide)):not(.haslot) #gal{margin-top:4px;padding:6px 8px;line-height:18px}
+body:has(#s1:not(.hide)):not(.haslot) #mesB{margin-top:0;padding:6px 8px}
+@media (max-height:800px){body:has(#s1:not(.hide)):not(.haslot):has(.soc:not(.hide)) #s1 .hero svg{display:none}}
 body:has(#s1:not(.hide)):not(.haslot) #cx{padding-top:30px}
 #qual{background:#fff4e5;color:#b45309;border:1px solid #fcd9a8;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin:6px 0 10px;text-align:center}
 #s3.douteux #back{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;border-color:transparent}
@@ -212,7 +216,7 @@ body.haslot .chips button[aria-pressed=true]{background:#fff;color:#ff5a36}
 #load i{font-style:normal;animation:pt 1.2s infinite;opacity:0}#load i:nth-child(2){animation-delay:.2s}#load i:nth-child(3){animation-delay:.4s}
 @keyframes pt{0%,20%{opacity:0}40%,100%{opacity:1}}
 body:has(#s1:not(.hide)):not(.haslot) #load{margin-top:-58px}
-body.charge .golab,body.charge .sub1{display:none!important}
+body.charge .golab,body.charge .sub1,body.charge #gal{display:none!important}
 body:has(#s3:not(.hide)) #lot,body:has(#s2:not(.hide)) #lot{display:none!important}
 #thumbs figure:not(.plus) button{width:40px;height:40px;top:-8px;right:-8px;background:#e03131;color:#fff;border:3px solid #fff;font:800 20px/1 system-ui;box-shadow:0 3px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;padding:0}
 #thumbs{padding-top:8px}
@@ -275,10 +279,12 @@ body:has(#s3:not(.hide)) #lot,body:has(#s2:not(.hide)) #lot{display:none!importa
     <div id="cx" class="hide" style="text-align:center"><p class="lead" id="cxT"></p><a class="btn" id="cxL" href="#" style="text-decoration:none">Me connecter à mon espace</a></div>
     <p class="golab">Prendre une photo</p>
     <p class="sub1">Un ticket par photo</p>
+    <button class="lien hide" id="gal" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:7px"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 18l5.5-5 4 3.5 3-2.5L21 17"/></svg>Importer depuis la galerie</button>
     <button class="lien hide" id="mesB" type="button">Mes derniers envois</button>
     <p class="brand">CABINET <span>AURE</span></p>
     <p class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Envoi sécurisé à votre cabinet</p>
     <input id="cam" type="file" accept="image/*" capture="environment">
+    <input id="galI" type="file" accept="image/*" style="display:none">
     <div id="status"></div>
     </div>
   </section>
@@ -353,13 +359,13 @@ let SOCS=[]; let soc=null; // [{code, nom}]
 async function appel(o){ const r=await fetch(T,{method:'POST',body:JSON.stringify(o)}); return r.json(); }
 function chips(){ $('socs').innerHTML=SOCS.map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${s===soc}"></button>`).join(''); $('socs').querySelectorAll('button').forEach((b,i)=>b.textContent=SOCS[i].nom); }
 $('socs').addEventListener('click',e=>{ const i=e.target.dataset.i; if(i!==undefined){ soc=SOCS[+i]; chips(); $('hs').textContent=soc.nom; } });
-function bloquer(txt){ $('go').classList.add('hide'); document.querySelector('.golab').classList.add('hide'); document.querySelector('.soc').classList.add('hide'); $('cx').classList.remove('hide'); $('cxT').textContent=txt; $('cxL').classList.add('hide'); }
+function bloquer(txt){ $('go').classList.add('hide'); $('gal').classList.add('hide'); document.querySelector('.golab').classList.add('hide'); document.querySelector('.soc').classList.add('hide'); $('cx').classList.remove('hide'); $('cxT').textContent=txt; $('cxL').classList.add('hide'); }
 function demarrer(d){
   SOCS=(d.societes||[]).map(x=>({code:x.code,nom:x.societe})); ANNUL=!!d.annulation;
   if(!SOCS.length) return bloquer('Aucune société n’est rattachée à votre adresse. Contactez le cabinet.');
   soc=SOCS[0]; $('hs').textContent=soc.nom; $('hs').classList.remove('hide'); chips();
   document.querySelector('.soc').classList.toggle('hide',SOCS.length<2);
-  $('go').classList.remove('hide'); $('mesB').classList.toggle('hide',!ANNUL);
+  $('go').classList.remove('hide'); $('gal').classList.remove('hide'); $('mesB').classList.toggle('hide',!ANNUL);
 }
 function vueLogin(n){ ['lg1','lg2','lg3','lg4'].forEach((k,i)=>$(k).classList.toggle('hide',i!==n-1)); $('lgE').textContent=''; }
 function login(){ ecr('tickets_jeton',''); JETON=''; $('s1').classList.add('hide'); $('lot').classList.add('hide'); $('hs').classList.add('hide'); $('lg').classList.remove('hide'); vueLogin(1); }
@@ -412,17 +418,24 @@ const show=(...ids)=>['s1','s2','s3'].forEach(s=>$(s).classList.toggle('hide',!i
 
 ready=true; // détourage maison, rien à charger
 
-$('cam').addEventListener('change',e=>{
+// Appareil photo de secours et galerie (validé le 22/12/2026) : même suite, vérification puis envoi
+let galerie=false;
+const importer=e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   if(!ready){ st.textContent='Un instant…'; }
   const u=URL.createObjectURL(f), im=new Image();
   im.onload=()=>{ const c=document.createElement('canvas'), k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); photo(c.toDataURL('image/jpeg',0.92)); };
+  im.onerror=()=>{ URL.revokeObjectURL(u); alert('Cette image ne peut pas être lue. Choisissez une autre photo.'); };
   im.src=u;
-});
+};
+$('cam').addEventListener('change',e=>{ galerie=false; importer(e); });
+$('galI').addEventListener('change',e=>{ if(e.target.files[0]){ galerie=true; mode='new'; } importer(e); });
+$('gal').addEventListener('click',()=>$('galI').click());
 
 let stream=null, loop=null, liveQ=null, liveT=0, shotQ=null;
 const small=document.createElement('canvas');
 async function openCam(){
+  galerie=false;
   try{
     // meilleure résolution possible (4K si le téléphone la donne), mise au point continue si disponible
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:4096},height:{ideal:3072}},audio:false});
@@ -472,7 +485,7 @@ async function shoot(){
 }
 // Photo simple : le détourage se fait au moment de l'envoi
 let pages=[], mode='new'; // pages du document en cours ; mode : new / next (page suivante) / redo (reprendre la dernière page)
-function pagesVue(){ $('back').textContent='Reprendre'; }
+function pagesVue(){ $('back').textContent=galerie?'Autre photo':'Reprendre'; }
 function pageSuivante(){ mode='next'; openCam(); }
 function photo(src){
   $('noteZ').classList.add('hide'); $('noteL').classList.remove('hide');
@@ -674,7 +687,7 @@ function warp(){
 }
 
 $('noteL').addEventListener('click',()=>{ $('noteL').classList.add('hide'); $('noteZ').classList.remove('hide'); $('note').focus(); });
-$('back').addEventListener('click',()=>{ if(pages.length>1){ mode='redo'; openCam(); } else { mode='new'; show('s1'); openCam(); } });
+$('back').addEventListener('click',()=>{ if(galerie) return $('galI').click(); if(pages.length>1){ mode='redo'; openCam(); } else { mode='new'; show('s1'); openCam(); } });
 $('add').addEventListener('click',()=>{
   const note=$('note').value.trim(); lot.push({src:pages[0],pages:pages.slice(),note,soc}); pages=[]; render(); show('s1');
   window.scrollTo({top:0});
