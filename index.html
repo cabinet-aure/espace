@@ -244,6 +244,12 @@
   .csep{border-top:1px solid #e6e6e6;margin:14px 0 10px}
   .ca{border:1px solid #ff8a65;color:#d84315;background:#fff;border-radius:16px;padding:6px 14px;font-size:13px;font-weight:bold;cursor:pointer;transition:background .15s,color .15s;font-family:inherit}.ca:hover{background:#fbe9e7}.ca.on,.ca.on:hover{background:#ff8a65;color:#fff}
   .czone{margin-top:14px}.czone .grille{margin:0 0 6px}
+  .sxc{display:none!important}
+  .sban{background:#e8f5e9;border:1px solid #c8e6c9;border-left:6px solid #2e7d32;border-radius:8px;padding:12px 14px;margin:12px 0;font-size:15px;color:#1b5e20}
+  .sban b{color:#1b5e20}.sban .ssous{display:block;font-size:13.5px;color:#444;margin-top:4px}
+  .sact{background:#fafafa;border:1px solid #e6e6e6;border-radius:8px;padding:10px 14px;margin:0 0 12px;font-size:14px;color:#444}.sact div{margin:3px 0}.sact .sl{color:#777;display:inline-block;min-width:150px}
+  .cnc{display:inline-block;margin-top:4px;border:2px solid #2e7d32;color:#2e7d32;background:#fff;border-radius:20px;padding:8px 18px;font-weight:bold;font-size:14.5px;text-decoration:none}.cnc:hover{background:#c8e6c9}
+  .cdate{font-size:14px;margin-top:6px}.cdate input{max-width:200px}
   .cinfo{border-radius:8px;padding:10px 12px;font-size:14px;margin:4px 0 12px;line-height:1.45}
   .cinfo.r{background:#fdecea;border:1px solid #f5c6c6;color:#8e1c1c}.cinfo.v{background:#e8f5e9;border:1px solid #c8e6c9;color:#1b5e20}.cinfo.o{background:#fff3ee;border:1px solid #ff8a65;border-left:6px solid #ff8a65;color:#d84315;font-weight:bold}
   .ccarte .erreur{margin-top:8px}
@@ -710,6 +716,7 @@
   if(lit(CLE_JT))ID.jeton=lit(CLE_JT);
   if(lit('aure_cabinet'))ID.jc=lit('aure_cabinet');
   var VUE=(P.get('r')||(C?'':'banque')).toLowerCase();
+  var SUITE=P.get('suite')||''; // formulaire d'embauche réutilisé pour les nouvelles conditions d'un CDD (CDI ou renouvellement)
   // Rubrique Social : passer à true quand les clients auront été informés (prévu en janvier 2027)
   var SOCIAL_OUVERT=true;
   var ESSAI=false; // le mode essai n’existe que sur la page de test
@@ -988,7 +995,7 @@
       else if(VUE==='outils'){$('retourOutils').href=lienVue(C?'':'accueil');afficherOutils();$('outils').style.display='';}
       else if(VUE==='actus'){$('retourActu').href=lienVue(C?'':'accueil');afficherActus(d.actus||[]);$('actus').style.display='';}
       else if(VUE==='reprise'){$('retourSocRep').href=lienVue('social');afficherReprise(d.arrets||[]);$('reprise').style.display='';}
-      else if(VUE==='embauche'){$('retourSoc').href=lienVue('social');window._siren=String(d.siren||'').replace(/\D/g,'');var lanceEmb=function(){if(window.initConv)window.initConv(d.convention);lireBrouillon();majEmb();$('embauche').style.display='';};if(window.initConv)lanceEmb();else document.addEventListener('DOMContentLoaded',lanceEmb);}
+      else if(VUE==='embauche'){$('retourSoc').href=lienVue('social');window._siren=String(d.siren||'').replace(/\D/g,'');var lanceEmb=function(){if(window.initConv)window.initConv(d.convention);if(!SUITE)lireBrouillon();majEmb();$('embauche').style.display='';if(SUITE)preparerSuite(d);};if(window.initConv)lanceEmb();else document.addEventListener('DOMContentLoaded',lanceEmb);}
       else{tuiles(d);try{groupe(d);}catch(e){}tuileOutils();bandeauActus(d.actus||[]);try{fetes();}catch(e){}document.body.classList.add('vacc');$('accueil').style.display='';}
       $('chargement').style.display='none';
     }).catch(function(){erreurLien('La page n’a pas pu être chargée. Merci de réessayer dans quelques instants.');});
@@ -2165,20 +2172,22 @@
     if(fait)return '<div class="ccarte fait plie" id="cc'+i+'"><div class="ctete" style="margin:0;cursor:pointer"><div class="cnom">'+esc(x.salarie)+(x.emploi?' <span class="cemp">– '+esc(x.emploi)+'</span>':'')+' <span class="cemp">· fin le '+esc(x.fin)+'</span></div><span class="cstat">✓ '+esc(x.suite)+' <span class="flp">▸</span></span></div><div class="cdet" style="display:none;margin-top:10px">'+h.replace(/^[\s\S]*?<div class="ccal">/,'<div class="ccal">')+'</div></div>';
     if(L.plein)h+='<div class="cmax">Au-delà du '+esc(x.fin)+', la collaboration ne peut se poursuivre qu’en CDI.</div>';
     h+='<div class="cch">'+(L.plein?'<button type="button" class="v" data-c="cdi">✓ Embaucher en CDI</button><button type="button" class="r" data-c="non">✕ Mettre fin au contrat</button>'
-      :'<button type="button" class="v" data-c="oui">✓ Renouveler le CDD</button><button type="button" class="r" data-c="non">✕ Ne pas renouveler</button>')+'</div>';
+      :'<button type="button" class="v" data-c="oui">✓ Renouveler le CDD</button><button type="button" class="v" data-c="cdi">✓ Embaucher en CDI</button><button type="button" class="r" data-c="non">✕ Ne pas renouveler</button>')+'</div>';
     h+='<div class="csep"></div><button type="button" class="ca" data-c="'+(es?'essai':'anticipe')+'">'+(es?'Mettre fin à la période d’essai':'Arrêter le contrat avant le terme')+'</button>';
     var dur=[1,3,6].filter(function(n){return !L.lim||plusMois(dateFr(x.fin),n)<=L.lim;}),mi=lendemain(x.fin);
     if(!L.plein)h+='<div class="czone cache" data-z="oui"><div class="grille">'+
       '<div class="f large"><span>Prolonger de</span><div class="choix">'+dur.map(function(n){return '<label><input type="radio" name="duree'+i+'" value="'+n+'">'+n+' mois</label>';}).join('')+'<label><input type="radio" name="duree'+i+'" value="autre">Autre date</label></div></div>'+
       '<label class="f cache cfinf"><span>Nouvelle date de fin</span><input class="cfin" type="date" min="'+iso(mi)+'"'+(L.lim?' max="'+iso(L.lim)+'"':'')+'></label>'+
       '<div class="f large cddnouv cnouv"></div>'+
-      '<div class="f large"><span>Les conditions changent-elles ?</span><div class="choix"><label><input type="radio" name="chg'+i+'" value="Non">Non, mêmes conditions</label><label><input type="radio" name="chg'+i+'" value="Oui">Oui</label></div></div>'+
-      '<label class="f large cache cprecf"><span>Ce qui change</span><textarea class="cprec" maxlength="2000" placeholder="ex. : passage à 39 h, nouveau salaire…"></textarea></label>'+
-      '</div><button class="btn petit cv" data-e="oui">✓ Envoyer la demande de renouvellement</button></div>';
-    if(L.plein)h+='<div class="czone cache" data-z="cdi"><div class="cinfo v">CDI à compter du <b>'+fr(mi)+'</b>.</div><div class="grille">'+
-      '<div class="f large"><span>Les conditions changent-elles ?</span><div class="choix"><label><input type="radio" name="chgc'+i+'" value="Non">Non, mêmes conditions</label><label><input type="radio" name="chgc'+i+'" value="Oui">Oui</label></div></div>'+
-      '<label class="f large cache cprecf"><span>Ce qui change</span><textarea class="cprec" maxlength="2000" placeholder="ex. : nouveau poste, nouveau salaire…"></textarea></label>'+
-      '</div><button class="btn petit cv" data-e="cdi">✓ Confirmer l’embauche en CDI</button></div>';
+      '<div class="f large"><span>Les conditions changent-elles ?</span><div class="choix"><label><input type="radio" name="chg'+i+'" value="Non">Non, mêmes conditions</label><label><input type="radio" name="chg'+i+'" value="Oui">Oui (horaires, salaire, poste…)</label></div></div>'+
+      '</div><button class="btn petit cv cnon" data-e="oui">✓ Envoyer la demande de renouvellement</button><a class="cnc cache" data-n="renouv" href="#">Indiquer les nouvelles conditions →</a></div>';
+    var dem=new Date();dem=new Date(dem.getFullYear(),dem.getMonth(),dem.getDate()+1);
+    h+='<div class="czone cache" data-z="cdi"><div class="grille">'+
+      '<div class="f large"><span>CDI à compter du</span><div class="choix"><label><input type="radio" name="dcdi'+i+'" value="fin">'+fr(mi)+' (lendemain de la fin du CDD)</label>'+(dem<mi?'<label><input type="radio" name="dcdi'+i+'" value="tot">Une date plus tôt</label>':'')+'</div>'+
+      '<div class="cdate cache"><input class="cdeb" type="date" min="'+iso(dem)+'" max="'+iso(dateFr(x.fin))+'"></div></div>'+
+      '<div class="f large cache cantic"><div class="cinfo j" style="margin:0"></div></div>'+
+      '<div class="f large"><span>Les conditions changent-elles ?</span><div class="choix"><label><input type="radio" name="chgc'+i+'" value="Non">Non, mêmes conditions</label><label><input type="radio" name="chgc'+i+'" value="Oui">Oui (horaires, salaire, poste…)</label></div></div>'+
+      '</div><button class="btn petit cv cnon" data-e="cdi">✓ Confirmer l’embauche en CDI</button><a class="cnc cache" data-n="cdi" href="#">Indiquer les nouvelles conditions →</a></div>';
     h+='<div class="czone cache" data-z="non"><div class="cinfo r">Fin du contrat le <b>'+esc(x.fin)+'</b>.</div><button class="btn petit cr" data-e="non">✕ Confirmer la fin du CDD</button></div>';
     h+='<div class="czone cache" data-z="anticipe"><div class="cinfo o">La rupture d’un CDD avant son terme est strictement encadrée par la loi. Le cabinet prendra contact avec vous pour en examiner les conditions avant toute démarche.</div><button class="btn petit or" data-e="anticipe">Demander l’intervention du cabinet</button></div>';
     h+='<div class="czone cache" data-z="essai"><div class="grille"><div class="f large"><span>À l’initiative de</span><div class="choix"><label><input type="radio" name="qui'+i+'" value="employeur">L’employeur</label><label><input type="radio" name="qui'+i+'" value="salarie">Le salarié</label></div></div></div>'+
@@ -2209,15 +2218,28 @@
     var ff=c.querySelector('.cfinf');
     if(ff){var d=c.querySelector('input[name="duree'+i+'"]:checked');ff.classList.toggle('cache',!(d&&d.value==='autre'));
       var n=finChoisie(x,i);c.querySelector('.cnouv').innerHTML=n?'Nouvelle date de fin : <b>'+fr(n)+'</b>':'';}
-    [].forEach.call(c.querySelectorAll('.czone[data-z="oui"],.czone[data-z="cdi"]'),function(z){var o=z.querySelector('.choix input[value="Oui"]');z.querySelector('.cprecf').classList.toggle('cache',!(o&&o.checked));});
+    [].forEach.call(c.querySelectorAll('.czone[data-z="oui"],.czone[data-z="cdi"]'),function(z){var o=z.querySelector('.choix input[value="Oui"]'),oui=!!(o&&o.checked);
+      z.querySelector('.cnon').classList.toggle('cache',oui);var a=z.querySelector('.cnc');a.classList.toggle('cache',!oui);
+      var d=a.getAttribute('data-n')==='cdi'?debutCdi(x,i):finChoisie(x,i);
+      a.href=d?lienVue('embauche')+'&suite='+encodeURIComponent(x.ref)+'&mode='+a.getAttribute('data-n')+'&date='+iso(d):'#';
+      a.onclick=function(e){if(!d){e.preventDefault();c.querySelector('.erreur').textContent=a.getAttribute('data-n')==='cdi'?'Merci d’indiquer la date du CDI.':'Merci d’indiquer la nouvelle date de fin.';}};});
+    var zc=c.querySelector('.czone[data-z="cdi"]');
+    if(zc){var t=zc.querySelector('input[name="dcdi'+i+'"]:checked');zc.querySelector('.cdate').classList.toggle('cache',!(t&&t.value==='tot'));
+      var dd=debutCdi(x,i),an=dd&&dd<lendemain(x.fin),ca=zc.querySelector('.cantic');ca.classList.toggle('cache',!an);
+      if(an){var ve=new Date(dd);ve.setDate(ve.getDate()-1);ca.querySelector('.cinfo').innerHTML='Le CDD prendra fin d’un commun accord le <b>'+fr(ve)+'</b>, la veille du CDI. Le salarié signe le CDI avant cette date.';}}
+  }
+  function debutCdi(x,i){
+    var c=$('cc'+i),t=c.querySelector('input[name="dcdi'+i+'"]:checked');if(!t)return null;
+    if(t.value==='fin')return lendemain(x.fin);
+    var v=c.querySelector('.cdeb').value;if(!v)return null;var p=v.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),dem=new Date();dem=new Date(dem.getFullYear(),dem.getMonth(),dem.getDate()+1);
+    return d>=dem&&d<=lendemain(x.fin)?d:null;
   }
   function envoyerCarte(x,i,b){
     var c=$('cc'+i),ch=c.choix,z=c.querySelector('.czone[data-z="'+ch+'"]'),er=c.querySelector('.erreur'),err=[],o={rubrique:'cdd',ref:x.ref},recap,titre='Nous vous remercions : votre demande a bien été transmise au cabinet.',texte;
     [].forEach.call(c.querySelectorAll('.err'),function(e){e.classList.remove('err');});er.textContent='';
-    function cond(){var k=z.querySelector('.choix input[value="Oui"]').name,v=z.querySelector('input[name="'+k+'"]:checked'),p=z.querySelector('.cprec').value.trim();
+    function cond(){var k=z.querySelector('.choix input[value="Oui"]').name,v=z.querySelector('input[name="'+k+'"]:checked');
       if(!v){z.querySelector('input[name="'+k+'"]').closest('.f').classList.add('err');err.push('si les conditions changent');}
-      else if(v.value==='Oui'&&!p){z.querySelector('.cprecf').classList.add('err');err.push('ce qui change');}
-      o.changement=v?v.value:'';o.precision=v&&v.value==='Oui'?p:'';}
+      o.changement='Non';o.precision='';}
     if(ch==='oui'){
       var n=finChoisie(x,i),L=limitesCdd(x),d=c.querySelector('input[name="duree'+i+'"]:checked');
       if(!n){(d?c.querySelector('.cfinf'):c.querySelector('input[name="duree'+i+'"]').closest('.f')).classList.add('err');err.push('la nouvelle date de fin');}
@@ -2226,8 +2248,9 @@
       cond();if(n)o.fin=iso(n);
       recap=['Renouvellement du CDD de '+x.salarie+' jusqu’au '+(n?fr(n):'')+(o.changement==='Oui'?' (conditions modifiées)':'')];
     }else if(ch==='cdi'){
-      cond();o.choix='cdi';
-      recap=['Embauche en CDI de '+x.salarie+' à compter du '+fr(lendemain(x.fin))+(o.changement==='Oui'?' (conditions modifiées)':'')];
+      var dc=debutCdi(x,i);if(!dc){c.querySelector('input[name="dcdi'+i+'"]').closest('.f').classList.add('err');err.push('la date du CDI');}
+      cond();o.choix='cdi';if(dc)o.debut=iso(dc);
+      recap=['Embauche en CDI de '+x.salarie+' à compter du '+(dc?fr(dc):'')];
       texte='Nous préparons le contrat à durée indéterminée et vous le transmettrons pour signature.';
     }else if(ch==='non'){
       o.choix='non';titre='Nous vous remercions : votre réponse a bien été transmise au cabinet.';
@@ -2245,6 +2268,147 @@
       .catch(function(e){finAttente();b.disabled=false;b.textContent=lib;afficherEchec(er,e,'L’envoi a échoué ('+(e.message||e)+'). Merci de réessayer.');});
   }
 
+
+  // ===================== NOUVELLES CONDITIONS D'UN CDD (formulaire d'embauche réutilisé, décision de Mario du 22/12/2026) =====================
+  // ?r=embauche&suite=RÉF&mode=cdi|renouv&date=AAAA-MM-JJ : seuls le poste, la durée, les horaires, le lieu et le salaire restent affichés,
+  // pré-remplis avec le dernier état du CDD (ligne EMBAUCHES) ; les règles de la convention du client s'appliquent comme pour une embauche.
+  var SX=null;
+  function preparerSuite(d){
+    var x=(d.cdd||[]).filter(function(c){return c.ref===SUITE;})[0],mode=P.get('mode')==='renouv'?'renouv':'cdi',dt=String(P.get('date')||'').split('-');
+    var dd=dt.length===3?new Date(+dt[0],+dt[1]-1,+dt[2]):null;
+    var E=$('embauche');
+    $('retourSoc').href=lienVue('cdd')+'&ref='+encodeURIComponent(SUITE);$('retourSoc').textContent='← Retour à la rubrique Fin de CDD';
+    if(!x||!dd||x.suite){E.querySelector('.corps').insertAdjacentHTML('afterbegin','<div class="cinfo r">Ce CDD n’est plus disponible ou a déjà été traité. Revenez à la rubrique Fin de CDD.</div>');$('envoyerEmb').style.display='none';return;}
+    SX={x:x,mode:mode,date:dd};
+    // ce qui ne change pas : identité, date d'embauche, type de contrat, période d'essai, mutuelle, pièces
+    var sx=function(el){if(el)el.classList.add('sxc');};
+    var se=E.querySelectorAll('.sect');sx(se[0]);sx(se[3]);
+    ['e_dateEmbauche','e_heureArrivee','e_motifCdd','e_finCdd','e_remplNom','e_remplPoste','e_couverture','e_enfantsCouverts','e_motifDispense','e_dispAutre','e_nationalite'].forEach(function(id){var el=$(id);if(el)sx(el.closest('.f'));});
+    ['avJourJ','f_contrat','f_mutuelle','f_essai','f_appMsg','brouillon','alerteEmb'].forEach(function(id){sx($(id));});
+    sx(E.querySelector('.b48'));[].forEach.call(E.querySelectorAll('.consigne'),function(c){if(!c.closest('.f'))sx(c);});
+    E.querySelector('.rub h2').lastChild.textContent=mode==='cdi'?'Embauche en CDI – nouvelles conditions':'Renouvellement du CDD – nouvelles conditions';
+    se[1].querySelector('h3').textContent='1. Le poste et les horaires';se[2].querySelector('h3').textContent='2. Le salaire';
+    $('e_commentaires').closest('.f').style.display='';
+    $('e_commentaires').closest('.f').querySelector('span').textContent='Précisions (facultatif)';
+    $('e_commentaires').placeholder='ex. : prime, véhicule, autre information…';
+    var ve=new Date(dd);ve.setDate(ve.getDate()-1);
+    var ban=mode==='cdi'?'Embauche en CDI de <b>'+esc(x.salarie)+'</b> à compter du <b>'+fr(dd)+'</b>'+(dd<lendemain(x.fin)?'<span class="ssous">Le CDD prendra fin d’un commun accord le '+fr(ve)+'.</span>':'')
+      :'Renouvellement du CDD de <b>'+esc(x.salarie)+'</b> jusqu’au <b>'+fr(dd)+'</b>';
+    var act=[['Emploi',x.emploi],['Statut et niveau',[x.statut,x.niveau].filter(Boolean).join(' – ')],['Jours et horaires',x.horaires],['Lieu de travail',x.lieu],
+      ['Salaire',x.montant?String(x.montant).replace('.',',')+' EUR '+(/horaire/i.test(x.salaireEn)?'brut de l’heure':'brut par mois'):'']].filter(function(l){return l[1];});
+    E.querySelector('.rub').insertAdjacentHTML('afterend','<div class="sban">'+ban+'<span class="ssous">Les conditions actuelles sont reprises ci-dessous : modifiez uniquement ce qui change.</span></div>'+
+      (act.length?'<div class="sact"><div style="font-weight:bold;margin-bottom:4px">Conditions actuelles du CDD</div>'+act.map(function(l){return '<div><span class="sl">'+l[0]+'</span>'+esc(l[1])+'</div>';}).join('')+'</div>':''));
+    $('envoyerEmb').textContent='✓ Envoyer les nouvelles conditions';
+    // contrat : CDI ou CDD (période d'essai et motif masqués)
+    var ct=document.querySelector('input[name="contrat"][value="'+(mode==='cdi'?'CDI':'CDD')+'"]');if(ct)ct.checked=true;
+    setTimeout(function(){remplirSuite(x);},0);
+  }
+  function chg(el){if(el)el.dispatchEvent(new Event('change',{bubbles:true}));}
+  function cocher(nom,pred){var r=[].filter.call(document.querySelectorAll('input[name="'+nom+'"]'),function(i){return pred(i,i.closest('label')?i.closest('label').textContent.trim():'');})[0];if(r){r.checked=true;chg(r);}return r;}
+  function nrm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,"'").replace(/\s+/g,' ').trim();}
+  function minutes(t){var m=String(t).match(/(\d{1,2})\s*h\s*(\d{2})?/);return m?+m[1]*60+(+(m[2]||0)):null;}
+  function remplirSuite(x){
+    // statut et niveau : d'abord le niveau du CDD retrouvé dans les grilles de la convention (code, ou coefficient), sinon le statut seul
+    var GR=window._GR||{},cn=nrm(String(x.niveau||'').split(' – ')[0]).replace(/\s/g,''),cf=+((String(x.niveau||'').match(/coef(?:ficient|\.)?\s*(\d+)/i)||[])[1]||0),tr=null;
+    var sts=Object.keys(GR).sort(function(a,b){var la=document.querySelector('input[name="statut"][value="'+a+'"]'),lb=document.querySelector('input[name="statut"][value="'+b+'"]');
+      function ok(i){return i&&nrm(i.closest('label').textContent)===nrm(x.statut)?0:1;}return ok(la)-ok(lb);});
+    sts.forEach(function(st){if(tr)return;(GR[st].niveaux||[]).forEach(function(n){if(tr)return;var c=nrm(n.c).replace(/\s/g,'');
+      if(cn&&(c===cn||(cn.indexOf(c)===0&&/^[a-z]$/.test(cn.slice(c.length)))))tr=[st,n.c];else if(cf&&+n.coef===cf)tr=[st,n.c];});});
+    if(tr){cocher('statut',function(i){return i.value===tr[0];});setTimeout(function(){cocher('niveau',function(i){return i.value===tr[1];});},0);}
+    else if(x.statut)cocher('statut',function(i,l){return nrm(l)===nrm(x.statut);});
+    if(x.modalite)cocher('modalite',function(i,l){return nrm(l)===nrm(x.modalite);});
+    // emploi (liste par statut, ou zone libre)
+    setTimeout(function(){
+      var sl=$('e_emploiL');
+      if(sl&&x.emploi){var o=[].filter.call(sl.options,function(o){return nrm(o.text)===nrm(x.emploi);})[0];
+        if(!o){o=document.createElement('option');o.text=x.emploi;sl.insertBefore(o,sl.options[1]||null);}
+        sl.value=o.value||o.text;chg(sl);}
+      else if(x.emploi){$('e_emploi').value=x.emploi;chg($('e_emploi'));}
+    },0);
+    // lieu de travail
+    if(x.lieu&&!/^Marchés/.test(x.lieu)){
+      var aut=x.lieu.match(/^Autre adresse : (.*)$/);
+      if(aut){cocher('lieu',function(i){return i.value==='Autre';});$('e_lieuAutre').value=aut[1];chg($('e_lieuAutre'));}
+      else cocher('lieu',function(i,l){return nrm(l)===nrm(x.lieu);});
+    }
+    remplirHoraires(String(x.horaires||''));
+    // salaire
+    if(x.salaireEn){$('e_salaireEn').value=x.salaireEn;chg($('e_salaireEn'));}
+    if(x.montant){$('e_montant').value=String(x.montant).replace(/\s*EUR/i,'').replace('.',',');chg($('e_montant'));}
+    // texte de départ, pour repérer ce qui a changé
+    setTimeout(function(){SX.avant=lireSuite();},50);
+  }
+  function remplirHoraires(t){
+    if(!t)return;
+    var B=$('f_marches');
+    if(B){ // PLF : « mardi Le Chesnay-Rocquencourt 6h00-14h30 ; … »
+      [].forEach.call(B.querySelectorAll('tr[data-i]'),function(r){
+        var j=r.querySelector('b').textContent.trim().toLowerCase(),li=r.querySelector('label span').textContent.trim();
+        var re=new RegExp('(?:^|; )'+j+' '+li.replace(/[-.*+?^${}()|[\]\\]/g,'\\$&')+' (\\d{1,2})h(\\d{2})-(\\d{1,2})h(\\d{2})','i'),m=t.match(re);
+        r.querySelector('.mc').checked=!!m;
+        if(m){r.querySelector('.md').value=('0'+m[1]).slice(-2)+':'+m[2];r.querySelector('.mf').value=('0'+m[3]).slice(-2)+':'+m[4];}
+      });
+      if(/moins de 24 h à la demande/.test(t))$('m_demande').checked=true;
+      chg(B.querySelector('.mc'));return;
+    }
+    var m;
+    if(/^Temps plein/i.test(t)){cocher('duree',function(i){return i.value==='35';});return;}
+    if((m=t.match(/^(\d+) heures par semaine \(35 h/))){cocher('duree',function(i){return i.value==='plus';});$('e_hsup').value=m[1];chg($('e_hsup'));return;}
+    if(!$('f_hor')||$('f_hor').style.display==='none')return; // propreté (sites) ou forfait : le client ressaisit si besoin
+    var J=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'],F=$('f_hor');
+    if($('f_duree'))cocher('duree',function(i){return i.value==='partiel';});
+    t=t.replace(/, soit [\d,]+ heures par semaine.*$/,'');
+    function plage(p){var h=(p.match(/\d{1,2} h(?: \d{2})?/g)||[]).map(minutes);return h;}
+    function poser(l,h){['h1','h2','h3','h4'].forEach(function(c,k){var s=l.querySelector('.'+c);s.value=h[k]!=null?String(h[k]):'';});}
+    var jours=[],diff=/ : de /.test(t);
+    if(diff){t.split(' ; ').forEach(function(p){var j=J.indexOf(p.split(' : ')[0].trim());if(j>=0)jours.push([j,plage(p)]);});}
+    else{var k=t.indexOf(', de ');if(k<0)return;var jt=t.slice(0,k),h=plage(t.slice(k)),mm;
+      if((mm=jt.match(/^du (\w+) au (\w+)$/))){for(var a=J.indexOf(mm[1]);a>=0&&a<=J.indexOf(mm[2]);a++)jours.push([a,h]);}
+      else jt.split(/, | et /).forEach(function(n){var j=J.indexOf(n.trim());if(j>=0)jours.push([j,h]);});}
+    if(!jours.length)return;
+    F.querySelectorAll('.jours input').forEach(function(c){c.checked=jours.some(function(j){return j[0]===+c.value;});});
+    var sc=jours.every(function(j){return j[1].length<3;});$('h_sansCoupure').checked=sc;
+    $('h_diff').checked=diff;chg($('h_diff'));
+    if(diff)jours.forEach(function(j){var d=F.querySelector('#h_jours .hj[data-j="'+j[0]+'"] .hl');if(d)poser(d,j[1]);});
+    else poser(F.querySelector('.hcom .hl'),jours[0][1]);
+    chg(F.querySelector('.hcom select'));
+  }
+  function lireSuite(){
+    var x=window.extraEmb?window.extraEmb():{v:{},err:[]};
+    var v={emploi:String($('e_emploi').value).trim(),statut:x.v.statut||'',niveau:x.v.niveau||'',minimumNiveau:x.v.minimumNiveau||'',modalite:x.v.modalite||'',
+      heures:String($('e_heures').value).trim(),horaires:String($('e_horaires').value).trim(),lieu:x.v.lieu||'',
+      salaireEn:$('e_salaireEn').value,montant:String($('e_montant').value).trim()};
+    return {v:v,err:x.err.filter(function(e){return e[0]&&!e[0].closest('.sxc');})};
+  }
+  function envoyerSuite(b){
+    var r=lireSuite(),v=r.v,err=r.err.map(function(e){e[0].classList.add('err');return e[1];});
+    if(!v.emploi)err.push('emploi');
+    if(!v.salaireEn){$('e_salaireEn').closest('.f').classList.add('err');err.push('salaire exprimé en');}
+    if(!/^\d[\d\s]*([.,]\d{1,2})?$/.test(v.montant)){$('e_montant').closest('.f').classList.add('err');err.push('montant du salaire');}
+    if($('minsal')&&$('minsal').classList.contains('bas')&&!$('minsal').classList.contains('cache'))err.push('un salaire au moins égal au minimum de la convention');
+    if(err.length){$('erreurEmb').textContent='Merci d’indiquer : '+err.join(', ')+'.';return;}
+    var A=(SX.avant||{v:{}}).v,L=[['emploi','Emploi'],['statut','Statut'],['niveau','Niveau'],['modalite','Organisation du temps de travail'],['horaires','Jours et horaires'],['lieu','Lieu de travail']],ch=[];
+    var X0=SX.x;
+    function mod(k){return nrm(A[k])!==nrm(v[k])&&nrm(X0[k])!==nrm(v[k]);} // changé par le client (et différent du CDD)
+    L.forEach(function(l){if(mod(l[0]))ch.push(l[1]+' : '+(X0[l[0]]||A[l[0]]||'–')+' → '+(v[l[0]]||'–'));});
+    function sal(o){return o.montant?String(o.montant).replace('.',',')+' EUR '+(/horaire/i.test(o.salaireEn)?'brut de l’heure':'brut par mois'):'–';}
+    var s0=nrm(sal(A)),s1=nrm(sal(v));
+    if(s0!==s1&&nrm(sal(X0))!==s1)ch.push('Salaire : '+sal(X0.montant?X0:A)+' → '+sal(v));
+    var com=$('e_commentaires').value.trim();
+    if(!ch.length&&!com){$('erreurEmb').textContent='Aucune modification. Si les conditions restent les mêmes, revenez à la rubrique Fin de CDD et choisissez « Non, mêmes conditions ».';return;}
+    if(com)ch.push('Précisions : '+com);
+    // seules les données modifiées partent dans « nouvelles » (le script ne réécrit que celles-là)
+    var N={};L.forEach(function(l){if(mod(l[0]))N[l[0]]=v[l[0]];});
+    if(N.horaires!=null)N.heures=v.heures;if(N.niveau!=null||N.horaires!=null)N.minimumNiveau=v.minimumNiveau;
+    if(s0!==s1&&nrm(sal(X0))!==s1){N.salaireEn=v.salaireEn;N.montant=v.montant;}
+    var x=SX.x,o={rubrique:'cdd',ref:x.ref,changement:'Oui',precision:ch.join(' ; ').slice(0,2000),nouvelles:N};
+    if(SX.mode==='cdi'){o.choix='cdi';o.debut=iso(SX.date);}else o.fin=iso(SX.date);
+    var recap=[(SX.mode==='cdi'?'Embauche en CDI de '+x.salarie+' à compter du ':'Renouvellement du CDD de '+x.salarie+' jusqu’au ')+fr(SX.date)].concat(ch);
+    b.disabled=true;etat(b);
+    poster(avecId(o)).then(function(){modifie=false;merci('Nous vous remercions : les nouvelles conditions ont bien été transmises au cabinet.',recap,
+      SX.mode==='cdi'?'Nous préparons le contrat à durée indéterminée et vous le transmettrons pour signature.':'Nous préparons l’avenant de renouvellement et vous le transmettrons pour signature.');})
+      .catch(function(e){finAttente();b.disabled=false;b.textContent='✓ Envoyer les nouvelles conditions';afficherEchec($('erreurEmb'),e,'L’envoi a échoué ('+(e.message||e)+'). Merci de réessayer.');});
+  }
 
   // ===================== REPRISE DU TRAVAIL (fin d'arrêt, décision de Mario du 27/11/2026) =====================
   var REPS=[];
@@ -2566,6 +2730,7 @@
   window._valEmb=valEmb; // tests
   $('envoyerEmb').onclick=function(){
     $('erreurEmb').textContent='';
+    if(SUITE)return envoyerSuite(this);
     var b=this,v=valEmb();if(!v)return;
     if(!b.jourJOk&&alerteJourJ(b))return;b.jourJOk=false;
     var fichiers=[],recap=[];
@@ -2602,6 +2767,7 @@
   var CHAMPS=['nom','prenom','adresse','cp','ville','telephone','email','situation','enfants','dateEmbauche','heureArrivee','emploi','motifCdd','finCdd',
     'heures','horaires','salaireEn','montant','couverture','enfantsCouverts','motifDispense','dispAutre','commentaires'];
   function ecrireBrouillon(){
+    if(SUITE)return;
     try{
       var o={contrat:radio('contrat'),mutuelle:radio('mutuelle')};
       CHAMPS.forEach(function(n){o[n]=$('e_'+n).value;});
