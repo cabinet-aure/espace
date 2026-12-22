@@ -194,6 +194,9 @@ body:has(#s3:not(.hide)) main,body.haslot:has(#lot:not(.hide)) main{max-width:no
 .secure2{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mute);font-size:13px;margin:12px 0 0}.secure2 svg{width:15px;height:15px}
 #lot .sh3{flex:0 0 auto;margin:0 14px;border-radius:28px;box-shadow:0 18px 40px rgba(120,40,10,.25);padding:18px 16px 16px}
 #lot #thumbs img,#lot #thumbs .plusB{height:250px}
+#lot #thumbs .plusB{height:119px;gap:7px;font-size:13.5px}#lot #thumbs .plusB span{width:46px;height:46px}#lot #thumbs .plusB svg{width:23px;height:23px}#lot #thumbs .plusG{margin-top:12px}#lot #thumbs .plusG span{background:var(--card);color:var(--a);border:2px solid var(--a2);box-shadow:none}
+#s3 #back{background:var(--card);color:var(--a);border:2px solid var(--a)}
+body.imp{pointer-events:none}body.imp main{opacity:.55}
 #lot #send{margin-top:0}#lot #thumbs{margin-bottom:0}
 #lot .secure2{color:var(--mute)}
 #lot::after{content:"";flex:1}
@@ -284,7 +287,7 @@ body:has(#s3:not(.hide)) #lot,body:has(#s2:not(.hide)) #lot{display:none!importa
     <p class="brand">CABINET <span>AURE</span></p>
     <p class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Envoi sécurisé à votre cabinet</p>
     <input id="cam" type="file" accept="image/*" capture="environment">
-    <input id="galI" type="file" accept="image/*" style="display:none">
+    <input id="galI" type="file" accept="image/*" multiple style="display:none">
     <div id="status"></div>
     </div>
   </section>
@@ -429,7 +432,18 @@ const importer=e=>{
   im.src=u;
 };
 $('cam').addEventListener('change',e=>{ galerie=false; importer(e); });
-$('galI').addEventListener('change',e=>{ if(e.target.files[0]){ galerie=true; mode='new'; } importer(e); });
+// Galerie : une photo → écran de vérification ; plusieurs photos → directement dans les tickets prêts
+const lireImage=f=>new Promise(ok=>{ const u=URL.createObjectURL(f), im=new Image();
+  im.onload=()=>{ try{ const c=document.createElement('canvas'), k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); ok(c.toDataURL('image/jpeg',0.9)); }catch(e){ ok(null); } URL.revokeObjectURL(u); };
+  im.onerror=()=>{ URL.revokeObjectURL(u); ok(null); }; im.src=u; });
+$('galI').addEventListener('change',async e=>{
+  const fs=[...e.target.files]; if(!fs.length) return;
+  if(fs.length===1){ galerie=true; mode='new'; return importer(e); }
+  e.target.value=''; let rate=0; document.body.classList.add('imp');
+  for(const f of fs){ const src=await lireImage(f); if(src) lot.push({src,pages:[src],note:'',soc}); else rate++; }
+  document.body.classList.remove('imp'); pages=[]; mode='new'; galerie=false; render(); show('s1'); window.scrollTo({top:0});
+  if(rate) alert(rate>1?rate+' photos n’ont pas pu être lues.':'Une photo n’a pas pu être lue.');
+});
 $('gal').addEventListener('click',()=>$('galI').click());
 
 let stream=null, loop=null, liveQ=null, liveT=0, shotQ=null;
@@ -485,7 +499,7 @@ async function shoot(){
 }
 // Photo simple : le détourage se fait au moment de l'envoi
 let pages=[], mode='new'; // pages du document en cours ; mode : new / next (page suivante) / redo (reprendre la dernière page)
-function pagesVue(){ $('back').textContent=galerie?'Autre photo':'Reprendre'; }
+function pagesVue(){ $('back').textContent=galerie?'Changer de photo':'Reprendre'; }
 function pageSuivante(){ mode='next'; openCam(); }
 function photo(src){
   $('noteZ').classList.add('hide'); $('noteL').classList.remove('hide');
@@ -698,9 +712,9 @@ function render(){
   $('thumbs').innerHTML=lot.map((t,i)=>`<figure><img src="${t.src}" alt="Ticket ${i+1}"><button data-i="${i}" aria-label="Retirer">×</button><figcaption></figcaption><em></em></figure>`).join('');
   $('thumbs').querySelectorAll('figcaption').forEach((f,i)=>f.textContent=(lot[i].note||'Ticket '+(i+1))+((lot[i].pages||[]).length>1?' · '+lot[i].pages.length+' pages':''));
   $('thumbs').querySelectorAll('em').forEach((f,i)=>f.textContent=SOCS.length>1?lot[i].soc.nom:'');
-  $('thumbs').insertAdjacentHTML('afterbegin','<figure class="plus" id="more" role="button" tabindex="0"><div class="plusB"><span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>Photo du<br>ticket suivant</div></figure>');
+  $('thumbs').insertAdjacentHTML('afterbegin','<figure class="plus" id="more"><div class="plusB" role="button" tabindex="0"><span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>Prendre une photo</div><div class="plusB plusG" role="button" tabindex="0"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 18l5.5-5 4 3.5 3-2.5L21 17"/></svg></span>Importer depuis<br>la galerie</div></figure>');
 }
-$('thumbs').addEventListener('click',e=>{ if(e.target.closest('.plus')) return openCam(); const i=e.target.dataset.i; if(i!==undefined){ lot.splice(+i,1); render(); } });
+$('thumbs').addEventListener('click',e=>{ if(e.target.closest('.plusG')) return $('galI').click(); if(e.target.closest('.plus')) return openCam(); const i=e.target.dataset.i; if(i!==undefined){ lot.splice(+i,1); render(); } });
 let busy=false;
 addEventListener('beforeunload',e=>{ if(busy){ e.preventDefault(); e.returnValue=''; } });
 // Précision du client (ex. invités) recopiée en bleu sous le ticket
